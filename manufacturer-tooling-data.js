@@ -13,7 +13,8 @@
  const MECOS_CATALOG_2026_URL='https://mecos.es/wp-content/uploads/2026/04/catalogo-general-tecnostamp-utillaje-plegadora-mecos-iberica-deformacion-metal-2026.pdf';
  const source=Object.freeze({type:'catalog-photo',supplier:'MECOS',title:'MECOS · catálogo de utillaje para plegadora · páginas WILA–TRUMPF 45–55',url:MECOS_CATALOG_URL,website:'https://www.mecos.es/plegado/',version:'catálogo general ED22 + fotos aportadas',verified:false,note:'Cotas transcritas de las páginas del catálogo MECOS aportadas por el propietario. La marca original de cada referencia se conserva. Los contornos no acotados por completo son reconstrucciones, no CAD del fabricante.'});
  const amadaSource=Object.freeze({type:'catalog-photo',supplier:'MECOS',title:'MECOS · catálogo de utillaje para plegadora · páginas AMADA–PROMECAM 13–41',url:MECOS_CATALOG_URL,website:'https://www.mecos.es/plegado/',version:'catálogo general ED22 + fotos aportadas',verified:false,note:'Cotas transcritas de las páginas del catálogo MECOS aportadas por el propietario. Las siluetas no acotadas por completo son reconstrucciones de la sección impresa, no CAD del fabricante.'});
- const mecos2026PunchSource=Object.freeze({type:'official-catalog',supplier:'MECOS',title:'TECNOSTAMP · Catálogo general de utillaje 2026 · AMADA–PROMECAM, página 14',url:MECOS_CATALOG_2026_URL+'#page=14',website:'https://www.mecos.es/productos/utillaje-para-plegadora/',version:'catálogo general 2026',verified:false,note:'Referencia y cotas transcritas únicamente de la tabla y el dibujo impresos. El contorno no constituye un CAD oficial completo.'});
+ const MECOS_RED_LINE_2021_URL='https://www.mecos.es/files/productos/utillaje-plegadora/Mecos-red-Line-AMADA-PROMECAM-2021.pdf';
+ const mecos2021Amada11Source=Object.freeze({type:'official-catalog',supplier:'MECOS',title:'TECNOSTAMP · RED LINE · AMADA–PROMECAM, página 11',url:MECOS_RED_LINE_2021_URL+'#page=11',website:'https://www.mecos.es/plegado/',version:'RED LINE 2021',verified:false,note:'Referencia, ángulo, radio, altura y carga máxima transcritos de la tabla impresa. Longitudes y sección según la leyenda de la misma página; no es un CAD oficial completo.'});
  const mecos2026Amada16Source=Object.freeze({type:'official-catalog',supplier:'MECOS',title:'TECNOSTAMP · Catálogo general de utillaje 2026 · AMADA–PROMECAM, página 16',url:MECOS_CATALOG_2026_URL+'#page=16',website:'https://www.mecos.es/productos/utillaje-para-plegadora/',version:'catálogo general 2026',verified:false,note:'Cotas transcritas de la tabla y del dibujo impresos; no existe CAD oficial completo en la ficha.'});
  const mecos2026Trumpf47Source=Object.freeze({type:'official-catalog',supplier:'MECOS',title:'TECNOSTAMP · Catálogo general de utillaje 2026 · TRUMPF STYLE, página 47',url:MECOS_CATALOG_2026_URL+'#page=47',website:'https://www.mecos.es/productos/utillaje-para-plegadora/',version:'catálogo general 2026',verified:false,note:'Cotas transcritas de la tabla y del dibujo impresos; no existe CAD oficial completo en la ficha.'});
  const mecos2026Trumpf49Source=Object.freeze({type:'official-catalog',supplier:'MECOS',title:'TECNOSTAMP · Catálogo general de utillaje 2026 · TRUMPF STYLE, página 49',url:MECOS_CATALOG_2026_URL+'#page=49',website:'https://www.mecos.es/productos/utillaje-para-plegadora/',version:'catálogo general 2026',verified:false,note:'Cotas transcritas de la tabla y del dibujo impresos; no existe CAD oficial completo en la ficha.'});
@@ -124,8 +125,8 @@
  ];
  for(const row of amadaRows)amadaPunch(...row);
  // Altas del catálogo oficial MECOS/TECNOSTAMP 2026, página 14.
- amadaPunch('11.861',85,.6,100,50,26,'straight',mecos2026PunchSource,14);
- amadaPunch('10.626',85,.25,100,50,26,'straight',mecos2026PunchSource,14);
+ amadaPunch('11.861',85,.6,100,50,26,'straight',mecos2021Amada11Source,11);
+ amadaPunch('10.626',85,.25,100,50,26,'straight',mecos2021Amada11Source,11);
 
  const amadaDies=[];
  function amadaDie(code,width,height,angle,openings,radii,offsets,capacity=100){

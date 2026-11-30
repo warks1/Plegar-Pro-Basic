@@ -13,8 +13,7 @@
  const MECOS_CATALOG_2026_URL='https://mecos.es/wp-content/uploads/2026/04/catalogo-general-tecnostamp-utillaje-plegadora-mecos-iberica-deformacion-metal-2026.pdf';
  const source=Object.freeze({type:'catalog-photo',supplier:'MECOS',title:'MECOS · catálogo de utillaje para plegadora · páginas WILA–TRUMPF 45–55',url:MECOS_CATALOG_URL,website:'https://www.mecos.es/plegado/',version:'catálogo general ED22 + fotos aportadas',verified:false,note:'Cotas transcritas de las páginas del catálogo MECOS aportadas por el propietario. La marca original de cada referencia se conserva. Los contornos no acotados por completo son reconstrucciones, no CAD del fabricante.'});
  const amadaSource=Object.freeze({type:'catalog-photo',supplier:'MECOS',title:'MECOS · catálogo de utillaje para plegadora · páginas AMADA–PROMECAM 13–41',url:MECOS_CATALOG_URL,website:'https://www.mecos.es/plegado/',version:'catálogo general ED22 + fotos aportadas',verified:false,note:'Cotas transcritas de las páginas del catálogo MECOS aportadas por el propietario. Las siluetas no acotadas por completo son reconstrucciones de la sección impresa, no CAD del fabricante.'});
- const MECOS_RED_LINE_2021_URL='https://www.mecos.es/files/productos/utillaje-plegadora/Mecos-red-Line-AMADA-PROMECAM-2021.pdf';
- const mecos2021Amada11Source=Object.freeze({type:'official-catalog',supplier:'MECOS',title:'TECNOSTAMP · RED LINE · AMADA–PROMECAM, página 11',url:MECOS_RED_LINE_2021_URL+'#page=11',website:'https://www.mecos.es/plegado/',version:'RED LINE 2021',verified:false,note:'Referencia, ángulo, radio, altura y carga máxima transcritos de la tabla impresa. Longitudes y sección según la leyenda de la misma página; no es un CAD oficial completo.'});
+ const mecos2026Amada14Source=Object.freeze({type:'official-catalog',supplier:'MECOS',title:'TECNOSTAMP · Catálogo general de utillaje 2026 · AMADA–PROMECAM, página 14',url:MECOS_CATALOG_2026_URL+'#page=14',website:'https://mecos.es/productos/utillaje-para-plegadora/',version:'catálogo general 2026',verified:false,note:'Referencia, ángulo, radio, altura y capacidad transcritos de la tabla impresa de la página 14. Longitudes oficiales 415/835 mm y fraccionado 800 mm. No es un CAD oficial completo.'});
  const mecos2026Amada16Source=Object.freeze({type:'official-catalog',supplier:'MECOS',title:'TECNOSTAMP · Catálogo general de utillaje 2026 · AMADA–PROMECAM, página 16',url:MECOS_CATALOG_2026_URL+'#page=16',website:'https://www.mecos.es/productos/utillaje-para-plegadora/',version:'catálogo general 2026',verified:false,note:'Cotas transcritas de la tabla y del dibujo impresos; no existe CAD oficial completo en la ficha.'});
  const mecos2026Trumpf47Source=Object.freeze({type:'official-catalog',supplier:'MECOS',title:'TECNOSTAMP · Catálogo general de utillaje 2026 · TRUMPF STYLE, página 47',url:MECOS_CATALOG_2026_URL+'#page=47',website:'https://www.mecos.es/productos/utillaje-para-plegadora/',version:'catálogo general 2026',verified:false,note:'Cotas transcritas de la tabla y del dibujo impresos; no existe CAD oficial completo en la ficha.'});
  const mecos2026Trumpf49Source=Object.freeze({type:'official-catalog',supplier:'MECOS',title:'TECNOSTAMP · Catálogo general de utillaje 2026 · TRUMPF STYLE, página 49',url:MECOS_CATALOG_2026_URL+'#page=49',website:'https://www.mecos.es/productos/utillaje-para-plegadora/',version:'catálogo general 2026',verified:false,note:'Cotas transcritas de la tabla y del dibujo impresos; no existe CAD oficial completo en la ficha.'});
@@ -91,12 +90,12 @@
  // de reconstrucción cuando el dibujo no define todos los vértices.
  const amadaPunches=[];
  function amadaPunch(code,angle,nose,height,capacity,profileReach=26,profileFamily='gooseneck',sourceOverride=null,catalogPage=null){
-  const lengths=[835,415,805];
+  const lengths=[835,415,800];
   amadaPunches.push(Object.freeze({id:'amada-p-'+code,kind:'punch',brand:'AMADA / PROMECAM',manufacturer:'AMADA / PROMECAM',
-   name:'AMADA / PROMECAM · punzón '+code+(profileFamily==='gooseneck'?' · pata de cabra / cuello de cisne':''),code,angle,nose,height,length:835,availableLengths:lengths,sectionedLength:805,
+   name:'AMADA / PROMECAM · punzón '+code+(profileFamily==='gooseneck'?' · pata de cabra / cuello de cisne':''),code,angle,nose,height,length:835,availableLengths:lengths,sectionedLength:800,
    capacityTonPerM:capacity,mountingWidth:13,bodyWidth:profileReach,reach:profileReach,profileFamily,source:sourceOverride||amadaSource,
    ...(catalogPage?{catalogPage,visualReference:MECOS_CATALOG_2026_URL+'#page='+catalogPage}:{}),
-   geometryCertified:false,dimensionsNote:'Longitudes de catálogo: 835 mm, 415 mm y fraccionado estándar 805 mm.'}));
+   geometryCertified:false,dimensionsNote:'Longitudes de catálogo: 835 mm, 415 mm y fraccionado estándar 800 mm.'}));
  }
  const amadaRows=[
   // Página 15, perfil de cuello de cisne, cota transversal 26 mm.
@@ -125,17 +124,17 @@
  ];
  for(const row of amadaRows)amadaPunch(...row);
  // Altas del catálogo oficial MECOS/TECNOSTAMP 2026, página 14.
- amadaPunch('11.861',85,.6,100,50,26,'straight',mecos2021Amada11Source,11);
- amadaPunch('10.626',85,.25,100,50,26,'straight',mecos2021Amada11Source,11);
+ amadaPunch('11.861',85,.6,100,50,26,'straight',mecos2026Amada14Source,14);
+ amadaPunch('10.626',85,.25,100,50,26,'straight',mecos2026Amada14Source,14);
 
  const amadaDies=[];
  function amadaDie(code,width,height,angle,openings,radii,offsets,capacity=100){
   const grooves=openings.map((opening,i)=>Object.freeze({opening,angle,radius:radii[i],offset:offsets[i]}));
   amadaDies.push(Object.freeze({id:'amada-d-'+code,kind:'die',brand:'AMADA / PROMECAM',manufacturer:'AMADA / PROMECAM',
-   name:'AMADA / PROMECAM · matriz multicanal '+code,code,opening:openings[0],angle,height,length:835,availableLengths:[835,415,805],
+   name:'AMADA / PROMECAM · matriz multicanal '+code,code,opening:openings[0],angle,height,length:835,availableLengths:[835,415,800],
    bodyWidth:width,shoulderRadius:radii[0],capacityTonPerM:capacity,grooves:Object.freeze(grooves),keyWidth:null,keyHeight:null,
    profileFamily:'multi-v',source:amadaSource,geometryCertified:false,
-   dimensionsNote:'Sección de doble canal · longitudes de catálogo 835/415 mm y fraccionado estándar 805 mm.'}));
+   dimensionsNote:'Sección de doble canal · longitudes de catálogo 835/415 mm y fraccionado estándar 800 mm.'}));
  }
  // Páginas 24–26: dos canales en una misma sección, cotas de posición desde el extremo izquierdo.
  const multiRows=[
@@ -155,17 +154,17 @@
   const codeLabel=code==='P31-V6-90-CODIGO-ILEGIBLE'?'código ilegible en foto · p31 V6/90°':code==='P32-V12-88-CODIGO-ILEGIBLE'?'código ilegible en foto · p32 V12/88°':code;
   amadaStandardDies.push(Object.freeze({id:'amada-d-'+code,kind:'die',brand:'AMADA / PROMECAM',manufacturer:'AMADA / PROMECAM',
    name:'AMADA / PROMECAM · matriz V'+opening+' · '+angle+'° · H'+height+' · '+codeLabel,code:codeLabel,opening,angle,height,
-   length:835,availableLengths:[835,415,805],bodyWidth:extra.bodyWidth||60,stemWidth,baseWidth:extra.baseWidth||60,baseHeight:extra.baseHeight||18,
+   length:835,availableLengths:[835,415,800],bodyWidth:extra.bodyWidth||60,stemWidth,baseWidth:extra.baseWidth||60,baseHeight:extra.baseHeight||18,
    shoulderRadius:outerRadius,vRootRadius:rootRadius,capacityTonPerM:capacity,keyWidth:null,keyHeight:null,
    profileFamily:extra.profileFamily||'t-base',source:amadaSource,geometryCertified:false,
-   dimensionsNote:'Perfil de matriz AMADA con longitudes 835/415 mm y fraccionado 805 mm.'}));
+   dimensionsNote:'Perfil de matriz AMADA con longitudes 835/415 mm y fraccionado 800 mm.'}));
  }
  function amadaBlockDie(code,opening,angle,height,width,outerRadius,rootRadius,capacity=100){
   amadaStandardDies.push(Object.freeze({id:'amada-d-'+code,kind:'die',brand:'AMADA / PROMECAM',manufacturer:'AMADA / PROMECAM',
    name:'AMADA / PROMECAM · matriz V'+opening+' · '+angle+'° · H'+height+' · '+code,code,opening,angle,height,
-   length:835,availableLengths:[835,415,805],bodyWidth:width,shoulderRadius:outerRadius,vRootRadius:rootRadius,
+   length:835,availableLengths:[835,415,800],bodyWidth:width,shoulderRadius:outerRadius,vRootRadius:rootRadius,
    capacityTonPerM:capacity,keyWidth:null,keyHeight:null,profileFamily:'block-v',source:amadaSource,geometryCertified:false,
-   dimensionsNote:'Bloque de matriz · longitudes 835/415 mm y fraccionado 805 mm.'}));
+   dimensionsNote:'Bloque de matriz · longitudes 835/415 mm y fraccionado 800 mm.'}));
  }
  // Página 30: matrices de bloque y grandes aperturas.
  amadaBlockDie('20.680',80,60,115,115,6,6,100);
@@ -204,9 +203,9 @@
   ['22.812',12,1.5,18],['22.816',16,2,24],['22.820',20,2,30],['22.825',25,3,35]
  ])amadaStandardDies.push(Object.freeze({id:'amada-d-'+code,kind:'die',brand:'AMADA / PROMECAM',manufacturer:'AMADA / PROMECAM',
   name:'AMADA / PROMECAM · matriz V'+opening+' · 88° · H60 · '+code,code,opening,angle:88,height:60,length:835,
-  availableLengths:[835,415,805],bodyWidth:width,shoulderRadius:outerRadius,vRootRadius:null,capacityTonPerM:100,
+  availableLengths:[835,415,800],bodyWidth:width,shoulderRadius:outerRadius,vRootRadius:null,capacityTonPerM:100,
   keyWidth:null,keyHeight:null,footWidth:width>14?14:null,profileFamily:'block-v',source:amadaSource,geometryCertified:false,
-  dimensionsNote:'Matriz de barra H60 mm · longitudes 835/415 mm y fraccionado 805 mm; el radio interior no está especificado en la página.'}));
+  dimensionsNote:'Matriz de barra H60 mm · longitudes 835/415 mm y fraccionado 800 mm; el radio interior no está especificado en la página.'}));
  // Página 41: matrices AMADA de barra con garganta de 30°.
  const page41=[
   ['22.306',6,14,.6,[1,.6],0,35,14],['22.308',8,18,.8,[.8],2,35,14],['22.310',10,24,1,[1],2,50,14],
@@ -215,9 +214,9 @@
  for(const [code,opening,width,radius,printedRadii,flat,capacity,footWidth] of page41)amadaStandardDies.push(Object.freeze({
   id:'amada-d-'+code,kind:'die',brand:'AMADA / PROMECAM',manufacturer:'AMADA / PROMECAM',
   name:'AMADA / PROMECAM · matriz V'+opening+' · 30° · H'+(code==='22.312'?74:60)+' · '+code,code,opening,angle:30,height:code==='22.312'?74:60,length:835,
-  availableLengths:[835,415,805],bodyWidth:width,shoulderRadius:radius,vRootRadius:null,printedRadii:Object.freeze(printedRadii),
+  availableLengths:[835,415,800],bodyWidth:width,shoulderRadius:radius,vRootRadius:null,printedRadii:Object.freeze(printedRadii),
   rootFlatWidth:flat,footWidth,capacityTonPerM:capacity,keyWidth:null,keyHeight:null,profileFamily:'block-v',source:amadaSource,
-  geometryCertified:false,dimensionsNote:'Matriz de barra H'+(code==='22.312'?74:60)+' mm · longitudes 835/415 mm y fraccionado 805 mm. Transición inferior reconstruida donde no está acotada.'
+  geometryCertified:false,dimensionsNote:'Matriz de barra H'+(code==='22.312'?74:60)+' mm · longitudes 835/415 mm y fraccionado 800 mm. Transición inferior reconstruida donde no está acotada.'
  }));
 
  const accessories=Object.freeze([

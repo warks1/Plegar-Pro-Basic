@@ -24,7 +24,6 @@ test('el resultado se dibuja en un visor independiente sin sustituir la escena d
  assert.match(view,/p3-manual-pose-preview/);
  assert.match(view,/p3-pose-stage/);
  assert.match(view,/VISTA INDEPENDIENTE/);
- assert.match(view,/collisionChecked:false/);
- assert.match(view,/safePathProven:false/);
+ assert.match(view,/Sin manos, trayectoria, agarre ni colisiones validadas/);
  assert.match(css,/\.p3-pose-stage/);
 });

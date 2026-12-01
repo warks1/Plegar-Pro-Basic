@@ -75,3 +75,20 @@ test('parámetros fuera de rango provocan errores',()=>{
  assert.throws(()=>S.at({rows:[]},0));assert.throws(()=>S.at(S.sample(part,1),1.1));
  assert.throws(()=>S.exportReport({}));
 });
+
+test('el cribado 3D también excluye el intervalo de traslado X y reanuda después',()=>{
+ const moving={...part,sequence:[1,2,4,3],setup:{...part.setup,backgaugePositionMode:'manual',
+  backgaugeByBend:[70,95,120,145]}};
+ const scan=S.sample(moving,1,120,{intervals:24});
+ const preparation=scan.rows.filter(row=>row.sheetPresented===false);
+ assert.ok(preparation.length>=2);
+ assert.ok(preparation.every(row=>row.phase==='reposicionamiento X'));
+ assert.ok(preparation.every(row=>row.minimum===null&&row.checkedPairs===0&&row.evaluatedSegments===0));
+ const resumed=scan.rows.filter(row=>row.sheetPresented===true&&row.t>=.12);
+ assert.ok(resumed.length>0);
+ assert.ok(resumed.some(row=>row.checkedPairs>0),'El cribado debe reanudarse tras la recolocación nominal');
+ assert.equal(scan.preparationSamples,preparation.length);
+ assert.equal(scan.checkedPairs,scan.rows.reduce((sum,row)=>sum+row.checkedPairs,0));
+ assert.equal(scan.cncApproved,false);
+ assert.equal(scan.continuousSweep,false);
+});

@@ -7,9 +7,10 @@
  typeof module==='object'&&module.exports?require('./piece3d.js'):root.PlegarPiece3D,
  typeof module==='object'&&module.exports?()=>require('./fold-kinematics.js'):()=>root.PlegarFoldKinematics,
  typeof module==='object'&&module.exports?()=>require('./tooling3d.js'):()=>root.PlegarTooling3D,
- typeof module==='object'&&module.exports?require('./metal-render.js'):root.PlegarMetalRender);
+ typeof module==='object'&&module.exports?require('./metal-render.js'):root.PlegarMetalRender,
+ typeof module==='object'&&module.exports?require('./operator-sheet-pose.js'):root.PlegarOperatorSheetPose);
  if(typeof module==='object'&&module.exports)module.exports=api;else root.PlegarHome3D=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(G,D,M,K,T,R){
+})(typeof globalThis!=='undefined'?globalThis:this,function(G,D,M,K,T,R,Pose){
  'use strict';
  const palette={sheet:{upper:'#57c7f1',lower:'#196b9c',edge:'#9cecff'},
  punch:{cap:'#d8e8f4',side:'#8da7ba'},die:{cap:'#9aaec1',side:'#526f86'},
@@ -68,10 +69,23 @@
    '<text x="22" y="34" fill="#8ccff5" font-size="15">PIEZA PROGRAMADA · '+esc(profile.name||'Sin nombre')+'</text>'+
    '<text x="22" y="460" fill="#d6e7f5" font-size="12">Vista nominal 3D desde el perfil del editor · '+Number(width).toFixed(0)+' mm de ancho ilustrativo</text></svg>';
  }
+ function operatorPose(profile,{width=100,yaw=38,elevation=25,zoom=1,pivot=[0,0,0],axis=[0,0,1],angleDeg=0,translation=[0,0,0]}={}){
+  if(!Pose||typeof Pose.transform!=='function')throw new Error('Motor de pose manual no disponible.');
+  const mesh=finishedMesh(profile,width);
+  const transformed=Pose.transform(mesh.vertices.map(v=>[v.x,v.y,v.z]),{pivot,axis,angleDeg,translation});
+  const posed={...mesh,vertices:transformed.vertices.map(v=>({x:v[0],y:v[1],z:v[2]})),source:'Malla final transformada como cuerpo rígido; sin deformación ni validación de colisiones.'};
+  const svg='<svg class="home-preview-svg operator-pose-svg" viewBox="0 0 900 480" role="img" aria-label="Pose rígida de la chapa para manipulación manual, colisiones no evaluadas">'+
+   R.defs('pp-operator-pose')+R.background('pp-operator-pose')+
+   '<path d="M0 420 H900 M60 0 V480" stroke="#193b53" stroke-width="1"/>'+
+   polys(posed,yaw,elevation,zoom,null,profile,'pp-operator-pose')+
+   '<text x="22" y="34" fill="#8ccff5" font-size="15">MANIPULACIÓN MANUAL · POSE RÍGIDA</text>'+
+   '<text x="22" y="460" fill="#d6e7f5" font-size="12">Sin deformación, agarres ni comprobación de colisiones o trayectoria segura</text></svg>';
+  return {svg,mesh:posed,bounds:transformed.bounds,status:transformed.status,collisionChecked:false,safePathProven:false,disclosure:transformed.disclosure};
+ }
  function thumb(profile,{width=100}={}){const svg=preview(profile,{width});return svg.replace('home-preview-svg','home-thumb-svg');}
  function stepThumbnail(profile,stage,{width=100}={}){
   const mesh=stage===steps(profile)?finishedMesh(profile,width):frameMesh(profile,stage,stage===1?0:1,width,false).mesh;
   return '<svg class="home-step-svg" viewBox="0 0 900 480" aria-hidden="true">'+R.defs('pp-step-metal')+R.background('pp-step-metal')+polys(mesh,38,25,1,null,profile,'pp-step-metal')+'</svg>';
  }
- return {steps,frame,boundsFor,machine,preview,thumb,stepThumbnail,finishedMesh};
+ return {steps,frame,boundsFor,machine,preview,thumb,stepThumbnail,finishedMesh,operatorPose};
 });

@@ -1,5 +1,5 @@
 'use strict';
-const {test}=require('node:test'),assert=require('node:assert/strict');
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const Home=require('../home3d.js'),Examples=require('../examples3d.js'),Draw=require('../plan-drawing.js');
 test('Inicio: cada etapa refleja el número de pliegues y el programa actual',()=>{
  for(const e of Examples.list()){
@@ -55,4 +55,22 @@ test('Perfil Omega final coincide con sus ángulos aunque se cambie el último p
  const b=Home.finishedMesh({...p,angles:[90,90,90,-90]},140);
  assert.notDeepEqual(a.vertices,b.vertices);
  assert.equal(a.vertices.length,(p.segments.length+1)*4);
+});
+
+test('Pose manual transforma la misma malla final sin alterar el original ni afirmar colisiones seguras',()=>{
+ const p=Examples.get('u').profile,original=Home.finishedMesh(p,120);
+ const pose=Home.operatorPose(p,{width:120,pivot:[0,0,0],axis:[0,0,1],angleDeg:90,translation:[10,20,5]});
+ assert.equal(pose.mesh.vertices.length,original.vertices.length);
+ assert.equal(pose.mesh.faces.length,original.faces.length);
+ assert.deepEqual(Home.finishedMesh(p,120),original);
+ assert.equal(pose.collisionChecked,false);
+ assert.equal(pose.safePathProven,false);
+ assert.match(pose.svg,/MANIPULACIÓN MANUAL/);
+ assert.match(pose.disclosure,/no calcula deformación/i);
+});
+
+test('El navegador carga el motor de pose manual antes de Home3D',()=>{
+ const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
+ assert.ok(html.indexOf('operator-sheet-pose.js')>=0);
+ assert.ok(html.indexOf('home3d.js')>html.indexOf('operator-sheet-pose.js'));
 });

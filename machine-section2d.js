@@ -97,6 +97,11 @@
  }
 
  function inspect(m,section=build(m)){
+  if(m?.sheetPresented===false)return {hits:[],checked:[],evaluable:false,
+   status:'no evaluable durante reposicionamiento X',
+   physicallyValidated:false,cncApproved:false,continuousSweep:false,
+   method:'Inspección omitida: la chapa está retirada nominalmente.',
+   note:'No se evalúan contactos ni colisiones durante el traslado X. La retirada y recolocación físicas no están simuladas.'};
   const spans=[];
   for(const side of ['left','right'])for(const edge of m.assembly?.[side]?.items||[])
    spans.push({a:edge.from,b:edge.to,side,status:edge.status});
@@ -133,9 +138,15 @@
  function sweep(profile,orderIndex,{intervals=20}={}){
   if(!Number.isInteger(intervals)||intervals<2||intervals>60)throw Error('Muestreo de sección fuera de rango.');
   const K=typeof module==='object'&&module.exports?require('./fold-kinematics.js'):window.PlegarFoldKinematics;
-  const first=new Map(),closest=new Map();
+  const first=new Map(),closest=new Map(),preparation=[];
   for(let i=0;i<=intervals;i++){
-   const fraction=i/intervals,frame=K.frame(profile,orderIndex,fraction),result=inspect(frame.scene);
+   const fraction=i/intervals,frame=K.frame(profile,orderIndex,fraction);
+   if(frame.scene.sheetPresented===false){
+    preparation.push({cyclePercent:Math.round(100*fraction),phase:frame.phase,
+     status:'chapa retirada nominalmente: sección no evaluable'});
+    continue;
+   }
+   const result=inspect(frame.scene);
    for(const part of result.checked)if(part.distanceMm!==null){
     const old=closest.get(part.id);
     if(old===undefined||part.distanceMm<old)closest.set(part.id,part.distanceMm);
@@ -144,10 +155,11 @@
     ...hit,cyclePercent:Math.round(100*fraction),phase:frame.phase,step:orderIndex+1
    });
   }
-  return {frames:intervals+1,hits:[...first.values()],
+  return {frames:intervals+1,evaluatedFrames:intervals+1-preparation.length,
+   preparationSamples:preparation.length,preparation,hits:[...first.values()],
    minimums:[...closest].map(([id,distanceMm])=>({id,distanceMm})),
    physicallyValidated:false,cncApproved:false,continuousSweep:false,
-   note:'Muestreo discreto de proyección 2D; puede omitir choques entre muestras, fuera de plano o durante el volteo. NO CNC.'};
+   note:'Muestreo discreto de proyección 2D; los instantes con chapa retirada durante preparación X se excluyen. No modela la retirada/recolocación física, puede omitir choques entre muestras o fuera de plano. NO CNC.'};
  }
  return {build,inspect,sweep,bounds,crosses};
 });

@@ -78,6 +78,9 @@ test('Omega 1→2→4→3 desplaza X con chapa retirada de la vista de máquina'
   assert.equal(start.scene.sheetPresentation,'retirada-nominal');
   assert.equal(mid.backgaugeMotion.sheetPresented,false);
   assert.equal(mid.backgaugeMotion.physicalSheetTransferSimulated,false);
+  assert.equal(mid.scene.interferences.status,'no evaluable durante reposicionamiento X');
+  assert.deepEqual(mid.scene.interferences.problems,[]);
+  assert.equal(mid.scene.interferences.backgaugeGap,null);
   assert.equal(end.phase,'aproximación');assert.equal(bend.phase,'plegado');
   assert.equal(end.scene.sheetPresented,true);assert.equal(bend.scene.sheetPresented,true);
   assert.equal(end.scene.sheetPresentation,'montada-nominal');
@@ -85,9 +88,11 @@ test('Omega 1→2→4→3 desplaza X con chapa retirada de la vista de máquina'
   eps(start.angle,0);eps(mid.angle,0);
   assert.deepEqual(build(start.scene).vertices,build(mid.scene).vertices);
   assert.equal(mid.backgaugeMotion.axisValidated,false);
-  assert.equal(mid.scene.interferences.backgaugeGap,Math.round((mid.scene.stop.x-mid.scene.interferences.backgaugeRearX)*1000)/1000);
   assert.notDeepEqual(groupVertices(start,'gauge'),groupVertices(end,'gauge'));
   assert.deepEqual(groupVertices(start,'die'),groupVertices(end,'die'));
+  assert.ok(Array.isArray(end.scene.interferences.problems));
+  assert.equal(end.scene.interferences.status==='no evaluable durante reposicionamiento X',false);
+  assert.equal(end.scene.interferences.backgaugeGap===null||Number.isFinite(end.scene.interferences.backgaugeGap),true);
  }
 });
 test('No se inventa desplazamiento X si dos pliegues comparten el mismo tope',()=>{
@@ -113,4 +118,3 @@ test('Secuencia negativa reproduce golpe sobre V con advertencia de volteo previ
  assert.ok(f.scene.wingLeft.y<f.scene.center.y&&f.scene.wingRight.y<f.scene.center.y);
  assert.match(f.notice,/volteo/);
 });
-

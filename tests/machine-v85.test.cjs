@@ -79,3 +79,27 @@ test('Stop y Support tienen alturas posteriores diferentes y extensión L6 prese
  const b=V.geometry(F.frame({...profile,setup:{...profile.setup,backgaugeMode:'support'}},0,0).scene);
  assert.notDeepEqual(a.finger,b.finger);close(b.finger[0].x,a.finger[0].x-8);
 });
+
+test('Los barridos de sección y máquina excluyen la preparación X con la chapa retirada',()=>{
+ const moving={...profile,setup:{...profile.setup,backgaugePositionMode:'manual',backgaugeByBend:[70,95,120,145]}};
+ const sectionScan=S.sweep(moving,1,{intervals:20});
+ const machineScan=C.sweep(moving,1,{intervals:20});
+ assert.ok(sectionScan.preparationSamples>=2);
+ assert.ok(machineScan.preparationSamples>=2);
+ assert.equal(sectionScan.evaluatedFrames+sectionScan.preparationSamples,sectionScan.frames);
+ assert.equal(machineScan.evaluatedFrames+machineScan.preparationSamples,machineScan.frames);
+ assert.ok(sectionScan.preparation.every(x=>x.phase==='reposicionamiento X'));
+ assert.ok(machineScan.preparation.every(x=>x.phase==='reposicionamiento X'));
+ assert.equal(sectionScan.cncApproved,false);
+ assert.equal(machineScan.cncApproved,false);
+ const during=F.frame(moving,1,.06).scene;
+ const directSection=S.inspect(during),directMachine=C.inspect(moving,during);
+ assert.equal(directSection.evaluable,false);
+ assert.equal(directMachine.evaluable,false);
+ assert.equal(directSection.status,'no evaluable durante reposicionamiento X');
+ assert.equal(directMachine.status,'no evaluable durante reposicionamiento X');
+ assert.deepEqual(directSection.hits,[]);
+ assert.deepEqual(directMachine.hits,[]);
+ assert.equal(directMachine.possibleTableContact,false);
+ assert.equal(directMachine.possibleRamContact,false);
+});

@@ -79,6 +79,12 @@
   return true;
  }
  function inspect(profile,scene){
+  if(scene?.sheetPresented===false)return {dieHeight:scene.dieHeight??null,
+   tableGap:null,possibleTableContact:false,possibleRamContact:false,hits:[],
+   unknown:[],rects:[],alerts:[],details:[],evaluable:false,
+   status:'no evaluable durante reposicionamiento X',
+   physicallyValidated:false,cncApproved:false,geometryVerified:false,
+   note:'La chapa está retirada nominalmente; no se evalúan colisiones. La retirada y recolocación físicas no están simuladas.'};
   const V=typeof module==='object'&&module.exports?require('./machine-v85.js'):window.PlegarMachineV85;
   if(V.selected(scene.machineSetup)){
    const Section=typeof module==='object'&&module.exports?require('./machine-section2d.js'):window.PlegarMachineSection2D;
@@ -132,21 +138,30 @@
  function sweep(profile,orderIndex,{intervals=4}={}){
   if(!Number.isInteger(intervals)||intervals<2||intervals>20)throw Error('Muestreo de máquina fuera de rango.');
   const K=typeof module==='object'&&module.exports?require('./fold-kinematics.js'):window.PlegarFoldKinematics;
-  const events=[],allAlerts=[],unknown=new Set();
+  const events=[],allAlerts=[],unknown=new Set(),preparation=[];
   let table=false,ram=false,minimumGap=null;
   for(let i=0;i<=intervals;i++){
-   const t=i/intervals,scene=K.frame(profile,orderIndex,t).scene,scan=inspect(profile,scene);
-   table ||= scan.possibleTableContact;
-   ram ||= scan.possibleRamContact;
-   if(scan.tableGap!==null)minimumGap=minimumGap===null?scan.tableGap:Math.min(minimumGap,scan.tableGap);
-   for(const item of scan.hits)if(events.length<40)events.push({...item,percent:Math.round(t*100)});
-   scan.unknown.forEach(x=>unknown.add(x));
-   scan.alerts.forEach(x=>{if(!allAlerts.includes(x))allAlerts.push(x)});
+   const t=i/intervals,frame=K.frame(profile,orderIndex,t),scene=frame.scene;
+   if(scene.sheetPresented===false){
+    preparation.push({percent:Math.round(t*100),phase:frame.phase,
+     status:'chapa retirada nominalmente: colisiones no evaluables'});
+    continue;
+   }
+   const scan=inspect(profile,scene);
+   table ||= scan.possibleTableContact===true;
+   ram ||= scan.possibleRamContact===true;
+   if(scan.tableGap!==null&&scan.tableGap!==undefined)
+    minimumGap=minimumGap===null?scan.tableGap:Math.min(minimumGap,scan.tableGap);
+   for(const item of scan.hits||[])if(events.length<40)events.push({...item,percent:Math.round(t*100)});
+   (scan.unknown||[]).forEach(x=>unknown.add(x));
+   (scan.alerts||[]).forEach(x=>{if(!allAlerts.includes(x))allAlerts.push(x)});
   }
-  return {frames:intervals+1,possibleTableContact:table,possibleRamContact:ram,
+  return {frames:intervals+1,evaluatedFrames:intervals+1-preparation.length,
+   preparationSamples:preparation.length,preparation,
+   possibleTableContact:table,possibleRamContact:ram,
    tableGap:minimumGap,events,unknown:[...unknown],alerts:allAlerts,
    physicallyValidated:false,cncApproved:false,continuousSweep:false,
-   note:'Muestreo geométrico 2D NOMINAL. Entre muestras, reorientaciones y maniobras fuera de modelo. NO CNC.'};
+   note:'Muestreo geométrico 2D NOMINAL. Los instantes con chapa retirada durante preparación X se excluyen; no se modela la retirada/recolocación física. Entre muestras, reorientaciones y maniobras fuera de modelo. NO CNC.'};
  }
  return {config,dieHeight,omegaPocket,envelope,segments,overlapsSegmentRect,inspect,sweep};
 });

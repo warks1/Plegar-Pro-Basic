@@ -8,7 +8,10 @@
  const palette={sheet:{upper:'#479fc4',lower:'#225576',edge:'#9bd9f1'},punch:{cap:'#bccbd8',side:'#778e9e'},die:{cap:'#8599aa',side:'#354b5d'},gauge:{cap:'#d9ae68',side:'#926735'},table:{cap:'#8d9caa',side:'#4d5e6c'},ram:{cap:'#d3dbe5',side:'#78899c'}};
  function render(){
   const c=active;if(!c||!c.host.isConnected)return;
-  const p=c.getData();\n  if(c.operatorStep!==c.step){c.operatorStep=c.step;c.operatorProgress=0;}\n  const f=K.frame(p,c.step,c.cycle),s=f.scene,sheet=M.build(s,c.width);\n  const activeBend=p.sequence[c.step],handlingPlan=H.create(p,c.step,{requiresReorientation:p.angles[activeBend-1]<0}),handling=H.at(handlingPlan,c.operatorProgress);
+  const p=c.getData();
+  if(c.operatorStep!==c.step){c.operatorStep=c.step;c.operatorProgress=0;}
+  const f=K.frame(p,c.step,c.cycle),s=f.scene,sheet=M.build(s,c.width);
+  const activeBend=p.sequence[c.step],handlingPlan=H.create(p,c.step,{requiresReorientation:p.angles[activeBend-1]<0}),handling=H.at(handlingPlan,c.operatorProgress);
   const signedVisible=s.turn<0&&!c.negativeMachineView;
   const combined=T.assemble(sheet,s,c.visible),audit=A.inspect(s,sheet),spatial=P.inspect(sheet,s);
   // Precompute sampled cycle once per step/setup/width; not on each animation frame.
@@ -115,7 +118,11 @@
    c.host.querySelector('.p3-sweep-marker').innerHTML='';
   }
   c.host.querySelector('[data-p3="scan-export"]').disabled=false;
-  const handlingPanel=c.host.querySelector('.p3-operator-handling');\n  handlingPanel.querySelector('.p3-operator-phase').textContent=handling.label+' · '+Math.round(handling.phaseProgress*100)+' %';\n  handlingPanel.querySelector('.p3-operator-progress').value=String(Math.round(c.operatorProgress*100));\n  handlingPanel.querySelector('.p3-operator-sequence').innerHTML=handlingPlan.timeline.map(item=>'<li class="'+(item.id===handling.phase?'is-active':'')+'">'+item.label+'</li>').join('');\n  c.host.querySelector('.p3-state').textContent=s.sheetPresented===false&&!signedVisible?
+  const handlingPanel=c.host.querySelector('.p3-operator-handling');
+  handlingPanel.querySelector('.p3-operator-phase').textContent=handling.label+' · '+Math.round(handling.phaseProgress*100)+' %';
+  handlingPanel.querySelector('.p3-operator-progress').value=String(Math.round(c.operatorProgress*100));
+  handlingPanel.querySelector('.p3-operator-sequence').innerHTML=handlingPlan.timeline.map(item=>'<li class="'+(item.id===handling.phase?'is-active':'')+'">'+item.label+'</li>').join('');
+  c.host.querySelector('.p3-state').textContent=s.sheetPresented===false&&!signedVisible?
    'PREPARACIÓN X · CHAPA RETIRADA DEL ÁREA DE PLEGADO · TOPE X '+s.stop.x.toFixed(2)+' mm → '+s.stop.targetX.toFixed(2)+' mm. Contacto y colisiones con la chapa NO EVALUABLES en esta fase. Retirada y recolocación sin animar. NO CNC.':
    signedVisible?`PIEZA FIRMADA 3D · B${s.bend} ${s.turn}° · sin colocación ni trayectoria física de la chapa. Los informes de colisiones solo aplican a la hipótesis nominal del golpe en V.`:`Pliegue ${s.bend} · fase ${f.phase} · avance de conformado ${Math.round(f.formingProgress*100)} % · espesor ${s.thickness} mm · V${s.dieOpening} · punzón ${p.setup.punch} (${s.punchAngle}°) · matriz ${p.setup.die} · tope X ${s.stop.x} mm · ${combined.faces.length} caras ilustrativas`;
   c.host.querySelector('.p3-kinematics').textContent=s.sheetPresented===false&&!signedVisible?

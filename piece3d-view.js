@@ -237,6 +237,7 @@
   host.oninput=e=>{
    if(!active||active.host!==host)return;
    if(e.target.matches('.p3-progress')){pause();active.cycle=Number(e.target.value)/100;}
+   else if(e.target.matches('.p3-operator-progress')){active.operatorProgress=Number(e.target.value)/100;}
    else if(e.target.matches('.p3-width')){const value=Number(e.target.value);if(!Number.isFinite(value)||value<=0||value>5000)return;active.width=value;}
    else return;
    render();

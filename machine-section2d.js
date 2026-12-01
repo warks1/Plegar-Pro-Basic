@@ -97,6 +97,11 @@
  }
 
  function inspect(m,section=build(m)){
+  if(m?.sheetPresented===false)return {hits:[],checked:[],evaluable:false,
+   status:'no evaluable durante reposicionamiento X',
+   physicallyValidated:false,cncApproved:false,continuousSweep:false,
+   method:'Inspección omitida: la chapa está retirada nominalmente.',
+   note:'No se evalúan contactos ni colisiones durante el traslado X. La retirada y recolocación físicas no están simuladas.'};
   const spans=[];
   for(const side of ['left','right'])for(const edge of m.assembly?.[side]?.items||[])
    spans.push({a:edge.from,b:edge.to,side,status:edge.status});

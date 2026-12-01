@@ -39,6 +39,10 @@ test('rechaza datos de paso, fases y tiempos inválidos',()=>{
  assert.throws(()=>H.create(profile,0,{requiresReorientation:'yes'}));
  assert.throws(()=>H.create(profile,0,{phases:[]}));
  assert.throws(()=>H.create(profile,0,{phases:[['grip','Sujetar',0]]}));
+ assert.throws(()=>H.create(profile,0,{phases:[null,['operator-confirmation','Confirmar',1]]}));
+ assert.throws(()=>H.create(profile,0,{phases:[['grip','Sujetar',1],['operator-confirmation','Confirmar',1],['grip','Duplicada',1]]}));
+ assert.throws(()=>H.create(profile,0,{phases:[['grip','Sujetar',1]]}));
+ assert.throws(()=>H.create(profile,0,{phases:[['operator-confirmation','Confirmar',1],['grip','Sujetar',1]]}));
  const plan=H.create(profile,0);
  for(const t of [-.01,1.01,NaN,Infinity])assert.throws(()=>H.at(plan,t));
 });

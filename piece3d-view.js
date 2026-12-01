@@ -8,7 +8,7 @@
  const palette={sheet:{upper:'#479fc4',lower:'#225576',edge:'#9bd9f1'},punch:{cap:'#bccbd8',side:'#778e9e'},die:{cap:'#8599aa',side:'#354b5d'},gauge:{cap:'#d9ae68',side:'#926735'},table:{cap:'#8d9caa',side:'#4d5e6c'},ram:{cap:'#d3dbe5',side:'#78899c'}};
  function render(){
   const c=active;if(!c||!c.host.isConnected)return;
-  const p=c.getData(),f=K.frame(p,c.step,c.cycle),s=f.scene,sheet=M.build(s,c.width);\n  const activeBend=p.sequence[c.step],handlingPlan=H.create(p,c.step,{requiresReorientation:p.angles[activeBend-1]<0}),handling=H.at(handlingPlan,c.operatorProgress);
+  const p=c.getData();\n  if(c.operatorStep!==c.step){c.operatorStep=c.step;c.operatorProgress=0;}\n  const f=K.frame(p,c.step,c.cycle),s=f.scene,sheet=M.build(s,c.width);\n  const activeBend=p.sequence[c.step],handlingPlan=H.create(p,c.step,{requiresReorientation:p.angles[activeBend-1]<0}),handling=H.at(handlingPlan,c.operatorProgress);
   const signedVisible=s.turn<0&&!c.negativeMachineView;
   const combined=T.assemble(sheet,s,c.visible),audit=A.inspect(s,sheet),spatial=P.inspect(sheet,s);
   // Precompute sampled cycle once per step/setup/width; not on each animation frame.

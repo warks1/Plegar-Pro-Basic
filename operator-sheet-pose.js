@@ -25,7 +25,8 @@
    const p=sub(point,pivot),rotated=add(add(p.map(v=>v*c),cross(u,p).map(v=>v*s)),u.map(v=>v*dot(u,p)*(1-c)));
    return add(add(rotated,pivot),translation);
   });
-  const bounds=[0,1,2].map(i=>({min:Math.min(...transformed.map(p=>p[i])),max:Math.max(...transformed.map(p=>p[i]))}));
+  const clean=v=>Math.abs(v-Math.round(v))<1e-10?Math.round(v):v;
+  const bounds=[0,1,2].map(i=>({min:clean(Math.min(...transformed.map(p=>p[i]))),max:clean(Math.max(...transformed.map(p=>p[i])))}));
   return Object.freeze({
    vertices:transformed,bounds,units:'mm',transformType:'rigid-user-defined',
    sheetDeformationIncluded:false,gripDefined:false,humanModelIncluded:false,

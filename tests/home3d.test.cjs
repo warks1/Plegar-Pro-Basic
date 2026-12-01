@@ -66,5 +66,5 @@ test('Pose manual transforma la misma malla final sin alterar el original ni afi
  assert.equal(pose.collisionChecked,false);
  assert.equal(pose.safePathProven,false);
  assert.match(pose.svg,/MANIPULACIÓN MANUAL/);
- assert.match(pose.disclosure,/no calcula deformación/);
+ assert.match(pose.disclosure,/no calcula deformación/i);
 });

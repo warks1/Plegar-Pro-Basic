@@ -1,5 +1,5 @@
 'use strict';
-const {test}=require('node:test'),assert=require('node:assert/strict');
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const Home=require('../home3d.js'),Examples=require('../examples3d.js'),Draw=require('../plan-drawing.js');
 test('Inicio: cada etapa refleja el número de pliegues y el programa actual',()=>{
  for(const e of Examples.list()){
@@ -67,4 +67,10 @@ test('Pose manual transforma la misma malla final sin alterar el original ni afi
  assert.equal(pose.safePathProven,false);
  assert.match(pose.svg,/MANIPULACIÓN MANUAL/);
  assert.match(pose.disclosure,/no calcula deformación/i);
+});
+
+test('El navegador carga el motor de pose manual antes de Home3D',()=>{
+ const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
+ assert.ok(html.indexOf('operator-sheet-pose.js')>=0);
+ assert.ok(html.indexOf('home3d.js')>html.indexOf('operator-sheet-pose.js'));
 });

@@ -79,6 +79,12 @@
   return true;
  }
  function inspect(profile,scene){
+  if(scene?.sheetPresented===false)return {dieHeight:scene.dieHeight??null,
+   tableGap:null,possibleTableContact:false,possibleRamContact:false,hits:[],
+   unknown:[],rects:[],alerts:[],details:[],evaluable:false,
+   status:'no evaluable durante reposicionamiento X',
+   physicallyValidated:false,cncApproved:false,geometryVerified:false,
+   note:'La chapa está retirada nominalmente; no se evalúan colisiones. La retirada y recolocación físicas no están simuladas.'};
   const V=typeof module==='object'&&module.exports?require('./machine-v85.js'):window.PlegarMachineV85;
   if(V.selected(scene.machineSetup)){
    const Section=typeof module==='object'&&module.exports?require('./machine-section2d.js'):window.PlegarMachineSection2D;

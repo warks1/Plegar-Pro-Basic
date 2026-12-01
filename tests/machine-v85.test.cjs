@@ -92,4 +92,14 @@ test('Los barridos de sección y máquina excluyen la preparación X con la chap
  assert.ok(machineScan.preparation.every(x=>x.phase==='reposicionamiento X'));
  assert.equal(sectionScan.cncApproved,false);
  assert.equal(machineScan.cncApproved,false);
+ const during=F.frame(moving,1,.06).scene;
+ const directSection=S.inspect(during),directMachine=C.inspect(moving,during);
+ assert.equal(directSection.evaluable,false);
+ assert.equal(directMachine.evaluable,false);
+ assert.equal(directSection.status,'no evaluable durante reposicionamiento X');
+ assert.equal(directMachine.status,'no evaluable durante reposicionamiento X');
+ assert.deepEqual(directSection.hits,[]);
+ assert.deepEqual(directMachine.hits,[]);
+ assert.equal(directMachine.possibleTableContact,false);
+ assert.equal(directMachine.possibleRamContact,false);
 });

@@ -56,3 +56,15 @@ test('Perfil Omega final coincide con sus ángulos aunque se cambie el último p
  assert.notDeepEqual(a.vertices,b.vertices);
  assert.equal(a.vertices.length,(p.segments.length+1)*4);
 });
+
+test('Pose manual transforma la misma malla final sin alterar el original ni afirmar colisiones seguras',()=>{
+ const p=Examples.get('u').profile,original=Home.finishedMesh(p,120);
+ const pose=Home.operatorPose(p,{width:120,pivot:[0,0,0],axis:[0,0,1],angleDeg:90,translation:[10,20,5]});
+ assert.equal(pose.mesh.vertices.length,original.vertices.length);
+ assert.equal(pose.mesh.faces.length,original.faces.length);
+ assert.deepEqual(Home.finishedMesh(p,120),original);
+ assert.equal(pose.collisionChecked,false);
+ assert.equal(pose.safePathProven,false);
+ assert.match(pose.svg,/MANIPULACIÓN MANUAL/);
+ assert.match(pose.disclosure,/no calcula deformación/);
+});

@@ -18,7 +18,7 @@ test('no inventa giro: antes de reorientar mantiene la geometría original',()=>
 });
 
 test('sin pose explícita no modifica geometría ni siquiera durante reorientación',()=>{
- const result=Sequence.evaluate(plan(),.7,vertices);
+ const result=Sequence.evaluate(plan(),.6,vertices);
  assert.equal(result.phase.phase,'reorient');
  assert.equal(result.poseApplied,false);
  assert.deepEqual(result.vertices,vertices);
@@ -27,7 +27,7 @@ test('sin pose explícita no modifica geometría ni siquiera durante reorientaci
 
 test('aplica solo la pose rígida definida por el usuario desde reorientación y la conserva al presentar',()=>{
  const p=plan();
- const during=Sequence.evaluate(p,.7,vertices,pose);
+ const during=Sequence.evaluate(p,.6,vertices,pose);
  const after=Sequence.evaluate(p,.9,vertices,pose);
  assert.equal(during.poseApplied,true);
  assert.equal(after.poseApplied,true);
@@ -41,5 +41,5 @@ test('aplica solo la pose rígida definida por el usuario desde reorientación y
 
 test('rechaza geometría y definición de pose incompletas',()=>{
  assert.throws(()=>Sequence.evaluate(plan(),.7,[[0,0],[1,0],[0,1]],pose));
- assert.throws(()=>Sequence.evaluate(plan(),.7,vertices,{angleDeg:90}));
+ assert.throws(()=>Sequence.evaluate(plan(),.6,vertices,{angleDeg:90}));
 });

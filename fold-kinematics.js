@@ -1,4 +1,4 @@
-/* Plegar Pro Plus v0.90 — shared 2D/3D illustrative kinematics.
+/* Plegar Pro Plus v0.91 — shared 2D/3D illustrative kinematics.
  * Preparation of backgauge X between nominal bends, approach, forming and retract.
  * NOT an actual axis trajectory, sheet turnover or verified collision sequence.
  */
@@ -46,19 +46,25 @@
   // Reconstruir la pieza entera con todas las curvas ejecutadas. El antiguo
   // ensamblaje local omitía pliegues no contiguos al B activo (p. ej. Omega 1-2-4-3).
   scene.assembly=Pose.assemble(profile,step,formingProgress,scene);
-  scene.interferences=I.inspect(scene);
   // El tope móvil se comparte con herramientas 2D, malla 3D y cribado.
   // No desplazar la chapa para hacer coincidir artificialmente ambos bordes.
-  // Durante el traslado de X no se puede dejar la chapa del B siguiente
-  // visualmente atravesada por el tope. Representar la preparación CON LA
-  // PIEZA FUERA DEL ÁREA DE PLEGADO, sin inventar trayectoria de retirada.
-  // La inspección geométrica sigue referida a la hipótesis de chapa colocada.
+  // Durante el traslado X no se puede evaluar una chapa que está retirada.
   scene.sheetPresented=!moving;
   scene.sheetPresentation=moving?'retirada-nominal':'montada-nominal';
   scene.sheetPositionValidated=false;
   scene.stop={...scene.stop,x,previousX:xPrevious,targetX:xTarget,
    travelRatio:hasTravel?ratio:1,travelling:moving,axisValidated:false};
-  scene.interferences=I.inspect(scene);
+  // La inspección se realiza DESPUÉS de actualizar X para que use la posición
+  // que realmente muestra el fotograma. Durante el traslado no se inventan
+  // colisiones: la chapa está fuera de la zona y el estado es NO EVALUABLE.
+  scene.interferences=moving?{
+   status:'no evaluable durante reposicionamiento X',
+   problems:[],flangeClearances:[],priorBendsEvaluated:[],
+   backgaugeState:'no evaluable durante reposicionamiento X',
+   backgaugeGap:null,backgaugeRearX:null,maxDiePenetration:null,
+   dieOverlapSegments:[],backgaugeOverlapSegments:[],contactTolerance:null,
+   disclosure:'La chapa está retirada de la vista de máquina durante el traslado X. No se evalúan contactos ni colisiones en este intervalo; la retirada y recolocación físicas no están simuladas. NO CNC.'
+  }:I.inspect(scene);
   const punchTipY=scene.punchTipY-lift;
   scene.punchTipY=punchTipY;
   scene.toolProfiles={...scene.toolProfiles,punch:{...scene.toolProfiles.punch,
@@ -80,4 +86,3 @@
  }
  return {frame,phases:{backgaugeEnd:PREP_END,approachEnd:APPROACH,formingEnd:FORM_END}};
 });
-

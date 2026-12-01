@@ -24,9 +24,9 @@ test('omite el giro cuando el operario no necesita reorientar la chapa',()=>{
 test('fotogramas indican fase manual sin fingir posiciones ni ausencia de colisiones',()=>{
  const plan=H.create(profile,1,{requiresReorientation:true});
  assert.equal(H.at(plan,0).phase,'release-backgauge');
- assert.equal(H.at(plan,.5).phase,'reorient');
+ assert.equal(H.at(plan,.65).phase,'reorient');
  assert.equal(H.at(plan,1).phase,'operator-confirmation');
- for(const t of [0,.25,.5,.75,1]){
+ for(const t of [0,.25,.65,.85,1]){
   const frame=H.at(plan,t);
   assert.equal(frame.operatorMode,'manual');
   assert.equal(frame.sheetTransferSimulated,false);
@@ -35,7 +35,7 @@ test('fotogramas indican fase manual sin fingir posiciones ni ausencia de colisi
  }
 });
 test('rechaza datos de paso, fases y tiempos inválidos',()=>{
- for(const step of [-1,3,1.5])assert.throws(()=>H.create(profile,step));
+ for(const step of [-1,4,1.5])assert.throws(()=>H.create(profile,step));
  assert.throws(()=>H.create(profile,0,{requiresReorientation:'yes'}));
  assert.throws(()=>H.create(profile,0,{phases:[]}));
  assert.throws(()=>H.create(profile,0,{phases:[['grip','Sujetar',0]]}));

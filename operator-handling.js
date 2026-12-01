@@ -26,12 +26,18 @@
   if(typeof requiresReorientation!=='boolean')throw new Error('La necesidad de reorientación debe ser booleana.');
   const definitions=phases??DEFAULTS;
   if(!Array.isArray(definitions)||!definitions.length)throw new Error('Fases manuales requeridas.');
-  const rows=definitions.filter(([id])=>id!=='reorient'||requiresReorientation).map(item=>{
+  // Validate the complete custom definition before destructuring/filtering it.
+  const validated=definitions.map(item=>{
    if(!Array.isArray(item)||item.length!==3||typeof item[0]!=='string'||!item[0]||
     typeof item[1]!=='string'||!item[1]||!Number.isFinite(item[2])||item[2]<=0)
     throw new Error('Fase manual inválida.');
    return {id:item[0],label:item[1],weight:item[2]};
   });
+  const ids=validated.map(row=>row.id);
+  if(new Set(ids).size!==ids.length)throw new Error('No se permiten fases manuales duplicadas.');
+  if(ids.at(-1)!=='operator-confirmation')
+   throw new Error('La confirmación del operario debe ser la última fase.');
+  const rows=validated.filter(row=>row.id!=='reorient'||requiresReorientation);
   const total=rows.reduce((n,x)=>n+x.weight,0);
   let cursor=0;
   const timeline=rows.map(row=>{

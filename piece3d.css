@@ -97,3 +97,17 @@
 .p3-mecos-info{margin:0;font-size:11px;line-height:1.5;color:#f0d1a4;overflow-wrap:anywhere}
 .p3-mecos-tools [data-p3-tool-source]:not([hidden]){font-size:12px;color:#75d4ff;text-decoration:underline;padding:4px 0}
 @media(max-width:700px){.p3-mecos-tools{grid-template-columns:minmax(0,1fr);padding:10px}}
+
+/* Secuencia conceptual de manipulación manual por el operario. */
+.p3-operator-handling{padding:13px 15px;background:#0a263b;border:1px solid #315d78;border-radius:8px;margin:12px 0;color:#e8f5fc}
+.p3-operator-heading{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.p3-operator-heading strong{font-size:12px;letter-spacing:.04em;color:#a8e3ff}
+.p3-operator-heading span,.p3-operator-note{font-size:11px;color:#b5c8d6}
+.p3-operator-phase{margin:10px 0 7px;font-size:13px;font-weight:700;color:#ffd69a}
+.p3-operator-sequence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 18px;margin:0;padding:0 0 0 20px;font-size:11px;color:#bdcfda}
+.p3-operator-sequence li{padding:3px 4px}
+.p3-operator-sequence li.is-active{color:#fff1c8;font-weight:700;background:#29445a;border-radius:4px}
+.p3-operator-handling label{display:flex;align-items:center;gap:12px;margin:10px 0;font-size:11px;color:#d4e5ef}
+.p3-operator-progress{flex:1;min-width:100px;accent-color:#36b9e8}
+.p3-operator-note{display:block;line-height:1.5}
+@media(max-width:600px){.p3-operator-sequence{grid-template-columns:minmax(0,1fr)}.p3-operator-heading{align-items:flex-start;flex-direction:column}}

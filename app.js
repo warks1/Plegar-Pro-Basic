@@ -244,6 +244,34 @@ function updateToolCard(kind,id){
 
 // Delegación: navegación y selecciones. Todas las superficies que actúan son botones reales.
 document.addEventListener('click',event=>{
+ if(event.target.closest('[data-finger-add]')){
+  const host=document.querySelector('[data-finger-rows]'),template=host?.querySelector('[data-finger-row]');
+  if(!host||!template){toast('No se encuentra el editor de dedos.');return;}
+  if(host.querySelectorAll('[data-finger-row]').length>=16){toast('Máximo 16 dedos individuales.');return;}
+  const row=template.cloneNode(true),n=host.querySelectorAll('[data-finger-row]').length+1;
+  row.querySelector('[data-finger-id]').value='F'+n;
+  row.querySelectorAll('input:not([data-finger-id])').forEach(input=>input.value='');
+  host.append(row);return;
+ }
+ if(event.target.closest('[data-finger-save]')){
+  const rows=[...document.querySelectorAll('[data-finger-row]')];
+  const number=input=>input.value.trim()===''?null:Number(input.value);
+  const fingers=rows.map(row=>({
+   id:row.querySelector('[data-finger-id]')?.value.trim(),
+   zMm:number(row.querySelector('[data-finger-z]')),
+   widthZmm:number(row.querySelector('[data-finger-width]')),
+   depthXmm:number(row.querySelector('[data-finger-depth]')),
+   retractTravelMm:number(row.querySelector('[data-finger-retract]'))
+  }));
+  const fingerLayoutSource=document.querySelector('[data-finger-source]')?.value.trim()||'';
+  try{
+   if(!window.PlegarEditor2D?.setMachineEnvelope({backgaugeFingers:fingers,fingerLayoutSource}))
+    throw Error('No se pudo guardar la geometría.');
+   renderModule('Máquinas');
+   toast('Geometría individual guardada en el programa. El contacto y la retracción 3D siguen sin validar.');
+  }catch(error){toast('Dedos no guardados: '+error.message);}
+  return;
+ }
  if(event.target.closest('[data-machine-v85]')){
   window.PlegarEditor2D.setMachineEnvelope({machineId:'trumpf-v85',backgaugeMode:document.querySelector('[data-v85-stop]')?.value||'stop'});
   toast('TRUMPF V85 aplicada al programa activo.');return;

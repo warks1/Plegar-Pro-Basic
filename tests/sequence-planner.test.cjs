@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const B=require('../bendcalc.js');
 const F=require('../forming2d.js');
 const M=require('../machine-clearance.js');
+const I=require('../interference2d.js');
 const P=require('../sequence-planner.js');
 const S=require('../sample-library.js');
 const omega=S.get('perfil-omega').profile;
@@ -23,7 +24,14 @@ test('Asignación de dedos traseros se conserva por identidad B y valida IDs rea
  const scene=F.scene(profile,0,1);
  assert.deepEqual(scene.stop.fingerIds,['F2','F1']);
  assert.deepEqual(scene.interferences.backgaugeAssessment.individualFingerLayout.assignedFingerIds,['F2','F1']);
+ assert.equal(scene.interferences.backgaugeAssessment.individualFingerLayout.assignmentIntegrity.complete,true);
+ assert.deepEqual(scene.interferences.backgaugeAssessment.individualFingerLayout.assignmentIntegrity.unknownFingerIds,[]);
  assert.equal(scene.interferences.backgaugeAssessment.individualFingerLayout.zEvaluated,false);
+ const corrupted={...scene,stop:{...scene.stop,fingerIds:['F9']}};
+ const integrity=I.inspect(corrupted).backgaugeAssessment.individualFingerLayout.assignmentIntegrity;
+ assert.equal(integrity.complete,false);
+ assert.deepEqual(integrity.unknownFingerIds,['F9']);
+ assert.match(integrity.reason,/no existen/);
 });
 
 test('Altura de matriz es opcional y no se presupone en útiles sin cota',()=>{

@@ -348,11 +348,10 @@ document.addEventListener('click',event=>{
  const attach=event.target.closest('[data-attach-project]');if(attach){
   const i=Number(attach.dataset.attachProject),data=window.PlegarEditor2D?.getData();
   if(!projects[i]||!data)return;
-  const previous=projects[i].profile;
-  projects[i].profile=JSON.parse(JSON.stringify(data));
-  try{localStorage.setItem('plegarpro-demo-projects',JSON.stringify(projects));}
-  catch{projects[i].profile=previous;toast('No se pudo guardar el programa del proyecto.');return;}
-  renderProjects();renderModule('Proyectos');toast('Programa vinculado. La miniatura ahora utiliza las medidas introducidas en el editor.');return;
+  const width=window.PlegarEditor2D?.getWidth?.();
+  if(!linkProjectPlan(i,data,width))return;
+  renderModule('Proyectos');
+  toast('Programa vinculado. Se han guardado también el ancho y la geometría validados del editor.');return;
  }
  const project=event.target.closest('[data-project]');if(project){chooseProject(Number(project.dataset.project));return;}
  const material=event.target.closest('[data-material]');if(material){setMaterial(Number(material.dataset.material));return;}

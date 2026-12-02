@@ -30,6 +30,10 @@ jobs:
           fi
       - name: Probar Agenda y Producción en Chromium
         run: python tests/agenda-production-browser.py
+      - name: Preparar validación de PDF de Planos
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Probar biblioteca de Planos y restauración ZIP
+        run: python tests/plans-browser-check.py
       - name: Probar secuencia 2D/3D y cuatro gadgets
         run: |
           python tests/calculator-navigation-browser.py

@@ -85,6 +85,7 @@ test('Avisos de choques con mesa y trancha frente a cotas y escena artificial',(
   centerline:[],interferences:{problems:[]}
  };
  const scan=M.inspect(profile,fake);
+ assert.equal(scan.evaluated,true);
  assert.equal(scan.possibleTableContact,true);
  assert.equal(scan.possibleRamContact,true);
  assert.equal(scan.unknown.length,0);

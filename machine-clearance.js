@@ -100,7 +100,7 @@
     'Posición Z/anchura de dedos'];
    if(vg.mountingAssumed)unknown.push('Montaje punta-trancha supuesto: altura de punzón + 30 mm');
    if(vg.punchHeightAssumed)unknown.push('Altura del punzón sin cota: se usa su silueta nominal');
-   return {dieHeight:scene.dieHeight,tableGap:null,possibleTableContact:hits.some(h=>h.id==='mesa'),
+   return {evaluated:true,dieHeight:scene.dieHeight,tableGap:null,possibleTableContact:hits.some(h=>h.id==='mesa'),
     possibleRamContact:hits.some(h=>h.id==='estructura-superior'),hits,unknown,rects:[],details:scan.checked,
     alerts:[...constraints,...hits.map(h=>h.component+': posible interferencia de sección'),...unknown],
     physicallyValidated:false,cncApproved:false,geometryVerified:false,machineId:V.id};
@@ -137,7 +137,7 @@
   }
   if(env.unknown.length)alerts.push('Envolvente de máquina INCOMPLETA: faltan '+env.unknown.join(', ')+'.');
   alerts.push('Sin CAD de fabricante, inversión/recolocación, deformación elástica, sólidos de amarre o trayectoria continua verificada.');
-  return {dieHeight:env.config.dieHeight,tableGap,possibleTableContact,possibleRamContact,
+  return {evaluated:true,dieHeight:env.config.dieHeight,tableGap,possibleTableContact,possibleRamContact,
    hits:hits.slice(0,24),unknown:env.unknown,rects:env.rects,alerts:[...new Set(alerts)],details:[],
    physicallyValidated:false,cncApproved:false,geometryVerified:false};
  }

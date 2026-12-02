@@ -17,3 +17,5 @@ jobs:
           node-version: '22'
       - name: Comprobar geometría, planos, cinemática y pruebas existentes
         run: node --test tests/*.test.cjs
+      - name: Regresión explícita de dirección firmada y apoyo de topes V85
+        run: node --test tests/sequence-pose-integrity.test.cjs tests/machine-v85.test.cjs

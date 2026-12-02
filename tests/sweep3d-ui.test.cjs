@@ -18,3 +18,9 @@ test('el visor distingue el ancho de proyecto del rango axial Z medido',()=>{
  assert.match(source,/widthInput\.disabled=sheet\.axialRangeUsed===true/);
  assert.match(source,/Ancho Z '\+sheet\.width/);
 });
+
+test('el resumen separa pares de la cuadrícula y comprobaciones en límites de fase',()=>{
+ assert.match(source,/pares en la cuadrícula/);
+ assert.match(source,/pares en límites de fase/);
+ assert.match(source,/boundaryCheckedPairs/);
+});

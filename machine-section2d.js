@@ -23,7 +23,7 @@
    const parts=[
     {id:'estructura-superior',name:'Trancha TRUMPF V85',points:vg.ramDisplay,collisionPoints:vg.ram,known:true},
     {id:'mesa',name:'Mesa TRUMPF V85',points:vg.tableDisplay,collisionPoints:vg.table,known:true},
-    {id:'tope-dedo',name:'Tope '+(m.machineSetup.backgaugeMode==='support'?'Support':'Stop'),points:vg.finger,known:true},
+    {id:'tope-dedo',name:'Tope '+(m.machineSetup.backgaugeMode==='support'?'Support':'Stop'),points:vg.finger,known:false,source:'Perfil paramétrico 2D; CAD/huella axial del dedo sin verificar'},
     {id:'portapunzon',name:'Portaútil nominal V85',points:vg.upperHolder,known:false}
    ];
    return {ram:vg.ramDisplay,table:vg.tableDisplay,parts,dieHolder:tiny,upperHolder:vg.upperHolder,lowerBody:empty,

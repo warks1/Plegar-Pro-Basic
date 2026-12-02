@@ -18,6 +18,9 @@
   if(!Number.isInteger(intervals)||intervals<4||intervals>64)throw new Error('Número de intervalos de muestreo entre 4 y 64.');
   if(!Number.isFinite(nearMm)||nearMm<0||nearMm>1000)throw new Error('Umbral de proximidad inválido.');
   // K.frame and M.build also validate part/step/tool selection and width.
+  const requestedWidth=width;
+  const dimensions=M.resolveDimensions(K.frame(profile,step,0).scene,width);
+  width=dimensions.width;
   const rows=[];let min=null,earliest=null,totalPairs=0;
   for(let i=0;i<=intervals;i++){
    const time=i/intervals,f=K.frame(profile,step,time);
@@ -67,7 +70,9 @@
   const boundaryCheckedPairs=phaseBoundaryRows.reduce((sum,row)=>sum+row.checkedPairs,0);
   const count=Math.max(0,...rows.map(r=>r.evaluatedSegments));
   const preparationSamples=rows.filter(r=>r.sheetPresented===false).length;
-  return {model:'muestreo_prismas_nominales_v0.26',step:step+1,bend:profile.sequence[step],width,
+  return {model:'muestreo_prismas_nominales_v0.27',step:step+1,bend:profile.sequence[step],width,requestedWidth,
+   widthSource:dimensions.widthSource,axialRangeUsed:dimensions.axialRangeUsed,
+   axialRangeStatus:dimensions.axialRangeStatus,zMinMm:dimensions.zMinMm,zMaxMm:dimensions.zMaxMm,
    intervals,frames:rows.length,nearMm,checkedPairs:totalPairs,evaluatedSegments:count,preparationSamples,unresolvedTransferSamples:rows.filter(r=>r.sheetTransferAssessment?.evaluated!==true).length,
    transferEvaluated:rows.length>0&&rows.every(r=>r.sheetTransferAssessment?.evaluated===true),
    minimum:min,firstNear:earliest,rows,phaseBoundaryRows,boundaryMinimum,boundaryCheckedPairs,phaseBoundaryTransferEvaluated:phaseBoundaryRows.every(row=>row.transferEvaluated===true),
@@ -81,7 +86,7 @@
  }
  function exportReport(report){
   if(!Array.isArray(report?.rows)||!Number.isInteger(report.frames))throw new Error('Informe de barrido inválido.');
-  return JSON.stringify({application:'Plegar Pro Plus',version:'0.26',type:'cribado_discreto_3d',
+  return JSON.stringify({application:'Plegar Pro Plus',version:'0.27',type:'cribado_discreto_3d',
    generatedAt:new Date().toISOString(),...report,authorization:{cnc:false,industrialSafety:false,collisionCertification:false}},null,2);
  }
  return {sample,at,exportReport,NOTE};

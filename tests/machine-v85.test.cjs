@@ -90,3 +90,13 @@ test('La máquina principal se identifica correctamente como TRUMPF TruBend V85'
  assert.match(V.html(),/TRUMPF TruBend V85/);
  assert.doesNotMatch(V.html(),/TrumaBend/);
 });
+
+test('Portada y datos de simulación usan la misma denominación TruBend',()=>{
+ const fs=require('node:fs');
+ const index=fs.readFileSync(require.resolve('../index.html'),'utf8');
+ const view=fs.readFileSync(require.resolve('../forming2d-view.js'),'utf8');
+ for(const source of [index,view]){
+  assert.match(source,/TruBend V85/);
+  assert.doesNotMatch(source,/TrumaBend/);
+ }
+});

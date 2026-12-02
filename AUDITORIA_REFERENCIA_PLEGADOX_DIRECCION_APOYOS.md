@@ -107,7 +107,7 @@ Cada golpe debe tener una sola aproximación/descenso, mantener contacto durante
 
 A partir de esta comparación se han publicado estos cambios en este repositorio:
 
-- `interference2d.js`: nueva comprobación `supportSeat2d` para Stop/Support. En Support 2 calcula si la fibra media queda a medio espesor de la repisa, con solape longitudinal mínimo y tolerancia explícita. Si la sección no asienta, añade el aviso `SUPPORT_NOT_SEATED`.
+- `interference2d.js`: nueva comprobación `supportSeat2d` para Support 2. Exige simultáneamente que la fibra media quede a medio espesor sobre la repisa, que exista longitud de solape suficiente y que el canto llegue a la contrahuella vertical. Si falta asiento o contacto frontal, añade `SUPPORT_NOT_SEATED`.
 - El diagnóstico conserva separado `supportFootprint.evaluated=false`: el nuevo cálculo sólo cubre asiento de sección X/Y; no afirma huella real, Z1/Z2, estabilidad ni reparto de carga.
 - La rama de chapa retirada informa que el asiento no se evalúa, en vez de reutilizar el último contacto.
 - `tests/backgauge-assessment.test.cjs`: pruebas de asiento correcto en Support y de chapa separada de la repisa.

@@ -26,6 +26,15 @@ test('Sin altura: la mesa no puede considerarse verificada',()=>{
  assert.equal(scan.tableGap,null);
  assert.ok(scan.alerts.some(a=>a.includes('desconocida')));
 });
+test('El buscador incorpora los cruces proyectados de sección 2D en cada paso',()=>{
+ const partial=P.step(omega,[],1);
+ assert.ok(Array.isArray(partial.projectedProximities));
+ if(partial.projectedProximities.length){
+  assert.ok(partial.riskCodes.includes('SECTION_PROXIMITY'));
+  assert.ok(partial.issues.some(issue=>issue.includes('Cruce proyectado en sección 2D')));
+ }
+ assert.equal(partial.possibleCollision,partial.riskCodes.length>0);
+});
 test('Planificador: no pierde pliegues, respeta orden actual y no afirma que sea viable',()=>{
  const sample={...omega,setup:{...omega.setup,dieHeight:60}};
  const result=P.suggest(sample);

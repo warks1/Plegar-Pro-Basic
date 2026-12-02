@@ -63,7 +63,7 @@ try{
  const parsed=storedProjects?JSON.parse(storedProjects):initialProjects.slice();
  projects=validateProjectList(parsed);
 }catch(error){
- projects=initialProjects.slice();projectLoadWarning=Boolean(projectRawBackup);projectWriteBlocked=Boolean(projectRawBackup);
+ projects=initialProjects.slice();projectLoadWarning=true;projectWriteBlocked=true;
 }
 if(!Array.isArray(projects))projects=initialProjects.slice();
 // Agregar piezas de muestra nuevas sin reemplazar ni eliminar los proyectos locales del usuario.

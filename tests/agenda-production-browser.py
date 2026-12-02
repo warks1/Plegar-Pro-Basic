@@ -28,6 +28,7 @@ with sync_playwright() as p:
 
     form.locator("[name=title]").fill("Trabajo Beta")
     form.locator("[name=time]").fill("09:00")
+    form.locator("[name=operator]").fill("Ana")
     form.locator("button[type=submit]").click()
     assert "Coincide en horario con: Trabajo Alfa" in page.locator(".workshop-status").inner_text()
     page.locator("[data-new]").click()

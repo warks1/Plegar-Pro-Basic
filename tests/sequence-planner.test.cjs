@@ -6,6 +6,26 @@ const M=require('../machine-clearance.js');
 const P=require('../sequence-planner.js');
 const S=require('../sample-library.js');
 const omega=S.get('perfil-omega').profile;
+test('Asignación de dedos traseros se conserva por identidad B y valida IDs reales',()=>{
+ const setup={...omega.setup,machineId:'trumpf-v85',
+  backgaugeFingers:[{id:'F1',zMm:0,widthZmm:30,depthXmm:40},{id:'F2',zMm:120,widthZmm:30,depthXmm:40}],
+  fingerLayoutSource:'Medición manual',sheetZOriginMm:0,
+  backgaugeFingerIdsByBend:[['F2','F1'],null,['F1'],null]};
+ const profile={...omega,setup};
+ const validated=B.validateSetup(setup);
+ assert.deepEqual(validated.backgaugeFingerIdsByBend[0],['F2','F1']);
+ assert.deepEqual(B.backgaugeTarget(profile,1).fingerIds,['F2','F1']);
+ assert.deepEqual(B.backgaugeTarget(profile,3).fingerIds,['F1']);
+ assert.equal(B.backgaugeTarget(profile,2).fingerIds,null);
+ assert.throws(()=>B.validateSetup({...setup,backgaugeFingerIdsByBend:[['F9'],null,null,null]}),/no existe/);
+ assert.throws(()=>B.validateSetup({...setup,backgaugeFingerIdsByBend:[['F1','F1'],null,null,null]}),/duplicados/);
+ assert.throws(()=>B.validateSetup({...omega.setup,backgaugeFingerIdsByBend:[['F1']]}),/Configura primero/);
+ const scene=F.scene(profile,0,1);
+ assert.deepEqual(scene.stop.fingerIds,['F2','F1']);
+ assert.deepEqual(scene.interferences.backgaugeAssessment.individualFingerLayout.assignedFingerIds,['F2','F1']);
+ assert.equal(scene.interferences.backgaugeAssessment.individualFingerLayout.zEvaluated,false);
+});
+
 test('Altura de matriz es opcional y no se presupone en útiles sin cota',()=>{
  assert.equal(B.validateSetup(omega.setup).dieHeight,null);
  assert.equal(M.dieHeight(omega),null);

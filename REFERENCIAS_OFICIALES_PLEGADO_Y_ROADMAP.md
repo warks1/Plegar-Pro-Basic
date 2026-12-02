@@ -83,6 +83,7 @@ Este documento recoge funciones publicadas por los fabricantes como referencia f
 
 - `sequence-planner.js`: buscador acotado de órdenes, puntuación de riesgos y bloqueo de recomendación si faltan cotas o existen riesgos.
 - `fold-kinematics.js`: fases nominales de aproximación, plegado, retirada y desplazamiento X entre pliegues; el movimiento físico de retirada/volteo/recolocación no está modelado.
+- Cada ciclo expone `sheetTransferAssessment`: diferencia cambio X, volteo requerido por signo negativo y pose nominal de la chapa. Marca explícitamente `evaluated:false`, `physicalPathSimulated:false`, `orientationVerified:false` y `placementVerified:false`; la chapa que reaparece tras el traslado X no se presenta como físicamente recolocada. El visor 3D muestra el motivo durante el cambio X y en el plano firmado. Hay pruebas para transferencia X, volteo, paso sin transferencia y presentación de este estado.
 - `interference2d.js`: análisis 2D de contornos y alas previas idealizadas; no es una simulación volumétrica.
 - `machine-clearance.js`: cribado discreto 2D de envolventes nominales y cotas aportadas; no es un barrido continuo 3D.
 - La vista 3D actual no debe presentarse como una simulación de sólidos CAD cinemáticos ni como aprobación de CNC.

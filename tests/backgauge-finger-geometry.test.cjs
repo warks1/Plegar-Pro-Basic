@@ -23,7 +23,7 @@ test('No inventa geometría si no se ha configurado ningún dedo',()=>{
 
 test('Rechaza identificadores duplicados, cotas incompletas y origen ausente',()=>{
  assert.throws(()=>C.validateSetup({...base,backgaugeFingers:fingers}),/origen de las medidas/);
- assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'Medición manual',backgaugeFingers:[fingers[0],{...fingers[1],id:'F1'}]}),/duplicado/);
+ assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'Medición manual',sheetZOriginMm:0,backgaugeFingers:[fingers[0],{...fingers[1],id:'F1'}]}),/duplicado/);
  assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'Medición manual',backgaugeFingers:[{id:'F1',zMm:0,widthZmm:0,depthXmm:20}]}),/widthZmm/);
  assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'Medición manual',backgaugeFingers:Array(17).fill(fingers[0]).map((x,i)=>({...x,id:'F'+i}))}),/1 y 16/);
  assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'x'.repeat(121),backgaugeFingers:fingers}),/120 caracteres/);
@@ -33,7 +33,7 @@ test('Rechaza identificadores duplicados, cotas incompletas y origen ausente',()
 test('Registrar dedos no equivale a validar apoyo ni retracción 3D',()=>{
  const profile={name:'Omega',material:'S235JR',thickness:2,segments:[60,85,120,85,60],
   angles:[90,90,90,90],sequence:[1,2,4,3],
-  setup:{...base,backgaugeFingers:fingers,fingerLayoutSource:'Medición manual en máquina'}};
+  setup:{...base,backgaugeFingers:fingers,fingerLayoutSource:'Medición manual en máquina',sheetZOriginMm:0}};
  const scene=F.frame(profile,0,.22).scene;
  const a=scene.interferences.backgaugeAssessment;
  assert.equal(a.individualFingerLayout.configured,true);
@@ -51,7 +51,7 @@ test('Registrar dedos no equivale a validar apoyo ni retracción 3D',()=>{
 test('El aviso de máquina diferencia medidas ausentes de apoyo axial aún no calculable',()=>{
  const plain={name:'Omega',material:'S235JR',thickness:2,segments:[60,85,120,85,60],
   angles:[90,90,90,90],sequence:[1,2,4,3],setup:base};
- const measured={...plain,setup:{...base,backgaugeFingers:fingers,fingerLayoutSource:'Medición manual en máquina'}};
+ const measured={...plain,setup:{...base,backgaugeFingers:fingers,fingerLayoutSource:'Medición manual en máquina',sheetZOriginMm:0}};
  const a=M.inspect(plain,F.frame(plain,0,.22).scene);
  const b=M.inspect(measured,F.frame(measured,0,.22).scene);
  assert.ok(a.unknown.some(x=>x==='Posición Z/anchura de dedos'));

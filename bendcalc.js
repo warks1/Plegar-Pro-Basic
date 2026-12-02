@@ -153,12 +153,14 @@
    const minMm=Number(range.minMm),maxMm=Number(range.maxMm),rangeOrigin=Number(range.sheetZOriginMm);
    if(!Number.isFinite(minMm)||!Number.isFinite(maxMm)||minMm< -10000||maxMm>10000||maxMm<=minMm)
     throw Error('La banda axial Z de chapa requiere minMm y maxMm válidos, con maxMm mayor que minMm.');
-   if(!Number.isFinite(rangeOrigin)||sheetZOriginMm===null||rangeOrigin!==sheetZOriginMm)
+   if(!Number.isFinite(rangeOrigin))
+    throw Error('El origen Z de la banda axial debe ser un número válido.');
+   if(!backgaugeFingers)
+    throw Error('La banda axial de chapa requiere geometría individual de dedos configurada.');
+   if(sheetZOriginMm===null||rangeOrigin!==sheetZOriginMm)
     throw Error('El origen Z de la banda axial debe coincidir con el origen Z registrado para los dedos.');
    sheetAxialRangeZmm={minMm,maxMm,sheetZOriginMm:rangeOrigin};
   }
-  if(sheetAxialRangeZmm&&!backgaugeFingers)
-   throw Error('La banda axial de chapa requiere geometría individual de dedos configurada.');
 
   return {machineId,backgaugeMode,backgaugePositionMode,radius,kFactor,punch:s.punch,die:s.die,backgaugeX,dimensionBasis,dieHeight,tableLeft,tableRight,ramWidth,ramBottomOffset,
    ...(backgaugeByBend?{backgaugeByBend}:{}),...(backgaugeZByBend?{backgaugeZByBend}:{}),...(backgaugeZReference?{backgaugeZReference}:{}),...(backgaugeModeByBend?{backgaugeModeByBend}:{}),...(backgaugeFingerIdsByBend?{backgaugeFingerIdsByBend}:{}),...(backgaugeFingers?{backgaugeFingers,fingerLayoutSource,sheetZOriginMm}:{}),...(sheetAxialRangeZmm?{sheetAxialRangeZmm}:{})};

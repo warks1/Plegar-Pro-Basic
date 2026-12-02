@@ -87,6 +87,32 @@ with sync_playwright() as p:
     stored=json.loads(page.evaluate("localStorage.getItem('plegar-agenda-v1')"))
     assert next(t for t in stored["tasks"] if t["title"]=="Trabajo Beta editado")["status"]=="working"
 
+    rows=page.locator("[data-tooling-row]")
+    rows.nth(0).locator("[data-tooling-name]").fill("Lote A")
+    rows.nth(0).locator("[data-tooling-quantity]").fill("4")
+    rows.nth(0).locator("[data-tooling-punch]").fill("P1")
+    rows.nth(0).locator("[data-tooling-die]").fill("V16")
+    page.locator("[data-tooling-add]").click()
+    rows=page.locator("[data-tooling-row]")
+    rows.nth(1).locator("[data-tooling-name]").fill("Lote B")
+    rows.nth(1).locator("[data-tooling-quantity]").fill("2")
+    rows.nth(1).locator("[data-tooling-punch]").fill("P1")
+    rows.nth(1).locator("[data-tooling-die]").fill("V16")
+    page.locator("[data-tooling-add]").click()
+    rows=page.locator("[data-tooling-row]")
+    rows.nth(2).locator("[data-tooling-name]").fill("Lote C")
+    rows.nth(2).locator("[data-tooling-quantity]").fill("1")
+    rows.nth(2).locator("[data-tooling-punch]").fill("P2")
+    rows.nth(2).locator("[data-tooling-die]").fill("V24")
+    page.locator("[data-tooling-current-punch]").fill("P1")
+    page.locator("[data-tooling-current-die]").fill("V16")
+    page.locator("[data-tooling-seconds]").fill("35")
+    page.locator("[data-tooling-form] button[type=submit]").click()
+    result=page.locator("[data-tooling-result]").inner_text()
+    assert "2 preparaciones distintas" in result
+    assert "35 s según medición" in result
+    assert "Lote A × 4" in result and "Lote B × 2" in result and "Lote C × 1" in result
+
     page.evaluate("localStorage.setItem('plegar-agenda-v1','{corrupto')")
     page.locator("[data-production-refresh]").click()
     assert page.locator("[data-production-list] [data-production-id]").count()==0

@@ -236,3 +236,5 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 - Las pruebas cubren asignación coherente y corrupta, además de la ayuda contextual. La comprobación de IDs solo confirma integridad referencial; no calcula contacto Z, apoyo estable, carga admisible, trayectoria ni retracción.
 
 - La hoja de plegado HTML y el CSV exportan también los IDs de dedos asignados por identificador B. La exportación se reordena con la secuencia elegida sin reasignar dedos a otro pliegue. La columna se denomina «Dedos asignados» y el CSV deja «SIN ASIGNAR» cuando no hay selección. Son instrucciones nominales de preparación, no posiciones CNC ni comprobación de apoyo.
+
+- La asignación múltiple se presenta ahora como casillas táctiles independientes por dedo, en lugar de un selector múltiple nativo. Esto facilita marcar varios dedos en pantallas táctiles y conserva la selección individual por B. La interacción no cambia el alcance físico del diagnóstico.

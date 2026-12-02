@@ -165,3 +165,11 @@ Inspirado en la edición de secuencia automática/manual de Cybelec VisiTouch, T
 #### Inventario de medidas individuales de dedos de tope
 
 La auditoría desglosa por cada dedo si constan las cotas Z, anchura axial, profundidad X, centro X y recorrido máximo de retracción. Devuelve los campos pendientes y cuántos dedos tienen el inventario dimensional completo. Esto es una auditoría de datos, no una evaluación del apoyo: incluso con todas las cotas registradas, el contacto de la pieza con la superficie real del dedo y la necesidad de retracción siguen sin calcularse hasta disponer de la pieza en Z, su pose y una geometría de apoyo verificada. La capacidad máxima de retracción registrada no se confunde con el recorrido requerido.
+
+
+### Ayuda contextual de topes individuales · 02/12/2026
+
+- Se añade `PlegarSequenceGuidance.forBackgaugeAssessment()` para traducir el diagnóstico existente de dedos en una lista de revisión legible por el operario.
+- Distingue dedos no configurados, cotas incompletas por identificador, contacto/apoyo axial sin evaluar, huella de apoyo pendiente, eje Z sin evaluar y retracción no calculada.
+- La capacidad máxima registrada de un dedo (incluido 0 mm) no se interpreta como retracción necesaria. El requisito sigue siendo desconocido mientras no se calcule la trayectoria física y los obstáculos.
+- La función es una ayuda de diagnóstico reutilizable; no se presenta como validación física ni como aprobación CNC. La integración visual en el panel de auditoría queda pendiente de una prueba de interfaz específica.

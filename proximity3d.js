@@ -79,7 +79,7 @@
   const minimum=pairs[0]||null;
   return {evaluatedSegments:strips.length,checkedPairs:pairs.length,minimum,pairs,
    verdict:!strips.length?'sin tramos previos representables':minimum?.mm<=EPS?'posible intersección de sólidos aproximados':minimum?.mm<nearMm?'cercanía de sólidos aproximados':'sin proximidad en sólidos aproximados examinados',
-   note:'Cribado volumétrico SOLO entre prismas extruidos de chapa y herramientas genéricas con ancho ilustrativo. No calcula trayectorias, contacto real, radios CAD, reorientación ni posiciones de máquina verificadas. Un resultado separado NO acredita seguridad ni ausencia de colisiones.'};
+   note:'Cribado volumétrico SOLO entre prismas extruidos de chapa y herramientas genéricas con ancho ilustrativo; si hay dedos medidos, los distingue por ID y coordenada Z. No calcula retracción del tope, trayectorias, contacto real, radios CAD ni reorientación. Un resultado separado NO acredita seguridad ni ausencia de colisiones.'};
  }
  return {flatGap,volumeGap,completedPrisms,inspect};
 });

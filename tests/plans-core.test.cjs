@@ -33,5 +33,6 @@ test('Planos: rechaza rutas peligrosas y archivos PDF ausentes en copias ZIP',as
    pdfFile:'../escape.pdf',originalFile:'ORIGINAL_p.bin'}]};
  const zip=await C.makeZip([{name:'PlegarPro-Backup.json',data:new Blob([JSON.stringify(manifest)])},
   {name:'ORIGINAL_p.bin',data:new Blob(['dxf'])}]);
- assert.throws(()=>C.readPlanBackup(new Uint8Array(await zip.arrayBuffer())),/Documento o referencia de carpeta no válida/);
+ const bytes=new Uint8Array(await zip.arrayBuffer());
+ assert.throws(()=>C.readPlanBackup(bytes),/Documento o referencia de carpeta no válida/);
 });

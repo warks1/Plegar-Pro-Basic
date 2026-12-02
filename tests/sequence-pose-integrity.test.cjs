@@ -29,6 +29,8 @@ test('dirección firmada de cada ala coincide con el plano en L, U, Z y Omega',(
    setup:{radius:2,kFactor:.33,punch:'p88-r1',die:'v16-88',backgaugeX:120}};
   for(let step=0;step<piece.sequence.length;step++)for(const progress of [0,.25,.5,.75,1]){
    const scene=G.scene(piece,step,progress),pose=Pose.assemble(piece,step,progress,scene);
+   assert.equal(pose.mountSign,scene.turn<0?-1:1);
+   assert.equal(pose.sheetFaceMirroredForMachine,scene.turn<0);
    const vectors=directions({...scene,assembly:pose});
    assert.equal(vectors.length,piece.segments.length,piece.name);
    const active=piece.sequence[step],completed=new Set(piece.sequence.slice(0,step));

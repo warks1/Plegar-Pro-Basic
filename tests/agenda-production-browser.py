@@ -112,6 +112,11 @@ with sync_playwright() as p:
     assert "2 preparaciones distintas" in result
     assert "35 s según medición" in result
     assert "Lote A × 4" in result and "Lote B × 2" in result and "Lote C × 1" in result
+    page.locator("[data-tooling-current-die]").fill("")
+    page.locator("[data-tooling-form] button[type=submit]").click()
+    assert "Indica tanto el punzón como la matriz actuales" in page.locator("[data-tooling-result]").inner_text()
+    page.locator("[data-tooling-remove]").nth(2).click()
+    assert page.locator("[data-tooling-row]").count()==2
 
     page.evaluate("localStorage.setItem('plegar-agenda-v1','{corrupto')")
     page.locator("[data-production-refresh]").click()

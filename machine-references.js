@@ -67,7 +67,7 @@
     '<button type="button" data-finger-remove>Quitar dedo</button>'+
    '</div>').join('');
   return '<section class="machine-measurement-editor finger-layout-editor"><h3>Dedos individuales del tope trasero</h3>'+
-   '<p>Introduce las cotas medidas de cada dedo. Z es el centro axial; anchura Z y fondo X describen su envolvente nominal. La retracción máxima es un dato de máquina, no la retracción necesaria calculada.</p>'+
+   '<p>Introduce las cotas medidas de cada dedo. Z es el centro axial y anchura Z es su medida axial. El fondo X se guarda como dato, pero aún no genera el sólido 3D: falta fijar su datum respecto al eje X de la máquina. La retracción máxima indica capacidad disponible; el programa informa ese límite por dedo, pero todavía no calcula la retracción necesaria.</p>'+
    '<div class="finger-layout-fields" data-finger-rows>'+rows+'</div>'+
    '<label>Borde de chapa Z en máquina (mm)<input type="number" step="0.1" data-sheet-z-origin value="'+(setup.sheetZOriginMm??'')+'" placeholder="Sin medir"></label>'+
    '<label>Origen de las medidas<input type="text" data-finger-source maxlength="120" value="'+escapeHtml(setup.fingerLayoutSource||'')+'" placeholder="Ej.: medición manual en máquina"></label>'+

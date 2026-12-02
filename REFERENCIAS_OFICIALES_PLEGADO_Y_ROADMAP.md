@@ -282,3 +282,11 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 - Se incorpora `tests/tool-selection-safety.test.cjs` para impedir que el texto de selección sugiera una compatibilidad física o CNC ya aprobada.
 - La caché del service worker cambia a `plegar-pro-visual-v134-v85-tool-warning`.
 - Esta modificación no bloquea la carga de referencias ni inventa datos de catálogo; mejora la trazabilidad del riesgo. El estado físico y CNC sigue siendo no aprobado.
+
+
+### Uniformidad del aviso de seguridad al seleccionar matrices — 02/12/2026
+
+- Se detectó una ruta secundaria de selección de matrices de desarrollo (data-dev-die) que solo mostraba «revisa radio interior y compatibilidad real», sin identificar de forma explícita el estado de amarre y montaje de la TRUMPF V85.
+- Se unifica el mensaje con la ruta principal: compatibilidad de amarre y montaje SIN EVALUAR y prohibición de interpretar la selección como autorización CNC.
+- Se amplía tests/tool-selection-safety.test.cjs para comprobar ambas rutas de selección.
+- Esta corrección es de trazabilidad y seguridad de interfaz; no valida el utillaje ni altera parámetros geométricos o de máquina.

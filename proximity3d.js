@@ -54,8 +54,14 @@
   if(!Array.isArray(sheet?.vertices)||!Array.isArray(sheet?.segmentStatuses)||!Number.isFinite(sheet.thickness)||sheet.thickness<=0||!Number.isFinite(sheet.width)||sheet.width<=0)throw new Error('Malla de chapa incompleta.');
   if(sheet.vertices.length!==4*(sheet.segmentStatuses.length+1))throw new Error('Estaciones de chapa inconsistentes.');
   const out=[];
-  const z0=Number.isFinite(sheet.zOriginMm)?sheet.zOriginMm:Math.min(...sheet.vertices.map(v=>v.z));
-  const z1=z0+sheet.width;
+  // La extrusión puede recorrer Z en sentido negativo cuando el datum está
+  // en el borde máximo. El volumen de la chapa ocupa siempre [minZ,maxZ]:
+  // zOriginMm es un extremo orientado, no necesariamente el mínimo.
+  const vertexZ=sheet.vertices.map(v=>v.z);
+  const z0=Number.isFinite(sheet.zMinMm)?sheet.zMinMm:Math.min(...vertexZ);
+  const z1=Number.isFinite(sheet.zMaxMm)?sheet.zMaxMm:Math.max(...vertexZ);
+  if(!Number.isFinite(z0)||!Number.isFinite(z1)||z1<=z0||z1-z0>5000)
+   throw new Error('Banda axial Z de chapa inválida para el cribado volumétrico.');
   for(let i=0;i<sheet.segmentStatuses.length;i++){
    if(sheet.segmentStatuses[i]!=='completed')continue;
    const a=sheet.vertices.slice(i*4,i*4+2),b=sheet.vertices.slice((i+1)*4,(i+1)*4+2);

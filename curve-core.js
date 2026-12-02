@@ -8,12 +8,20 @@
  const MAX_HITS=360;
  function number(value,name,min,max){
   if(value===null||value===undefined||String(value).trim()==='')throw Error('Introduce '+name+'.');
-  const n=typeof value==='string'?Number(value.replace(',','.')):value;
+  if(typeof value!=='number'&&typeof value!=='string')throw Error(name+': introduce un número decimal.');
+  if(typeof value==='string'&&!/^[+-]?(?:\\d+(?:[.,]\\d*)?|[.,]\\d+)(?:e[+-]?\\d+)?$/i.test(value.trim()))
+   throw Error(name+': introduce un número decimal válido.');
+  const n=typeof value==='string'?Number(value.trim().replace(',','.')):value;
   if(!Number.isFinite(n)||n<min||n>max)throw Error(name+': valor entre '+min+' y '+max+'.');return n;
  }
+ function textValue(value,name,max,fallback=''){
+  if(value===null||value===undefined)return fallback;
+  if(typeof value!=='string')throw Error(name+' debe ser texto.');
+  return value.trim().slice(0,max)||fallback;
+ }
  function calculate(input){
-  if(!input||typeof input!=='object')throw Error('Faltan los datos de la curva.');
-  const name=String(input.name||'Curva').trim().slice(0,100)||'Curva';
+  if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Faltan los datos de la curva.');
+  const name=textValue(input.name,'El nombre',100,'Curva');
   const radius=number(input.radius,'radio interior (mm)',.1,100000),thickness=number(input.thickness,'espesor (mm)',.1,100);
   const angle=number(input.angle,'giro total (°)',.1,180),kFactor=number(input.kFactor,'factor K',.2,.6);
   const lead=number(input.lead,'tramo recto inicial (mm)',0,100000),tail=number(input.tail,'tramo recto final (mm)',0,100000);
@@ -32,7 +40,7 @@
   if(lead+pitch/2<opening/2||tail+pitch/2<opening/2)warnings.push('El primer o último golpe queda a menos de V/2 del borde: revisar el apoyo de la chapa.');
   if(increment>15)warnings.push('Más de 15° por golpe: se representará una curva con facetas pronunciadas.');
   return {name,radius,thickness,angle,kFactor,lead,tail,opening,width,direction,mode,hits,pitchLimit,
-   material:String(input.material||'Sin especificar').slice(0,100),punch:String(input.punch||'').slice(0,100),die:String(input.die||'').slice(0,100),
+   material:textValue(input.material,'El material',100,'Sin especificar'),punch:textValue(input.punch,'La referencia de punzón',100,''),die:textValue(input.die,'La referencia de matriz',100,''),
    neutralRadius,arcLength,flatLength:lead+arcLength+tail,pitch,increment:sign*increment,rows,warnings,
    model:'POLIGONAL_IDEALIZADO',physicallyValidated:false,cncApproved:false,
    limitations:['No simula deformación plástica ni recuperación elástica del material.','No predice el radio final real, penetración Y, fuerza, apoyo ni recolocación del tope.','Las posiciones son marcas geométricas sobre el desarrollo; no son cotas X ni órdenes CNC.'],

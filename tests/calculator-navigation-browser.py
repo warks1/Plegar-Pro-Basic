@@ -167,6 +167,7 @@ with sync_playwright() as pw:
   assert saved_curve["model"]=="POLIGONAL_IDEALIZADO"
   assert saved_curve["physicallyValidated"] is False and saved_curve["cncApproved"] is False
   assert len(saved_curve["limitations"])>=3
+  assert "No simula deformación plástica" in saved_curve["note"]
   page.locator('[data-curve-form] [name=material]').fill('=CMD()')
   page.locator('[data-curve-form] [name=punch]').fill('@SUM(A1:A2)')
   page.locator('[data-curve-form] [name=die]').fill('-1+2')

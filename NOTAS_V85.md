@@ -1,4 +1,4 @@
-# TRUMPF TrumaBend V85 · 29/10/2026
+# TRUMPF TruBend V85 · 29/10/2026
 
 Máquina principal para programas nuevos y perfiles anteriores sin identificación de máquina. Se conservan piezas, cotas, signos y secuencias. La Bystronic continúa documentada en machine-references.js como referencia histórica.
 
@@ -14,7 +14,7 @@ Transcripción de cuatro fotografías de pantallas Cybelec del propietario (IMG_
 
 ## Comportamiento
 
-La portada abre con la fotografía frontal de la TRUMPF TrumaBend V85 aportada por el propietario. La cinemática geométrica del plegado se abre con el botón «Cinemática 3D»; su cámara predeterminada es el perfil lateral. El modelo sigue siendo geométrico y utiliza las cotas indicadas en este documento.
+La portada abre con la fotografía frontal de la TRUMPF TruBend V85 aportada por el propietario. La cinemática geométrica del plegado se abre con el botón «Cinemática 3D»; su cámara predeterminada es el perfil lateral. El modelo sigue siendo geométrico y utiliza las cotas indicadas en este documento.
 
 La vista lateral representa la pieza completa, pliegues previos y pendientes, matriz fija y punzón/trancha solidarios en aproximación, plegado y retirada. Se indica la separación nominal punta/chapa. La sección reconstruida de mesa, trancha y dedo sustituye las envolventes rectangulares de la V85 en el cribado 2D, y alimenta los prismas 3D. La visualización recorta las zonas lejanas de trancha/mesa para mostrar el golpe; los cálculos conservan los contornos completos. Se marca en rojo una posible interferencia, distinguiendo el contacto local previsto con el punzón y los apoyos de matriz de un ala remota que toca esas herramientas.
 

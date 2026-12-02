@@ -98,8 +98,11 @@
       measuredDepthXmm:finger.depthXmm,outline,z0:finger.zMm-half,z1:finger.zMm+half});
     }
    }else bodies[2].outline=vg.finger;
-   bodies.push({group:'ram',outline:vg.ram,renderOutline:vg.ramDisplay,z0:vg.z0,z1:vg.z1,renderZ0:-margin,renderZ1:sheet.width+margin});
-   bodies.push({group:'table',outline:vg.table,renderOutline:vg.tableDisplay,z0:vg.z0,z1:vg.z1,renderZ0:-margin,renderZ1:sheet.width+margin});
+   const workZMin=Number.isFinite(sheet.zMinMm)?sheet.zMinMm:zOrigin;
+   const workZMax=Number.isFinite(sheet.zMaxMm)?sheet.zMaxMm:zOrigin+sheet.width;
+   const renderZ0=workZMin-margin,renderZ1=workZMax+margin;
+   bodies.push({group:'ram',outline:vg.ram,renderOutline:vg.ramDisplay,z0:vg.z0,z1:vg.z1,renderZ0,renderZ1});
+   bodies.push({group:'table',outline:vg.table,renderOutline:vg.tableDisplay,z0:vg.z0,z1:vg.z1,renderZ0,renderZ1});
    bodies.push({group:'ram',outline:vg.upperHolder,z0:vg.z0,z1:vg.z1});
    return bodies;
   }

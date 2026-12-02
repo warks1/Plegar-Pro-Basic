@@ -244,8 +244,10 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 
 ### Cribado de coincidencia axial nominal por dedo — 02/12/2026
 
-- `interference2d.js` incorpora `assessFingerAxialOverlap()`. Solo trabaja si la pieza aporta `sheetAxialRangeZmm: { minMm, maxMm, reference }` y coincide exactamente con `machineSetup.sheetZOriginMm`, además de existir `zMm` y `widthZmm` positivos en cada dedo asignado.
+- `interference2d.js` incorpora `assessFingerAxialOverlap()`. Solo trabaja si la pieza aporta `machineSetup.sheetAxialRangeZmm: { minMm, maxMm, sheetZOriginMm }` y su `sheetZOriginMm` numérico coincide exactamente con el origen Z registrado para los dedos, además de existir `zMm` y `widthZmm` positivos en cada dedo asignado.
 - Para cada dedo calcula su intervalo axial nominal `[zMm - widthZmm/2, zMm + widthZmm/2]` y la longitud de intersección con el intervalo declarado de chapa. Si falta una cota, hay IDs erróneos o los datums difieren, deja la evaluación pendiente.
 - `sequence-guidance.js` diferencia dedos con intervalos coincidentes y sin coincidencia axial. La coincidencia es exclusivamente un cribado de intervalos 1D; no acredita contacto superficial, apoyo estable, reparto de carga, rigidez, capacidad admisible, posición X, trayectoria ni ausencia de colisiones.
 - `tests/sequence-planner.test.cjs` cubre datum incompatible, solapamiento, ausencia de solapamiento y geometría incompleta. `tests/sequence-guidance.test.cjs` comprueba que la UI no presente la coincidencia como apoyo físico.
 - Esta entrada es una mejora interna del proyecto, no una función atribuida como idéntica a un fabricante. El flujo profesional de preparación/posicionamiento se inspira en la documentación oficial ya referenciada de Cybelec VisiTouch MX, TRUMPF TecZone Bend, LVD CADMAN-B y Bystronic BySoft CAM.
+
+- La banda axial se puede introducir desde el mismo JSON de geometría de dedos en Programación 2D. El editor valida límites crecientes y obliga a que `sheetAxialRangeZmm.sheetZOriginMm` coincida con `sheetZOriginMm`; no acepta bandas sin dedos configurados. La banda es una medición aportada por el operario, no se deduce de la anchura general del perfil 2D.

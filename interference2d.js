@@ -38,6 +38,7 @@
    positionsZmm:configured?fingers.map(f=>f.zMm):null,
    fingers:configured?fingers.map(f=>({...f})):null,
    source:configured?(model.machineSetup.fingerLayoutSource||null):null,
+   sheetZOriginMm:configured?(model.machineSetup.sheetZOriginMm??null):null,
    zEvaluated:false,
    reason:configured?
     'Geometría individual registrada, pero falta la anchura Z de la pieza y su pose 3D para comprobar qué dedos apoyan realmente.':

@@ -35,7 +35,7 @@
   const base={evaluated:false,scope:'AXIAL_INTERVAL_OVERLAP_ONLY',contactVerified:false,supportVerified:false,reason:'Falta un intervalo axial explícito de la chapa, expresado en el mismo datum Z que los dedos.'};
   if(!Array.isArray(fingers)||!fingers.length||!Array.isArray(assignedIds)||!assignedIds.length)return base;
   if(!sheetRange||!Number.isFinite(sheetRange.minMm)||!Number.isFinite(sheetRange.maxMm)||sheetRange.maxMm<=sheetRange.minMm)return {...base,reason:'El intervalo axial de chapa no está definido o sus límites no son válidos.'};
-  if(!sheetRange.reference||!sheetReference||sheetRange.reference!==sheetReference)return {...base,reason:'No coincide la referencia de origen Z de la chapa con la referencia Z registrada para los dedos.'};
+  if(!Number.isFinite(sheetRange.sheetZOriginMm)||!Number.isFinite(sheetReference)||sheetRange.sheetZOriginMm!==sheetReference)return {...base,reason:'La coordenada de origen Z declarada para la banda de chapa no coincide con el origen Z registrado para los dedos.'};
   const results=assignedIds.map(id=>{
    const f=fingers.find(item=>item.id===id);
    if(!f)return {id,evaluated:false,overlapMm:null,state:'ID_NO_ENCONTRADO'};
@@ -82,7 +82,7 @@
    xDatumMissingIds:configured?fingers.filter(f=>!Number.isFinite(f.xCenterMm)).map(f=>f.id):[],
    source:configured?(model.machineSetup.fingerLayoutSource||null):null,
    sheetZOriginMm:configured?(model.machineSetup.sheetZOriginMm??null):null,
-   axialOverlapAssessment:assessFingerAxialOverlap(fingers,assigned,model.sheetAxialRangeZmm,model.machineSetup?.sheetZOriginMm),
+   axialOverlapAssessment:assessFingerAxialOverlap(fingers,assigned,model.machineSetup?.sheetAxialRangeZmm,model.machineSetup?.sheetZOriginMm),
    zEvaluated:false,
    reason:configured?
     'Se informa qué cotas constan por dedo. Aunque todas estén medidas, el contacto y apoyo siguen sin evaluar: falta cruzar la pieza en Z, su contorno axial y la pose 3D con la superficie real de cada dedo.':

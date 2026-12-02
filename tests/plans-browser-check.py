@@ -20,7 +20,7 @@ FAKE_IDB=r"""() => {
  Object.defineProperty(window,'indexedDB',{configurable:true,value:{open(name,version){const req={result:db,error:null,onupgradeneeded:null,onerror:null,onsuccess:null};setTimeout(()=>{req.onupgradeneeded?.();setTimeout(()=>req.onsuccess?.(),0);},0);return req;}}});
  const data=new Map();Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)}});
  }"""
-SCRIPTS=['geometry2d.js','tool-library.js','manufacturer-references.js','cad-profile.js','cad-orientation.js','cad-trace.js','cad-profile-view.js','cad-mounting-audit.js','cad-mounting-view.js','cad-trace-view.js','cad-topology.js','cad-topology-view.js','cad-chain.js','cad-chain-view.js','cad-crossings.js','cad-crossings-view.js','cad-tangency.js','cad-tangency-view.js','bendcalc.js','clearance2d.js','toolprofiles2d.js','previousbends2d.js','interference2d.js','assembly2d.js','forming2d.js','forming2d-view.js','piece3d.js','plan-drawing.js','examples3d.js','sequence-timeline.js','fold-kinematics.js','tooling3d.js','scene3d-audit.js','proximity3d.js','sweep3d.js','piece3d-view.js','plan-trace.js','editor2d.js','plans-core.js','plans-view.js','app.js']
+SCRIPTS=[s for s in re.findall(r'<script[^>]+src="([^"]+)"', (ROOT/'index.html').read_text()) if s!='splash.js']
 with TemporaryDirectory() as temp:
  tmp=Path(temp)
  jpg=tmp/'soporte.jpeg';img=Image.new('RGB',(800,480),'white');d=ImageDraw.Draw(img);d.polygon([(110,280),(250,280),(420,120),(540,120),(710,290)],outline='#16467d',width=22);img.save(jpg,'JPEG')
@@ -29,7 +29,7 @@ with TemporaryDirectory() as temp:
   for size,w,h in [('pc',1440,900),('tablet',820,1180),('mobile',390,844),('small',320,720)]:
    context=browser.new_context(accept_downloads=True,viewport={'width':w,'height':h})
    page=context.new_page();errors=[];page.on('pageerror',lambda err: errors.append(str(err)))
-   page.set_content(HTML,wait_until='domcontentloaded');page.add_style_tag(content=CSS);page.evaluate(FAKE_IDB)
+   page.set_content(HTML,wait_until='domcontentloaded');page.add_style_tag(content=CSS);page.evaluate(FAKE_IDB);page.evaluate('window.module=undefined;window.exports=undefined;')
    for script in SCRIPTS:page.evaluate((ROOT/script).read_text())
    if w<=1120: page.locator('#open-menu').click()
    page.locator('button.nav-item[data-screen="Planos"]').click()

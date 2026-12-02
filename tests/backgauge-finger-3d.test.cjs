@@ -46,5 +46,8 @@ test('Las alas previas y las herramientas comparten coordenadas Z de máquina',(
  assert.ok(strips.every(p=>p.z0===250&&p.z1===350));
  const report=Proximity.inspect(mesh,scene);
  assert.ok(report.checkedPairs>0);
+ const fingerPairs=report.pairs.filter(p=>p.tool==='gauge');
+ assert.ok(fingerPairs.length>0);
+ assert.ok(fingerPairs.every(p=>['F1','F2'].includes(p.fingerId)));
  assert.equal(report.note.includes('NO acredita'),true);
 });

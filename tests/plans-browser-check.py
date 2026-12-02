@@ -9,14 +9,14 @@ HTML=re.sub(r'<script src="[^"]+" defer></script>', '', (ROOT/'index.html').read
 HTML=re.sub(r'<link rel="stylesheet"[^>]+>', '', HTML)
 CSS='\n'.join((ROOT/f).read_text() for f in ('styles.css','editor2d.css','forming2d.css','piece3d.css','cad-mounting.css','cad-trace.css','cad-topology.css','cad-chain.css','cad-crossings.css','cad-tangency.css','plans.css'))
 FAKE_IDB=r"""() => {
- const stores={folders:new Map(),plans:new Map()};
+ const stores={folders:new Map(),plans:new Map()};window.__plansTestStores=stores;
  const copy=x=>structuredClone(x);
  function response(data){const req={result:undefined,error:null,onsuccess:null,onerror:null};setTimeout(()=>{req.result=copy(data);req.onsuccess?.();},0);return req;}
- const db={createObjectStore(name){return {createIndex(){}};},transaction(name){const tx={oncomplete:null,onerror:null,onabort:null};tx.objectStore=()=>({
-    getAll:()=>response([...stores[name].values()]),get:key=>response(stores[name].get(key)),
-    put:item=>{stores[name].set(item.id,copy(item));setTimeout(()=>tx.oncomplete?.(),0);},
-    delete:key=>{stores[name].delete(key);setTimeout(()=>tx.oncomplete?.(),0);}
-   });return tx;}};
+ const db={createObjectStore(name){return {createIndex(){}};},transaction(names){const tx={oncomplete:null,onerror:null,onabort:null};tx.objectStore=(name)=>{const key=name||names;return {
+    getAll:()=>response([...stores[key].values()]),get:id=>response(stores[key].get(id)),
+    put:item=>{stores[key].set(item.id,copy(item));setTimeout(()=>tx.oncomplete?.(),0);},
+    delete:id=>{stores[key].delete(id);setTimeout(()=>tx.oncomplete?.(),0);}
+   };};return tx;}};
  Object.defineProperty(window,'indexedDB',{configurable:true,value:{open(name,version){const req={result:db,error:null,onupgradeneeded:null,onerror:null,onsuccess:null};setTimeout(()=>{req.onupgradeneeded?.();setTimeout(()=>req.onsuccess?.(),0);},0);return req;}}});
  const data=new Map();Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)}});
  }"""
@@ -56,7 +56,14 @@ with TemporaryDirectory() as temp:
     with zipfile.ZipFile(zip_path) as z:
      assert z.testzip() is None
      assert len(z.namelist())==3,z.namelist()
-     assert any(x.startswith('indice-planos') for x in z.namelist())
+     assert 'PlegarPro-Backup.json' in z.namelist()
+    # La copia ZIP debe poder restaurarse en una biblioteca vacía.
+    page.evaluate("window.__plansTestStores.plans.clear();window.__plansTestStores.folders.clear()")
+    page.locator('#pl-bundle').set_input_files(str(zip_path))
+    page.wait_for_function("document.querySelector('#pl-message')?.textContent.includes('Copia de seguridad restaurada')",timeout=10000)
+    assert page.locator('.pl-item').count()==1
+    assert 'Cliente Prueba' in page.locator('.pl-folders').inner_text()
+
     # DXF genera silueta con una miniatura
     page.locator('#pl-files').set_input_files(str(ROOT/'EJEMPLO_PERFIL_MULTICAPA.dxf'))
     page.wait_for_function("document.querySelectorAll('.pl-item').length === 2",timeout=7000)

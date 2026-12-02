@@ -42,6 +42,7 @@ test('El editor permite introducir X y Z nominales por pliegue y exige referenci
  assert.match(editor,/ed-backgauge-z-reference/);
  assert.match(editor,/Tope Z B/);
  assert.match(editor,/d\.setup\.backgaugeZByBend\[i\]=z/);
+ assert.match(editor,/z!==null&&!state\.setup\.backgaugeZReference/);
  assert.match(editor,/d\.setup\.backgaugeZReference=value\|\|null/);
  assert.match(editor,/d\.setup\.backgaugeZByBend\.push\(null\)/);
  assert.match(editor,/d\.setup\.backgaugeZByBend\.pop\(\)/);

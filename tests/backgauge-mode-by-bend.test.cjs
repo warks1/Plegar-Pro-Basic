@@ -15,6 +15,10 @@ test('Tope 1/2 se aplica por identidad B, incluso con secuencia Omega 1-2-4-3',(
   assert.equal(m.bend,piece.sequence[i]);
   assert.equal(m.machineSetup.backgaugeMode,expected[i]);
   assert.equal(m.stop.mode,expected[i]);
+  const geometry=V.geometry(m);
+  assert.equal(geometry.fingerMode,expected[i]);
+  assert.equal(geometry.fingerContact.surface,expected[i]==='support'?'horizontal-shelf':'vertical-front');
+  assert.equal(geometry.fingerContact.point.x,m.stop.x);
   assert.equal(m.stop.modeSource,m.bend===1?'general':'por-pliegue');
  }
  const first=F.scene(piece,0,0),second=F.scene(piece,1,0);
@@ -28,6 +32,9 @@ test('Reordenar golpes no intercambia la selección de dedo de cada B',()=>{
  for(let i=0;i<4;i++){
   const m=F.scene(reordered,i,0);
   assert.equal(m.stop.mode,piece.setup.backgaugeModeByBend[m.bend-1]||piece.setup.backgaugeMode);
+  const geometry=V.geometry(m);
+  assert.equal(geometry.fingerMode,m.stop.mode,
+   'El tipo de apoyo sigue a la identidad B aunque cambie el orden');
  }
  assert.deepEqual(piece.setup.backgaugeModeByBend,[null,'support','stop','support']);
 });

@@ -285,3 +285,13 @@ test('La preferencia central favorece el centro y aplazar negativos sólo es una
  assert.equal(P.preferencePenalty(profile,[1,2,3,4],'balanced'),0);
  assert.equal(P.preferencePenalty(profile,[1,2,3,4],'manual'),0);
 });
+
+test('Cada paso conserva diagnóstico individual del tope para la ayuda contextual',()=>{
+ const result=P.evaluate(omega,[1,2,4,3]);
+ assert.equal(result.rows.length,4);
+ for(const row of result.rows){
+  assert.ok(row.backgaugeAssessment&&typeof row.backgaugeAssessment==='object');
+  assert.equal(row.backgaugeAssessment.retractionAssessment.evaluated,false);
+  assert.equal(row.backgaugeAssessment.z.evaluated,false);
+ }
+});

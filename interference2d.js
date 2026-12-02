@@ -47,9 +47,13 @@
   const assigned=Array.isArray(model.stop?.fingerIds)?[...model.stop.fingerIds]:null;
   const assignedRecords=configured&&assigned?assigned.map(id=>fingers.find(f=>f.id===id)).filter(Boolean):[];
   const unknownAssignedFingerIds=assigned&&configured?assigned.filter(id=>!fingers.some(f=>f.id===id)):[];
+  const duplicateAssignedFingerIds=assigned?assigned.filter((id,i)=>assigned.indexOf(id)!==i).filter((id,i,a)=>a.indexOf(id)===i):[];
+  const invalidAssignedFingerIds=assigned?assigned.filter(id=>typeof id!=='string'||!id.trim()):[];
+  const assignmentComplete=assigned!==null&&configured&&!unknownAssignedFingerIds.length&&!duplicateAssignedFingerIds.length&&!invalidAssignedFingerIds.length;
+  const assignmentReason=assigned===null?'No se ha declarado una asignación de dedos para este pliegue.':!configured?'La asignación no puede contrastarse: falta la geometría individual.':unknownAssignedFingerIds.length?'Hay IDs asignados que no existen en la geometría registrada.':duplicateAssignedFingerIds.length?'Hay IDs de dedos repetidos en la asignación.':invalidAssignedFingerIds.length?'Hay identificadores vacíos o no válidos.':'Los IDs coinciden con la lista de dedos registrada; esto solo comprueba identidad, no apoyo.';
   return {evaluated:false,configured,count:configured?fingers.length:null,
    assignedFingerIds:assigned,
-   assignmentIntegrity:{evaluated:false,configured:assigned!==null,complete:assigned!==null&&configured&&unknownAssignedFingerIds.length===0,unknownFingerIds:unknownAssignedFingerIds,reason:assigned===null?'No se ha declarado una asignación de dedos para este pliegue.':!configured?'La asignación no puede contrastarse: falta la geometría individual.':unknownAssignedFingerIds.length?'Hay IDs asignados que no existen en la geometría registrada.':'Los IDs coinciden con la lista de dedos registrada; esto solo comprueba identidad, no apoyo.'},
+   assignmentIntegrity:{evaluated:false,configured:assigned!==null,complete:assignmentComplete,unknownFingerIds:unknownAssignedFingerIds,duplicateFingerIds:duplicateAssignedFingerIds,invalidFingerIds:invalidAssignedFingerIds,reason:assignmentReason},
    assignedFingerRecords:assignedRecords.map(f=>({id:f.id,zMm:f.zMm,widthZmm:f.widthZmm,depthXmm:f.depthXmm})),
    positionsZmm:configured?fingers.map(f=>f.zMm):null,
    fingers:configured?fingers.map(f=>({...f})):null,

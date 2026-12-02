@@ -17,7 +17,7 @@
  const OPERATIONS=Object.freeze({
   retirada:'Retirada de la pieza de la zona de plegado',
   agarre:'Agarre y cambio de sujeción',
-  trayectoriaLibre:'Trayectoria libre de manipulación',
+  trayectoria:'Trayectoria libre de manipulación',
   volteo:'Volteo físico de la chapa',
   recolocacion:'Recolocación y orientación',
   apoyo:'Apoyo y posicionamiento sobre topes'

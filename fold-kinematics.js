@@ -15,6 +15,7 @@
  // Smootherstep quintic: posición, velocidad y aceleración continuas en ambos extremos.
  // Es una ley de interpolación visual normalizada, no un perfil servo calibrado.
  const smooth=n=>{const x=clamp(n);return x*x*x*(x*(x*6-15)+10);};
+ const smoothDerivative=n=>{const x=clamp(n);return 30*x*x*(x-1)*(x-1);};
  const PREP_END=.12,APPROACH=.22,FORM_END=.78;
  const rounded=n=>Math.round(n*1000000)/1000000;
  function frame(profile,step,t=0){
@@ -44,6 +45,20 @@
    phase='retirada';formingProgress=1;
    lift=gap*smooth((t-FORM_END)/(1-FORM_END));
   }
+  const xVelocity=hasTravel&&t<PREP_END?
+   (xTarget-xPrevious)*smoothDerivative(t/PREP_END)/PREP_END:0;
+  let punchLiftVelocity=0,formingVelocity=0;
+  if(!moving&&t>= (hasTravel?PREP_END:0)&&t<APPROACH){
+   const from=hasTravel?PREP_END:0;
+   punchLiftVelocity=-gap*smoothDerivative((t-from)/(APPROACH-from))/(APPROACH-from);
+  }else if(t>=FORM_END){
+   punchLiftVelocity=gap*smoothDerivative((t-FORM_END)/(1-FORM_END))/(1-FORM_END);
+  }
+  if(t>=APPROACH&&t<FORM_END)
+   formingVelocity=smoothDerivative((t-APPROACH)/(FORM_END-APPROACH))/(FORM_END-APPROACH);
+  const motionMetrics={xMmPerCycle:xVelocity,punchLiftMmPerCycle:punchLiftVelocity,
+   formingProgressPerCycle:formingVelocity,units:'mm or normalized progress per full illustrative cycle',
+   calibratedToMachine:false};
   const scene=G.scene(profile,step,formingProgress);
   // Reconstruir la pieza entera con todas las curvas ejecutadas. El antiguo
   // ensamblaje local omitía pliegues no contiguos al B activo (p. ej. Omega 1-2-4-3).
@@ -103,7 +118,7 @@
   return {cycle:t,phase,formingProgress,angle:scene.currentAngle,
    punchY:punchTipY,dieY:0,punchLift:lift,approachGap:gap,
    partMoved:formingProgress>0,partFormed:formingProgress>=1,
-   scene,backgaugeMotion,sheetTransferAssessment,notice:physicalAxis,
+   scene,backgaugeMotion,sheetTransferAssessment,motionMetrics,notice:physicalAxis,
    warning:'CINEMÁTICA ILUSTRATIVA: la chapa se oculta de la zona de máquina durante el traslado X, sin simular agarre ni recorrido físico de retirada. El movimiento real de retirada, volteo y recolocación entre golpes aún no está modelado. Sin servo real, fuerzas, recorrido verificado, seguridad CNC ni colisiones certificadas.'};
  }
  return {frame,easing:smooth,phases:{backgaugeEnd:PREP_END,approachEnd:APPROACH,formingEnd:FORM_END},motionModel:{name:'smootherstep-quintic',calibratedToMachine:false,velocityUnits:'normalized',accelerationUnits:'normalized'}};

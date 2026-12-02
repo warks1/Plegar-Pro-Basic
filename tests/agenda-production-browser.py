@@ -90,6 +90,6 @@ with sync_playwright() as p:
     page.evaluate("localStorage.setItem('plegar-agenda-v1','{corrupto')")
     page.locator("[data-production-refresh]").click()
     assert page.locator("[data-production-list] [data-production-id]").count()==0
-    assert page.locator(".workshop-status").inner_text().startswith("No se ha podido leer Agenda")
+    assert page.locator("#production .workshop-status").inner_text().startswith("No se ha podido leer Agenda")
     assert errors==[],errors
     browser.close()

@@ -78,3 +78,15 @@ test('La guía contextualiza asignaciones duplicadas de dedos',()=>{
  assert.match(warning.title,/duplicado: F1/);
  assert.match(warning.action,/repetidos/);
 });
+
+
+test('La guía distingue coincidencia axial nominal de apoyo físico',()=>{
+ const rows=H.forBackgaugeAssessment({individualFingerLayout:{configured:true,assignedFingerIds:['F1','F2'],measurementReadiness:[],zEvaluated:false,axialOverlapAssessment:{evaluated:true,overlapFingerIds:['F1'],noOverlapFingerIds:['F2'],reason:'Solo se han cruzado intervalos Z; no demuestra apoyo.'}},supportFootprint:{evaluated:false,reason:'Huella no verificada.'},retractionAssessment:{evaluated:false},z:{evaluated:false}});
+ const overlap=rows.find(x=>x.level==='SOLAPAMIENTO AXIAL NOMINAL');
+ const missing=rows.find(x=>x.level==='SIN SOLAPAMIENTO AXIAL');
+ assert.ok(overlap);
+ assert.match(overlap.title,/F1/);
+ assert.match(overlap.action,/no demuestra apoyo/);
+ assert.ok(missing);
+ assert.match(missing.title,/F2/);
+});

@@ -114,12 +114,45 @@ async function importFiles(fileList){if(busy)return;const files=[...fileList];if
  busy=false;await refresh();tell(`${ok} plano(s) importado(s)${failed.length?'. Errores: '+failed.join(' · '):' y guardados en PDF.'}`,!!failed.length);
 }
 function dataURL(bytes){let result='';for(let i=0;i<bytes.length;i+=0x8000)result+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return 'data:image/jpeg;base64,'+btoa(result);}
+async function importPlanBackup(backup){
+ const existingFolders=await all('folders'),saved=await all('plans');
+ const incoming=backup.documents.filter(d=>!saved.some(p=>p.id===d.id||p.backupSourceId===d.id));
+ if(saved.length+incoming.length>MAX_COUNT)throw Error('No caben más planos en esta biblioteca (máximo 150).');
+ const folderMap=new Map(),newFolders=[];
+ for(const f of backup.folders){
+  let target=existingFolders.find(x=>x.name.toLocaleLowerCase('es')===f.name.toLocaleLowerCase('es'));
+  if(!target){target={id:identity(),name:f.name};existingFolders.push(target);newFolders.push(target);}
+  folderMap.set(f.id,target.id);
+ }
+ const rows=incoming.map(d=>({
+  id:identity(),folderId:folderMap.get(d.folderId),name:d.name,originalName:d.originalName,
+  created:d.created||new Date().toISOString(),original:new Blob([d.original],{type:d.mime||'application/octet-stream'}),
+  pdf:new Blob([d.pdf],{type:'application/pdf'}),thumbnail:d.thumbnail,svg2d:d.svg2d,svg3d:d.svg3d,
+  profile:d.profile,width:d.width,sourcePlanId:d.sourcePlanId,sourceId:d.sourceId,importFolder:d.importFolder,
+  pdfKind:d.pdfKind,note:d.note,bytes:d.bytes,mime:d.mime,backupSourceId:d.id,backupArchiveId:backup.archiveId
+ }));
+ if(newFolders.length||rows.length){
+  const db=await openDb();
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction(['folders','plans'],'readwrite'),fs=tx.objectStore('folders'),ps=tx.objectStore('plans');
+   newFolders.forEach(f=>fs.put(f));rows.forEach(p=>ps.put(p));
+   tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||Error('No se pudo restaurar la copia ZIP.'));
+   tx.onabort=()=>reject(tx.error||Error('Se canceló la restauración de la copia ZIP.'));
+  });
+ }
+ selectedFolder='all';await refresh();
+ tell('Copia de seguridad restaurada: '+rows.length+' plano(s) añadidos; '+(backup.documents.length-rows.length)+' duplicado(s) omitido(s).');
+}
 async function importFolderZip(file){
  if(busy)throw Error('Ya hay una importación en curso');
  if(!file||!file.size||file.size>100*1024*1024)throw Error('ZIP vacío o superior a 100 MB');
  busy=true;
  try{
-  const bundle=C().readPlanBundle(await file.arrayBuffer());
+  const archive=C().readStoredZip(await file.arrayBuffer());
+  if(archive.has('PlegarPro-Backup.json')){
+   const backup=C().readPlanBackup(archive);await importPlanBackup(backup);return;
+  }
+  const bundle=C().readPlanBundle(archive);
   const existing=await all('folders');let folder=existing.find(f=>f.name.toLocaleLowerCase('es')===bundle.folder.toLocaleLowerCase('es'));
   const saved=await all('plans');
   const incoming=bundle.documents.filter(d=>!saved.some(p=>p.sourceId===d.sourceId&&p.folderId===folder?.id&&p.importFolder===bundle.folder));
@@ -134,18 +167,31 @@ async function importFolderZip(file){
    });added++;
   }
   selectedFolder=folder.id;await refresh();
-  tell(`${bundle.folder}: ${added} plano(s) PDF guardados con miniatura y foto original.${bundle.documents.length-added?' Omitidos duplicados: '+(bundle.documents.length-added)+'.':''}`);
+  tell(bundle.folder+': '+added+' plano(s) PDF guardados con miniatura y foto original.'+(bundle.documents.length-added?' Omitidos duplicados: '+(bundle.documents.length-added)+'.':''));
  }finally{busy=false;}
 }
-async function makeBackup(){let list=plansCache.filter(p=>!p.repository&&(selectedFolder==='all'||p.folderId===selectedFolder));if(!list.length){tell('La carpeta seleccionada está vacía.',true);return;}
- const objects=[],manifest={app:'Plegar Pro Plus',module:'Planos',date:new Date().toISOString(),warning:'Los CAD se conservan en formato original; el PDF de cobertura no implica conversión geométrica.',plans:[]};
- for(const p of list){const prefix=p.id.slice(0,10)+'_';objects.push({name:prefix+'PDF_'+C().safeName(p.name).replace(/\.\w+$/,'')+'.pdf',data:p.pdf});objects.push({name:prefix+'ORIGINAL_'+C().safeName(p.originalName||p.name),data:p.original});
-  if(p.svg2d)objects.push({name:prefix+'PLANO_2D.svg',data:new Blob([p.svg2d],{type:'image/svg+xml'})});
-  if(p.svg3d)objects.push({name:prefix+'PLANO_3D.svg',data:new Blob([p.svg3d],{type:'image/svg+xml'})});
-  manifest.plans.push({id:p.id,client:folderName(p.folderId),name:p.name,pdfKind:p.pdfKind,date:p.created,note:p.note,hasProfile:!!p.profile,width:p.width||null});}
- objects.push({name:'indice-planos.json',data:new Blob([JSON.stringify(manifest,null,2)],{type:'application/json'})});const zip=await C().makeZip(objects);download(zip,`Planos_${selectedFolder==='all'?'todos':C().safeName(folderName(selectedFolder))}.zip`);tell('Copia ZIP descargada. Guárdala fuera del navegador para evitar pérdidas.');
-}
-async function getPdf(p){if(p.repository){const res=await fetch(p.pdf);if(!res.ok)throw Error('PDF no disponible en GitHub.');return res.blob();}return p.pdf;}
+async function makeBackup(){
+ const list=plansCache.filter(p=>!p.repository&&(selectedFolder==='all'||p.folderId===selectedFolder));
+ if(!list.length){tell('La carpeta seleccionada está vacía.',true);return;}
+ const folders=[...new Set(list.map(p=>p.folderId))].map(id=>{const f=folderCache.find(x=>x.id===id);if(!f)throw Error('No se encuentra la carpeta de un plano.');return {id:f.id,name:f.name};});
+ const objects=[],manifest={type:'plegar-pro-planos-backup',version:1,archiveId:identity(),created:new Date().toISOString(),folders,documents:[]};
+ for(const p of list){
+  const id=C().safeName(p.id),pdfFile='PDF_'+id+'.bin',originalFile='ORIGINAL_'+id+'.bin';
+  if(!p.pdf||!p.original)throw Error('El plano '+p.name+' no tiene PDF y original para respaldar.');
+  objects.push({name:pdfFile,data:p.pdf},{name:originalFile,data:p.original});
+  manifest.documents.push({
+   id:p.id,folderId:p.folderId,name:p.name,originalName:p.originalName||p.name,
+   pdfFile,originalFile,created:p.created,thumbnail:p.thumbnail||null,svg2d:p.svg2d||null,svg3d:p.svg3d||null,
+   profile:p.profile||null,width:p.width??null,sourcePlanId:p.sourcePlanId||null,
+   sourceId:p.sourceId||null,importFolder:p.importFolder||null,pdfKind:p.pdfKind||'imported',
+   note:p.note||'',bytes:p.bytes??null,mime:p.mime||'application/octet-stream'
+  });
+ }
+ objects.push({name:'PlegarPro-Backup.json',data:new Blob([JSON.stringify(manifest)],{type:'application/json'})});
+ const zip=await C().makeZip(objects);
+ download(zip,'Planos_'+(selectedFolder==='all'?'todos':C().safeName(folderName(selectedFolder)))+'.zip');
+ tell('Copia ZIP completa descargada. Puedes restaurarla con «Importar carpeta ZIP».');
+}async function getPdf(p){if(p.repository){const res=await fetch(p.pdf);if(!res.ok)throw Error('PDF no disponible en GitHub.');return res.blob();}return p.pdf;}
 async function share(p){const pdfName=p.name.replace(/\.[^/.]+$/,'')+'.pdf',blob=await getPdf(p);const file=new File([blob],pdfName,{type:'application/pdf'});
  if(navigator.share&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Plano '+p.name});return;}catch(e){if(e.name==='AbortError')return;}}
  download(blob,pdfName);const mail=`mailto:?subject=${encodeURIComponent('Plano: '+p.name)}&body=${encodeURIComponent('Adjunto el plano '+p.name+'. El PDF se ha descargado en mi dispositivo: hay que adjuntarlo manualmente a este correo.')}`;

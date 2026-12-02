@@ -71,7 +71,9 @@ test('La configuración de dedos individuales se puede editar desde Programació
  assert.match(editor,/JSON\.parse\(raw\)/);
  assert.match(editor,/setMachineEnvelope\(\{machineId:'trumpf-v85'/);
  assert.match(editor,/sheetZOriginMm:parsed\.sheetZOriginMm/);
+ assert.match(editor,/sheetAxialRangeZmm:parsed\.sheetAxialRangeZmm\?\?null/);
  assert.match(editor,/backgaugeFingers:parsed\.fingers/);
+ assert.match(editor,/sheetAxialRangeZmm:state\.setup\.sheetAxialRangeZmm\?\?null/);
 });
 
 

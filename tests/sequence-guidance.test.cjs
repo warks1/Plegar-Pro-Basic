@@ -48,3 +48,15 @@ test('dedos no configurados generan lista de mediciones sin inventar posiciones'
  assert.ok(rows.some(x=>x.title==='Dedos individuales sin configurar'));
  assert.ok(rows.every(x=>x.level!=='VERIFICADO'));
 });
+
+
+test('La ayuda contextual informa dedos asignados sin declarar apoyo',()=>{
+ const rows=H.forBackgaugeAssessment({
+  individualFingerLayout:{configured:true,assignedFingerIds:['F1','F3'],measurementReadiness:[],zEvaluated:false},
+  retractionAssessment:{evaluated:false},z:{evaluated:false}
+ });
+ const assigned=rows.find(x=>x.level==='ASIGNACIÓN NOMINAL');
+ assert.ok(assigned);
+ assert.match(assigned.title,/F1, F3/);
+ assert.match(assigned.action,/no demuestra contacto/);
+});

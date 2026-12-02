@@ -31,6 +31,25 @@
   }
   return extent;
  }
+ function assessFingerAxialOverlap(fingers,assignedIds,sheetRange,sheetReference){
+  const base={evaluated:false,scope:'AXIAL_INTERVAL_OVERLAP_ONLY',contactVerified:false,supportVerified:false,reason:'Falta un intervalo axial explícito de la chapa, expresado en el mismo datum Z que los dedos.'};
+  if(!Array.isArray(fingers)||!fingers.length||!Array.isArray(assignedIds)||!assignedIds.length)return base;
+  if(!sheetRange||!Number.isFinite(sheetRange.minMm)||!Number.isFinite(sheetRange.maxMm)||sheetRange.maxMm<=sheetRange.minMm)return {...base,reason:'El intervalo axial de chapa no está definido o sus límites no son válidos.'};
+  if(!sheetRange.reference||!sheetReference||sheetRange.reference!==sheetReference)return {...base,reason:'No coincide la referencia de origen Z de la chapa con la referencia Z registrada para los dedos.'};
+  const results=assignedIds.map(id=>{
+   const f=fingers.find(item=>item.id===id);
+   if(!f)return {id,evaluated:false,overlapMm:null,state:'ID_NO_ENCONTRADO'};
+   if(!Number.isFinite(f.zMm)||!Number.isFinite(f.widthZmm)||f.widthZmm<=0)return {id,evaluated:false,overlapMm:null,state:'GEOMETRIA_AXIAL_INCOMPLETA'};
+   const fMin=f.zMm-f.widthZmm/2,fMax=f.zMm+f.widthZmm/2;
+   const overlap=Math.max(0,Math.min(fMax,sheetRange.maxMm)-Math.max(fMin,sheetRange.minMm));
+   return {id,evaluated:true,fingerIntervalMm:{min:fMin,max:fMax},sheetIntervalMm:{min:sheetRange.minMm,max:sheetRange.maxMm},overlapMm:Math.round(overlap*1000)/1000,state:overlap>0?'INTERVALOS_SOLAPADOS':'SIN_SOLAPAMIENTO_AXIAL'};
+  });
+  const allEvaluated=results.every(item=>item.evaluated);
+  return {evaluated:allEvaluated,scope:'AXIAL_INTERVAL_OVERLAP_ONLY',contactVerified:false,supportVerified:false,results,
+   overlapFingerIds:results.filter(item=>item.evaluated&&item.overlapMm>0).map(item=>item.id),
+   noOverlapFingerIds:results.filter(item=>item.evaluated&&item.overlapMm===0).map(item=>item.id),
+   reason:!allEvaluated?'Hay dedos sin geometría axial completa; no se puede evaluar toda la asignación.':'Solo se ha calculado la intersección de intervalos Z declarados. No demuestra contacto superficial, apoyo estable, reparto de carga ni ausencia de colisión.'};
+ }
  function fingerLayout(model){
   const fingers=model.machineSetup?.backgaugeFingers;
   const configured=Array.isArray(fingers)&&fingers.length>0;
@@ -63,6 +82,7 @@
    xDatumMissingIds:configured?fingers.filter(f=>!Number.isFinite(f.xCenterMm)).map(f=>f.id):[],
    source:configured?(model.machineSetup.fingerLayoutSource||null):null,
    sheetZOriginMm:configured?(model.machineSetup.sheetZOriginMm??null):null,
+   axialOverlapAssessment:assessFingerAxialOverlap(fingers,assigned,model.sheetAxialRangeZmm,model.machineSetup?.sheetZOriginMm),
    zEvaluated:false,
    reason:configured?
     'Se informa qué cotas constan por dedo. Aunque todas estén medidas, el contacto y apoyo siguen sin evaluar: falta cruzar la pieza en Z, su contorno axial y la pose 3D con la superficie real de cada dedo.':
@@ -157,7 +177,7 @@
    disclosure:'Cruces de franjas de espesor con los contornos representados, tolerancia máxima 0,05 mm. Sin resolución de uniones entre franjas ni profundidad exacta de penetración. Cribado NO certificado. Alas previas solo como bisagras planas idealizadas: no se modelan reposicionamiento, colisiones barridas, radios reales anteriores, deformación, sólidos CAD, ejes CNC ni el entorno 3D. La ausencia de alertas NO demuestra seguridad.'};
   return result;
  }
- return {inspect,rearExtent};
+ return {inspect,rearExtent,assessFingerAxialOverlap};
 });
 
 

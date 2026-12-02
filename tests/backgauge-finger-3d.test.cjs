@@ -3,8 +3,8 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const F=require('../fold-kinematics'),Part=require('../piece3d'),Tools=require('../tooling3d'),Proximity=require('../proximity3d'),Sweep=require('../sweep3d');
 
 const fingers=[
- {id:'F1',zMm:300,widthZmm:40,depthXmm:80,retractTravelMm:20},
- {id:'F2',zMm:900,widthZmm:60,depthXmm:85,retractTravelMm:null}
+ {id:'F1',xCenterMm:350,zMm:300,widthZmm:40,depthXmm:80,retractTravelMm:20},
+ {id:'F2',xCenterMm:950,zMm:900,widthZmm:60,depthXmm:85,retractTravelMm:null}
 ];
 const profile={name:'Omega',material:'S235JR',thickness:2,segments:[60,85,120,85,60],
  angles:[90,90,90,90],sequence:[1,2,4,3],
@@ -24,6 +24,8 @@ test('Cada dedo medido se representa como un prisma separado en su posición Z',
  assert.equal(gauges.length,2);
  assert.deepEqual(gauges.map(p=>p.fingerId),['F1','F2']);
  assert.deepEqual(gauges.map(p=>[p.z0,p.z1]),[[280,320],[870,930]]);
+ assert.ok(gauges.every(p=>p.xDatumEvaluated));
+ assert.deepEqual(gauges.map(p=>[Math.min(...p.outline.map(v=>v.x)),Math.max(...p.outline.map(v=>v.x))]),[[310,390],[907.5,992.5]]);
  const assessment=scene.interferences.backgaugeAssessment.retractionAssessment;
  assert.equal(assessment.evaluated,false);
  assert.deepEqual(assessment.perFinger.map(f=>[f.id,f.maximumAvailableMm,f.capacityKnown,f.requiredMm]),[['F1',20,true,null],['F2',null,false,null]]);
@@ -39,6 +41,7 @@ test('Sin medidas individuales conserva el proxy genérico y no crea dedos ficti
  const gauges=prisms.filter(x=>x.group==='gauge');
  assert.equal(gauges.length,1);
  assert.equal(gauges[0].fingerId,undefined);
+ assert.equal(gauges[0].xDatumEvaluated,undefined);
  assert.equal(mesh.zOriginMm,0);
 });
 

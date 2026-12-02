@@ -290,3 +290,5 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 - Se unifica el mensaje con la ruta principal: compatibilidad de amarre y montaje SIN EVALUAR y prohibición de interpretar la selección como autorización CNC.
 - Se amplía tests/tool-selection-safety.test.cjs para comprobar ambas rutas de selección.
 - Esta corrección es de trazabilidad y seguridad de interfaz; no valida el utillaje ni altera parámetros geométricos o de máquina.
+
+- En una segunda revisión se localizó también el selector directo #tool-select, que aplicaba punzón/matriz desde la barra de herramientas sin el aviso explícito. Se ha unificado el mensaje y ampliado el test para cubrir las tres rutas: catálogo, selección de desarrollo y selector directo.

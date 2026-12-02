@@ -27,7 +27,7 @@ Este documento organiza el cierre funcional por los módulos reales que declara 
 | 6 | Programación 2D | PENDIENTE | Edición, medidas, signos, orden, topes, guardado, desarrollo y coherencia de datos. |
 | 7 | Programación 3D | PENDIENTE · REVISIÓN DE DIRECCIÓN | Comparación con PlegadoX documentada. Alineación de pose completa con el ala activa modificada; prueba de dirección firmada pendiente en Actions del SHA actual. |
 | 8 | Simulación 2D | PENDIENTE | Secuencia y orientaciones, límites del contacto y diagnóstico de colisiones nominales. |
-| 9 | Simulación 3D | PENDIENTE · APOYO EN DESARROLLO | Asiento Support 2D (repisa + contrahuella) y aviso si falta contacto; referencia nominal lado/segmento/distancia por B visible en visor, independiente de Stop/Support. Pendiente edición visual e integración del tramo elegido en contacto, huella Z, dos dedos, transferencia física, barridos 3D y CI del SHA actual. |
+| 9 | Simulación 3D | PENDIENTE · APOYO EN DESARROLLO | Asiento Support 2D y referencia nominal lado/segmento/distancia por B visible. Pendiente edición visual e integración del tramo elegido, fase HOLD independiente, huella Z/dos dedos, transferencia física, barridos 3D y CI del SHA actual. |
 | 10 | Utillaje | PENDIENTE | Catálogos, referencias, geometría, adaptadores, alturas y trazabilidad de cotas. |
 | 11 | Materiales | PENDIENTE | Datos de material con fuentes, unidades y propiedades no inventadas. |
 | 12 | Máquinas | PENDIENTE | Configuraciones y cotas de máquinas; gemelo V85 no se declara calibrado sin completar datos. |

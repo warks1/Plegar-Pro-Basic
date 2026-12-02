@@ -57,3 +57,37 @@ test('parametrización inválida se rechaza',()=>{
  assert.throws(()=>P.inspect({...m,vertices:[]},s));
  assert.throws(()=>P.inspect(m,{...s,stop:{...s.stop,width:0}}));
 });
+
+test('las alas extruidas desde Z máximo usan el intervalo absoluto mínimo-máximo',()=>{
+ const mesh={width:320,thickness:2,zOriginMm:1320,zEndMm:1000,
+  zMinMm:1000,zMaxMm:1320,segmentStatuses:['completed'],
+  vertices:[
+   {x:0,y:0,z:1320},{x:0,y:2,z:1320},{x:0,y:0,z:1000},{x:0,y:2,z:1000},
+   {x:10,y:0,z:1320},{x:10,y:2,z:1320},{x:10,y:0,z:1000},{x:10,y:2,z:1000}
+  ]};
+ const strips=P.completedPrisms(mesh);
+ assert.equal(strips.length,1);
+ assert.equal(strips[0].z0,1000);
+ assert.equal(strips[0].z1,1320);
+});
+
+test('la banda Z inversa se recupera de los vértices si faltan límites explícitos',()=>{
+ const mesh={width:320,thickness:2,zOriginMm:1320,zEndMm:1000,segmentStatuses:['completed'],
+  vertices:[
+   {x:0,y:0,z:1320},{x:0,y:2,z:1320},{x:0,y:0,z:1000},{x:0,y:2,z:1000},
+   {x:10,y:0,z:1320},{x:10,y:2,z:1320},{x:10,y:0,z:1000},{x:10,y:2,z:1000}
+  ]};
+ const strips=P.completedPrisms(mesh);
+ assert.equal(strips[0].z0,1000);
+ assert.equal(strips[0].z1,1320);
+});
+
+test('una banda Z invertida degenerada o excesiva se rechaza',()=>{
+ const mesh={width:320,thickness:2,zOriginMm:1320,zEndMm:1000,
+  zMinMm:1320,zMaxMm:1320,segmentStatuses:['completed'],
+  vertices:[
+   {x:0,y:0,z:1320},{x:0,y:2,z:1320},{x:0,y:0,z:1000},{x:0,y:2,z:1000},
+   {x:10,y:0,z:1320},{x:10,y:2,z:1320},{x:10,y:0,z:1000},{x:10,y:2,z:1000}
+  ]};
+ assert.throws(()=>P.completedPrisms(mesh),/Banda axial Z/);
+});

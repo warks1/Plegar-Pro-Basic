@@ -49,6 +49,7 @@ test('El cribado utiliza la parte lejana que la cámara recorta',()=>{
  const scan=S.inspect(s);
  assert.ok(scan.hits.some(x=>x.id==='estructura-superior'&&!x.expectedContact));
  assert.equal(C.inspect(profile,s).possibleRamContact,true);
+ assert.equal(C.inspect(profile,s).evaluated,true,'La sección V85 se ha inspeccionado, aunque conserve cotas pendientes');
 });
 test('Contacto de punta previsto se distingue de choque de un ala remota',()=>{
  const s=frame(0,.55).scene;

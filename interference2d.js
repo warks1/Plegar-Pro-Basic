@@ -103,6 +103,43 @@
     'Se informa el recorrido máximo registrado por dedo. La retracción necesaria sigue sin calcularse: faltan la trayectoria física de la chapa, el datum X del dedo y la geometría verificada de apoyo/obstáculos.':
     'Sin geometría individual de dedos y movimiento físico de la pieza no se puede decidir si hace falta retracción ni cuánto recorrido.'};
  }
+ function assessSupportSeat2d(line,thickness,feature){
+  if(feature?.surface!=='horizontal-top'||!feature?.from||!feature?.to||
+     !Array.isArray(line)||line.length<2||
+     ![feature.from,feature.to].every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))){
+   return {evaluated:false,seated:null,verified:false,scope:'2D_SECTION_ONLY',
+    reason:'No hay una repisa Support 2D utilizable o faltan coordenadas.'};
+  }
+  const t=Number(thickness),tol=Math.max(.1,Math.min(.35,t*.1));
+  if(!Number.isFinite(t)||t<=0)return {evaluated:false,seated:null,
+   verified:false,scope:'2D_SECTION_ONLY',reason:'Espesor de chapa no válido.'};
+  // Y crece hacia abajo: la fibra media queda medio espesor por encima
+  // de la cara inferior que asienta sobre la repisa horizontal.
+  const shelfY=feature.from.y;
+  const targetCenterY=shelfY-t/2;
+  const shelfMin=Math.min(feature.from.x,feature.to.x);
+  const shelfMax=Math.max(feature.from.x,feature.to.x);
+  let best={overlapMm:0,maxOffsetMm:Infinity,segment:null};
+  for(let i=0;i<line.length-1;i++){
+   const a=line[i],b=line[i+1];
+   if(!a||!b||![a.x,a.y,b.x,b.y].every(Number.isFinite))continue;
+   const overlap=Math.max(0,Math.min(Math.max(a.x,b.x),shelfMax)-
+    Math.max(Math.min(a.x,b.x),shelfMin));
+   const offset=Math.max(Math.abs(a.y-targetCenterY),Math.abs(b.y-targetCenterY));
+   if(overlap>best.overlapMm||(overlap===best.overlapMm&&offset<best.maxOffsetMm))
+    best={overlapMm:overlap,maxOffsetMm:offset,segment:i};
+  }
+  const requiredOverlap=Math.max(.5,t*.25);
+  const seated=best.overlapMm>=requiredOverlap&&best.maxOffsetMm<=tol;
+  return {evaluated:true,seated,verified:false,scope:'2D_SECTION_ONLY',
+   shelfYmm:shelfY,targetCenterlineYmm:targetCenterY,
+   overlapMm:Math.round(best.overlapMm*1000)/1000,
+   requiredOverlapMm:requiredOverlap,
+   maxOffsetMm:Number.isFinite(best.maxOffsetMm)?Math.round(best.maxOffsetMm*1000)/1000:null,
+   toleranceMm:tol,segment:best.segment,
+   reason:seated?'La fibra media queda medio espesor sobre la repisa Support en esta sección 2D.':
+    'No se observa una longitud suficiente de chapa asentada sobre la repisa Support en esta sección 2D.'};
+ }
  function inspect(model){
   // Durante la retirada nominal de la chapa no hay pieza en la zona de
   // trabajo: no evaluar matriz, tope ni alas previas como si siguiera montada.
@@ -125,6 +162,7 @@
   const machine=typeof require==='function'?require('./machine-v85.js'):window.PlegarMachineV85;
   const machineGeometry=machine?.geometry(model);
   const gaugePolygon=machineGeometry?.finger||[{x:stop.x,y:stop.top},{x:stop.x+stop.width,y:stop.top},{x:stop.x+stop.width,y:stop.bottom},{x:stop.x,y:stop.bottom}];
+  const supportSeat2d=assessSupportSeat2d(contactLine,t,machineGeometry?.fingerContact);
   const gaugeHits=Clearance.sheetPolygonOverlaps(contactLine,t,gaugePolygon,EPS);
   if(gaugeHits.length){
    backgaugeState='interferencia';
@@ -172,12 +210,12 @@
   const result={status:problems.length?'revisar':'sin alertas geométricas',problems,flangeClearances,priorBendsEvaluated:priorSegments.flatMap(p=>p.bends)||[],
 
    backgaugeState,backgaugeGap:tipGap===null?null:Math.round(tipGap*1000)/1000,backgaugeRearX:rear,
-   backgaugeAssessment:{evaluated:rear!==null,state:backgaugeState,xMm:rear!==null&&Number.isFinite(stop.x)?stop.x:null,nominalXmm:Number.isFinite(stop.x)?stop.x:null,rearEdgeXmm:rear,gapMm:tipGap===null?null:Math.round(tipGap*1000)/1000,contactHeightMm:{top:stop.top,bottom:stop.bottom},mode:stop.mode||'unknown',source:stop.source||'unknown',fingerSection2dEvaluated:Array.isArray(machineGeometry?.finger),fingerSection2dSource:machineGeometry?.dimensionsSource||null,supportFootprint:{evaluated:false,reason:'El contorno X/Y del dedo no determina la superficie real de apoyo ni su longitud.'},individualFingerLayout:fingerLayout(model),retractionAssessment:retractionAssessment(model),z:{evaluated:false,reason:'La posición Z y la anchura real de apoyo del dedo no están modeladas.'}},
+   backgaugeAssessment:{evaluated:rear!==null,state:backgaugeState,xMm:rear!==null&&Number.isFinite(stop.x)?stop.x:null,nominalXmm:Number.isFinite(stop.x)?stop.x:null,rearEdgeXmm:rear,gapMm:tipGap===null?null:Math.round(tipGap*1000)/1000,contactHeightMm:{top:stop.top,bottom:stop.bottom},mode:stop.mode||'unknown',source:stop.source||'unknown',fingerSection2dEvaluated:Array.isArray(machineGeometry?.finger),fingerSection2dSource:machineGeometry?.dimensionsSource||null,supportFootprint:{evaluated:false,reason:'El contorno X/Y del dedo no determina la superficie real de apoyo ni su longitud.'},supportSeat2d,individualFingerLayout:fingerLayout(model),retractionAssessment:retractionAssessment(model),z:{evaluated:false,reason:'La posición Z y la anchura real de apoyo del dedo no están modeladas.'}},
    maxDiePenetration:null,dieOverlapSegments:dieHits,backgaugeOverlapSegments:gaugeHits,contactTolerance:Math.min(EPS,t/4),
    disclosure:'Cruces de franjas de espesor con los contornos representados, tolerancia máxima 0,05 mm. Sin resolución de uniones entre franjas ni profundidad exacta de penetración. Cribado NO certificado. Alas previas solo como bisagras planas idealizadas: no se modelan reposicionamiento, colisiones barridas, radios reales anteriores, deformación, sólidos CAD, ejes CNC ni el entorno 3D. La ausencia de alertas NO demuestra seguridad.'};
   return result;
  }
- return {inspect,rearExtent,assessFingerAxialOverlap};
+ return {inspect,rearExtent,assessFingerAxialOverlap,assessSupportSeat2d};
 });
 
 

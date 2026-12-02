@@ -17,7 +17,7 @@
  // Es una ley de interpolación visual normalizada, no un perfil servo calibrado.
  const smooth=n=>{const x=clamp(n);return x*x*x*(x*(x*6-15)+10);};
  const smoothDerivative=n=>{const x=clamp(n);return 30*x*x*(x-1)*(x-1);};
- const PREP_END=.12,APPROACH=.22,FORM_END=.78;
+ const PREP_END=.12,APPROACH=.22,FORM_START=.28,FORM_END=.78;
  const rounded=n=>Math.round(n*1000000)/1000000;
  function frame(profile,step,t=0){
   if(!Number.isFinite(t)||t<0||t>1)throw new Error('Posición del ciclo fuera del rango 0–1.');
@@ -40,8 +40,12 @@
    phase='aproximación';formingProgress=0;
    const from=hasTravel?PREP_END:0;
    lift=gap*(1-smooth((t-from)/(APPROACH-from)));
+  }else if(t<FORM_START){
+   // Mantener el contacto nominal del punzón antes de iniciar la deformación.
+   // Fase HOLD visual: sin descenso adicional ni movimiento de chapa.
+   phase='sujeción';formingProgress=0;lift=0;
   }else if(t<FORM_END){
-   phase='plegado';formingProgress=smooth((t-APPROACH)/(FORM_END-APPROACH));lift=0;
+   phase='plegado';formingProgress=smooth((t-FORM_START)/(FORM_END-FORM_START));lift=0;
   }else{
    phase='retirada';formingProgress=1;
    lift=gap*smooth((t-FORM_END)/(1-FORM_END));
@@ -55,8 +59,8 @@
   }else if(t>=FORM_END){
    punchLiftVelocity=gap*smoothDerivative((t-FORM_END)/(1-FORM_END))/(1-FORM_END);
   }
-  if(t>=APPROACH&&t<FORM_END)
-   formingVelocity=smoothDerivative((t-APPROACH)/(FORM_END-APPROACH))/(FORM_END-APPROACH);
+  if(t>=FORM_START&&t<FORM_END)
+   formingVelocity=smoothDerivative((t-FORM_START)/(FORM_END-FORM_START))/(FORM_END-FORM_START);
   const motionMetrics={xMmPerCycle:xVelocity,punchLiftMmPerCycle:punchLiftVelocity,
    formingProgressPerCycle:formingVelocity,units:'mm or normalized progress per full illustrative cycle',
    calibratedToMachine:false};

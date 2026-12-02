@@ -1,0 +1,45 @@
+# Auditoría comparativa con PlegadoX: dirección de pliegues y apoyo de topes
+
+Fecha: 02/12/2026
+
+## Separación de proyectos
+PlegadoX (`warks1/Plegadox`) se consulta exclusivamente como referencia de comportamiento. No se copian sus archivos, no se importan dependencias y no se mezclan repositorios. El proyecto que se modifica sigue siendo Plegar Pro Plus (`warks1/Plegar-Pro-Basic`).
+
+## Referencias revisadas en PlegadoX
+- `engine.js` (71b118c): perfil global firmado; +90° eleva Y en el plano y −90° baja Y; la secuencia Omega usa [1,2,4,3].
+- `bend-contact.js` (35c0cb4): el contacto local sobre la matriz V es simétrico; el lado de alimentación reflejado cambia el signo de la rotación local sin cambiar el signo del plano.
+- `technical-section.js` (021d64a): decide la alimentación antes/después del pliegue y usa el mismo datum para pieza y tope.
+- `backgauge-placement.js` (89efe9d): la chapa debe quedar delante de la cara de parada; comprueba el solape del espesor y, en Support, exige repisa horizontal más contrahuella vertical ascendente. El dedo completo mantiene el cuerpo detrás; Stop y Support no se espejan uno respecto al otro.
+- `gauge-contact-solver.js` (94d2f17): conserva la elección manual, prueba cantos libres y sólo admite como alternativa controlada una cara exterior de pestaña ya plegada; nunca convierte un vértice interior en apoyo.
+- `gauge-sequence-review.js` (568fe48): revisa el contacto, retirada y traslado por fases, y separa penetración, apoyo inválido, chapa detrás y falta de asiento.
+- `gauge-retract-motion.js` (52277c0): el retroceso es condicional; distingue retroceso preventivo de simple cambio de referencia X/R.
+
+Estas referencias son un patrón de diseño, no una certificación. PlegadoX también declara expresamente que sus perfiles de dedo son secciones 2D paramétricas, que faltan CAD/huellas Z y que no valida CNC ni la máquina real.
+
+## Diferencias observadas en Plegar Pro Plus
+1. El plano 2D ya conserva el convenio + arriba / − abajo (`geometry2d.js`), pero el golpe local sobre V se dibuja simétricamente para ambos signos (`forming2d.js`). En negativos el código declara volteo pendiente; la secuencia física de extracción, agarre, giro y recolocación sigue sin resolverse (`fold-kinematics.js`). No se debe presentar el golpe nominal como prueba del volteo real.
+2. El tope V85 tenía un único polígono dibujado por offsets (`machine-v85.js`), sin una descripción inequívoca de la cara de contacto y de la repisa de Support. La geometría no expresaba explícitamente que la chapa llega desde X−, que el cuerpo queda detrás en X+, ni qué cara sostiene y cuál detiene el canto.
+3. Los controles de Z de dedos y de retracción ya reconocen datos ausentes; no convertir la nueva sección 2D en verificación volumétrica o axial.
+
+## Cambio aplicado en Plegar Pro Plus
+En `machine-v85.js`:
+- Se añadieron `gaugeOutline` y `gaugeContactFeature`, separando cara frontal Stop y repisa/contrahuella Support.
+- El datum X de contacto coincide con `scene.stop.x`.
+- Stop centra su cara vertical en la referencia de chapa.
+- Support coloca la repisa medio espesor bajo la fibra (coordenadas Y descendentes), con pared de parada en el mismo datum X.
+- El dedo completo se orienta con la chapa delante (X−) y el cuerpo detrás (X+), sin espejo secundario al cambiar Stop/Support.
+- `geometry()` devuelve `fingerContact`, `fingerOrigin` y `fingerMode` para que las vistas 2D/3D y el cribado compartan la misma geometría.
+
+Commits:
+- `ba3eccda47c35a7dae7d0660e1e13599da3aa193` — geometría Stop/Support.
+- `8e95d2f3050caf579064dc2b617517ae1858b1b5` — API de caras de contacto.
+- `4a9162d08beaeecfee7c6fd70345941bd54ce7a6` — pruebas geométricas.
+
+## Criterios pendientes antes de cerrar
+- CI de motor y navegador en el SHA actual.
+- Verificar que la misma geometría llega a sección, prisma 3D y colisión, y que no hay regresión de la mesa/trancha.
+- Probar piezas L/U/Z/Omega, ambos sentidos, orden manual y automático, Stop/Support por identidad B y chapa delante del dedo.
+- Añadir evaluación de apoyo y retirada por fases; no basta con una cara alineada.
+- Medir/cargar CAD real de dedos, anchura Z, huella, offsets y carreras X/R. Hasta entonces `physicallyValidated=false` y `cncApproved=false`.
+
+**Estado:** cambio de geometría realizado; módulo de topes NO cerrado. La forma paramétrica es una hipótesis 2D trazable basada en la referencia visual/geométrica de PlegadoX y en las cotas V85 disponibles, no CAD OEM.

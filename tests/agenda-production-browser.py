@@ -68,7 +68,7 @@ with sync_playwright() as p:
     page.locator("[data-production-search]").fill("beta editado")
     assert page.locator("[data-production-list] .workshop-task").count()==1
     page.locator("[data-production-search]").fill("")
-    beta=page.locator("[data-production-list] [data-production-id]")
+    beta=page.locator("[data-production-list] .workshop-task").filter(has_text="Trabajo Beta editado").locator("[data-production-id]")
     beta.select_option("working")
     stored=json.loads(page.evaluate("localStorage.getItem('plegar-agenda-v1')"))
     assert next(t for t in stored["tasks"] if t["title"]=="Trabajo Beta editado")["status"]=="working"

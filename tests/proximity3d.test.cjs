@@ -116,3 +116,16 @@ test('una banda Z declarada distinta de los vértices se rechaza',()=>{
   ]};
  assert.throws(()=>P.completedPrisms(mesh),/no coincide con los vértices/);
 });
+
+test('una coordenada X o Y no finita no se omite como si faltara el segmento',()=>{
+ const mesh={width:100,thickness:2,zOriginMm:0,zEndMm:100,zMinMm:0,zMaxMm:100,
+  segmentStatuses:['completed'],vertices:[
+   {x:0,y:0,z:0},{x:0,y:2,z:0},{x:0,y:0,z:100},{x:0,y:2,z:100},
+   {x:10,y:0,z:0},{x:10,y:2,z:0},{x:10,y:0,z:100},{x:10,y:2,z:100}
+  ]};
+ for(const axis of ['x','y']){
+  const invalid=structuredClone(mesh);
+  invalid.vertices[0][axis]=NaN;
+  assert.throws(()=>P.completedPrisms(invalid),/coordenadas no finitas/);
+ }
+});

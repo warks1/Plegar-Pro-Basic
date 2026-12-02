@@ -41,7 +41,7 @@
    manualPoint:point!==null,atEnd,freeEdge,automatic:!manual,
    source:manual?'manual':'automatic',
    label:'Ala '+(segmentIndex+1)+' · '+(side==='before'?'anterior':'posterior'),
-   reason:freeEdge?'Referencia en canto libre del perfil.':
+   reason:freeEdge?'Canto libre geométrico; accesibilidad física del dedo no evaluada.':
     'Referencia sobre tramo interior: no asumir apoyo válido sin comprobar cara frontal y geometría del dedo.',
    verified:false};
  }

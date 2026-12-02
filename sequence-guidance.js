@@ -64,6 +64,11 @@
     if(finger.missing?.length)result.push({level:'MEDICIÓN INCOMPLETA',title:'Dedo '+String(finger.id||'?')+' · faltan cotas',action:'Completar: '+finger.missing.join(', ')+'. Mantener ese dedo fuera de cualquier conclusión de apoyo o retracción.'});
    }
    if(!layout.zEvaluated)result.push({level:'APOYO Z SIN EVALUAR',title:'Posición axial registrada, contacto pendiente',action:layout.reason||'Cruzar la anchura real de la pieza y la huella de apoyo con la geometría 3D del dedo. Las cotas del dedo por sí solas no demuestran apoyo.'});
+   const axial=layout.axialOverlapAssessment;
+   if(axial?.evaluated){
+    result.push({level:'SOLAPAMIENTO AXIAL NOMINAL',title:'Intervalos Z coincidentes: '+(axial.overlapFingerIds||[]).join(', ')||'Ninguno',action:axial.reason});
+    if((axial.noOverlapFingerIds||[]).length)result.push({level:'SIN SOLAPAMIENTO AXIAL',title:'Dedos sin coincidencia Z: '+axial.noOverlapFingerIds.join(', '),action:'La geometría axial declarada no coincide con la banda de chapa para esos dedos. Revisar origen, anchura y asignación.'});
+   }else if(axial?.reason)result.push({level:'SOLAPAMIENTO AXIAL PENDIENTE',title:'No se puede comprobar la coincidencia Z',action:axial.reason});
   }
   const footprint=assessment.supportFootprint;
   if(footprint&&footprint.evaluated===false)result.push({level:'HUELLA SIN EVALUAR',title:'Superficie real de apoyo',action:footprint.reason||'El perfil X/Y no acredita el apoyo sobre la superficie real del dedo.'});

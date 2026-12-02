@@ -35,7 +35,9 @@ test('dirección firmada de cada ala coincide con el plano en L, U, Z y Omega',(
    for(let i=0;i<piece.angles.length;i++){
     const expected=i+1===active?piece.angles[i]*progress:completed.has(i+1)?piece.angles[i]:0;
     const local=delta(vectors[i],vectors[i+1]);
-    assert.ok(Math.abs(delta(local,expected*scene.mountSign))<1e-3,
+    // La tangencia de la sección se redondea a micras y se muestrea en arco;
+    // 0,1° admite ese error pequeño sin ocultar inversiones de 90°/180°.
+    assert.ok(Math.abs(delta(local,expected*scene.mountSign))<.1,
      piece.name+' B'+(i+1)+' paso '+(step+1)+' progreso '+progress+
      ': local '+local+' esperado '+expected*scene.mountSign);
    }

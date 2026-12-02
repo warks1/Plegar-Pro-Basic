@@ -23,6 +23,8 @@ test('No inventa geometría si no se ha configurado ningún dedo',()=>{
 
 test('Rechaza identificadores duplicados, cotas incompletas y origen ausente',()=>{
  assert.throws(()=>C.validateSetup({...base,backgaugeFingers:fingers}),/origen de las medidas/);
+ assert.throws(()=>C.validateSetup({...base,sheetZOriginMm:0}),/requiere una geometría individual/);
+ assert.throws(()=>C.validateSetup({...base,machineId:'generic',fingerLayoutSource:'Medición manual',sheetZOriginMm:0,backgaugeFingers:fingers}),/solo está modelada para la TRUMPF V85/);
  assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'Medición manual',sheetZOriginMm:0,backgaugeFingers:[fingers[0],{...fingers[1],id:'F1'}]}),/duplicado/);
  assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'Medición manual',sheetZOriginMm:0,backgaugeFingers:[{id:'F1',zMm:0,widthZmm:0,depthXmm:20}]}),/widthZmm/);
  assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'Medición manual',sheetZOriginMm:0,backgaugeFingers:Array(17).fill(fingers[0]).map((x,i)=>({...x,id:'F'+i}))}),/1 y 16/);

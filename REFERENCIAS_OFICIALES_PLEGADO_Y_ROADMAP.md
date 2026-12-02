@@ -301,3 +301,16 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 - Se corrige el test que todavía esperaba v132, cuando la caché vigente pasa a plegar-pro-visual-v135-cache-cleanup.
 - Se añade una prueba de activación que comprueba la eliminación de dos cachés antiguas y la conservación de una caché ajena.
 - El cambio afecta al mantenimiento de caché del navegador; no elimina datos de usuario ni archivos de cliente.
+
+
+### Dimensiones axiales Z medidas en la malla 3D — 02/12/2026
+
+- Se revisa piece3d.js: el ancho 3D usaba el ancho de proyecto como valor ilustrativo aunque la configuración pudiera contener sheetAxialRangeZmm.
+- Se incorpora resolveDimensions(scene, requestedWidth). Si existe una banda axial Z válida y el datum de borde coincide con minMm o maxMm, la malla utiliza maxMm - minMm como anchura y orienta la extrusión desde el borde medido hacia el opuesto.
+- Si el datum no coincide con un borde, la banda no se aplica. Si el rango supera 5000 mm, tampoco se aplica para evitar crear una malla fuera del límite admitido. En ambos casos se conserva el ancho del proyecto y se informa el motivo.
+- El visor identifica el origen del ancho Z y deshabilita la edición manual cuando utiliza el rango axial introducido. El informe de barrido registra ancho solicitado, ancho aplicado, procedencia, límites Z y estado de aplicación.
+- La ayuda de Programación 2D explica el formato sheetAxialRangeZmm y sus condiciones. La geometría Z introducida sigue siendo un dato aportado por el usuario, no una medición verificada automáticamente.
+- Se añaden pruebas para datum en ambos bordes, datum interior, rango ausente, límite de 5000 mm, informe de barrido y presentación del visor.
+- El service worker se actualiza a plegar-pro-visual-v138-axial-z-diagnostics para invalidar la caché anterior.
+- En la ejecución del motor correspondiente al commit 1d5577c8, las 578 pruebas JavaScript terminaron correctamente. La ejecución de navegador del mismo commit aún estaba en curso al redactar esta nota.
+- Esta mejora no convierte la extrusión 2D en CAD 3D de fabricante, no simula torsión, deformación no uniforme, agarre ni transferencia física, y no aprueba colisiones ni CNC.

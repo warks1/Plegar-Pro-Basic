@@ -93,3 +93,13 @@ test('tiempo de producción rechaza parámetros negativos, fraccionarios o incom
  assert.equal(Work.estimateProductionTime({...base,quantity:0},4).evaluated,false);
  assert.equal(Work.estimateProductionTime({...base,toolChangeSeconds:null},4).evaluated,false);
 });
+
+test('editor permite configurar tiempos medidos desde la hoja de plegado',()=>{
+ const sample=Samples.get('perfil-omega');
+ const html=Work.html(Work.build(sample.profile,{width:250}));
+ for(const key of ['cycleSecondsPerBend','handlingSecondsPerBend','toolChangeSeconds','toolChangesPerBatch','setupSecondsPerBatch','quantity'])
+  assert.ok(html.includes('data-ed-production-time="'+key+'"'),key);
+ const editor=require('node:fs').readFileSync(require.resolve('../editor2d.js'),'utf8');
+ assert.match(editor,/data-ed-production-time/);
+ assert.match(editor,/productionTimeModel\[key\]=value/);
+});

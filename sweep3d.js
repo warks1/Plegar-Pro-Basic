@@ -31,7 +31,7 @@
    }
    const sheet=M.build(f.scene,width),r=P.inspect(sheet,f.scene,{nearMm});
    const item={t:time,percent:Math.round(time*1000)/10,phase:f.phase,angle:f.angle,sheetPresented:true,
-    minimum:r.minimum?{mm:r.minimum.mm,segment:r.minimum.segment,tool:r.minimum.tool}:null,
+    minimum:r.minimum?{mm:r.minimum.mm,segment:r.minimum.segment,tool:r.minimum.tool,fingerId:r.minimum.fingerId||null}:null,
     evaluatedSegments:r.evaluatedSegments,checkedPairs:r.checkedPairs,
     status:!r.minimum?'no evaluable':r.minimum.mm<=1e-9?'solapamiento nominal':r.minimum.mm<nearMm?'proximidad nominal':'separado en muestras'};
    rows.push(item);totalPairs+=r.checkedPairs;

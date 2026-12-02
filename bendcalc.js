@@ -53,6 +53,39 @@
     return x;
    });
   }
+  // Lado/segmento/distancia de apoyo por pliegue B. Son independientes
+  // del tipo de dedo Stop/Support y conservan la selección manual.
+  let backgaugeSideByBend,backgaugeSegmentByBend,backgaugePointByBend;
+  if(s.backgaugeSideByBend!=null){
+   if(!Array.isArray(s.backgaugeSideByBend)||s.backgaugeSideByBend.length>23)
+    throw Error('Tabla del lado de apoyo por pliegue inválida (máximo 23).');
+   backgaugeSideByBend=s.backgaugeSideByBend.map((side,i)=>{
+    if(side==null||side==='')return null;
+    if(!['auto','before','after'].includes(side))
+     throw Error('Lado de apoyo B'+(i+1)+' debe ser auto, before o after.');
+    return side;
+   });
+  }
+  if(s.backgaugeSegmentByBend!=null){
+   if(!Array.isArray(s.backgaugeSegmentByBend)||s.backgaugeSegmentByBend.length>23)
+    throw Error('Tabla de segmentos de apoyo inválida (máximo 23).');
+   backgaugeSegmentByBend=s.backgaugeSegmentByBend.map((segment,i)=>{
+    if(segment==null||segment==='')return null;
+    if(!Number.isInteger(segment)||segment<1||segment>24)
+     throw Error('Segmento de apoyo B'+(i+1)+' debe ser un entero entre 1 y 24.');
+    return segment;
+   });
+  }
+  if(s.backgaugePointByBend!=null){
+   if(!Array.isArray(s.backgaugePointByBend)||s.backgaugePointByBend.length>23)
+    throw Error('Tabla de distancias de apoyo inválida (máximo 23).');
+   backgaugePointByBend=s.backgaugePointByBend.map((point,i)=>{
+    if(point==null||point==='')return null;
+    if(typeof point!=='number'||!Number.isFinite(point)||point<0||point>10000)
+     throw Error('Distancia de apoyo B'+(i+1)+' entre 0 y 10000 mm o vacía.');
+    return point;
+   });
+  }
   const machineId=s.machineId==null?'generic':s.machineId;
   if(!['generic','trumpf-v85'].includes(machineId))throw Error('Máquina desconocida.');
   const backgaugeMode=s.backgaugeMode||'stop';
@@ -163,7 +196,7 @@
   }
 
   return {machineId,backgaugeMode,backgaugePositionMode,radius,kFactor,punch:s.punch,die:s.die,backgaugeX,dimensionBasis,dieHeight,tableLeft,tableRight,ramWidth,ramBottomOffset,
-   ...(backgaugeByBend?{backgaugeByBend}:{}),...(backgaugeZByBend?{backgaugeZByBend}:{}),...(backgaugeZReference?{backgaugeZReference}:{}),...(backgaugeModeByBend?{backgaugeModeByBend}:{}),...(backgaugeFingerIdsByBend?{backgaugeFingerIdsByBend}:{}),...(backgaugeFingers?{backgaugeFingers,fingerLayoutSource,sheetZOriginMm}:{}),...(sheetAxialRangeZmm?{sheetAxialRangeZmm}:{})};
+   ...(backgaugeByBend?{backgaugeByBend}:{}),...(backgaugeSideByBend?{backgaugeSideByBend}:{}),...(backgaugeSegmentByBend?{backgaugeSegmentByBend}:{}),...(backgaugePointByBend?{backgaugePointByBend}:{}),...(backgaugeZByBend?{backgaugeZByBend}:{}),...(backgaugeZReference?{backgaugeZReference}:{}),...(backgaugeModeByBend?{backgaugeModeByBend}:{}),...(backgaugeFingerIdsByBend?{backgaugeFingerIdsByBend}:{}),...(backgaugeFingers?{backgaugeFingers,fingerLayoutSource,sheetZOriginMm}:{}),...(sheetAxialRangeZmm?{sheetAxialRangeZmm}:{})};
  }
 
  // Valores orientativos de K para plegado a 90° en acero: tabla tipo DIN 6935

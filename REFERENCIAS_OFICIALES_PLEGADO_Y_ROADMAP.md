@@ -348,3 +348,6 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 
 
 - El visor 3D separa ahora el número de pares comprobados en la cuadrícula temporal del número de pares comprobados en los cinco límites exactos de fase. Antes mostraba el contador de la cuadrícula junto a la mención de límites, sin hacer explícito que eran dos grupos de comprobaciones distintos.
+
+
+- Se rechazan ahora también vértices con X, Y o Z no finitos. Antes una coordenada X/Y no válida podía hacer que un tramo degenerado se omitiera silenciosamente del cribado; ahora el informe falla explícitamente en vez de aparentar una evaluación completa.

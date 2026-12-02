@@ -44,9 +44,13 @@
     retractTravelMm:Number.isFinite(f.retractTravelMm)},missing};
   }):[];
   const complete=measurements.filter(f=>f.missing.length===0).length;
+  const assigned=Array.isArray(model.stop?.fingerIds)?[...model.stop.fingerIds]:null;
+  const assignedRecords=configured&&assigned?assigned.map(id=>fingers.find(f=>f.id===id)).filter(Boolean):[];
+  const unknownAssignedFingerIds=assigned&&configured?assigned.filter(id=>!fingers.some(f=>f.id===id)):[];
   return {evaluated:false,configured,count:configured?fingers.length:null,
-   assignedFingerIds:Array.isArray(model.stop?.fingerIds)?model.stop.fingerIds.slice():null,
-   assignedFingerRecords:configured&&Array.isArray(model.stop?.fingerIds)?model.stop.fingerIds.map(id=>fingers.find(f=>f.id===id)).filter(Boolean).map(f=>({id:f.id,zMm:f.zMm,widthZmm:f.widthZmm,depthXmm:f.depthXmm})):null,
+   assignedFingerIds:assigned,
+   assignmentIntegrity:{evaluated:false,configured:assigned!==null,complete:assigned!==null&&configured&&unknownAssignedFingerIds.length===0,unknownFingerIds:unknownAssignedFingerIds,reason:assigned===null?'No se ha declarado una asignación de dedos para este pliegue.':!configured?'La asignación no puede contrastarse: falta la geometría individual.':unknownAssignedFingerIds.length?'Hay IDs asignados que no existen en la geometría registrada.':'Los IDs coinciden con la lista de dedos registrada; esto solo comprueba identidad, no apoyo.'},
+   assignedFingerRecords:assignedRecords.map(f=>({id:f.id,zMm:f.zMm,widthZmm:f.widthZmm,depthXmm:f.depthXmm})),
    positionsZmm:configured?fingers.map(f=>f.zMm):null,
    fingers:configured?fingers.map(f=>({...f})):null,
    measurementReadiness:measurements,fullyMeasuredCount:complete,

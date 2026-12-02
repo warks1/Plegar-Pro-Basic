@@ -10,7 +10,7 @@ with sync_playwright() as p:
     errors=[]
     page.on("pageerror",lambda e: errors.append(str(e)))
     page.set_content('<main id="agenda"></main><main id="production"></main>')
-    page.evaluate("""() => {const store=new Map();Object.defineProperty(window,"localStorage",{configurable:true,value:{getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)}})}""")
+    page.evaluate("""() => {const store=new Map();window.__storageFailWrites=false;Object.defineProperty(window,"localStorage",{configurable:true,value:{getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>{if(window.__storageFailWrites)throw new Error("cuota simulada");store.set(k,String(v))},removeItem:k=>store.delete(k)}})}""")
     for asset in ("agenda-core.js","curve-core.js","tooling-optimizer.js","workshop-modules.js","production-view.js"):
         page.add_script_tag(path=str(ROOT/asset))
 
@@ -117,6 +117,19 @@ with sync_playwright() as p:
     assert "Indica tanto el punzón como la matriz actuales" in page.locator("[data-tooling-result]").inner_text()
     page.locator("[data-tooling-remove]").nth(2).click()
     assert page.locator("[data-tooling-row]").count()==2
+
+    page.evaluate("window.PlegarWorkshop.agenda(document.querySelector('#agenda'),[])")
+    page.evaluate("window.__storageFailWrites=true")
+    page.locator("#agenda [data-new]").click()
+    quota_form=page.locator("#agenda [data-agenda-form]")
+    quota_form.locator("[name=title]").fill("No debe guardarse")
+    quota_form.locator("[name=date]").fill("2028-05-10")
+    quota_form.locator("[name=time]").fill("11:00")
+    quota_form.locator("[name=duration]").fill("30")
+    quota_form.locator("button[type=submit]").click()
+    assert "No se ha guardado: cuota simulada" in page.locator("#agenda .workshop-status").inner_text()
+    assert page.locator("#agenda [data-tasks] .workshop-task").count()==3
+    page.evaluate("window.__storageFailWrites=false")
 
     page.evaluate("localStorage.setItem('plegar-agenda-v1','{corrupto')")
     page.locator("[data-production-refresh]").click()

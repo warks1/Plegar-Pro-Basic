@@ -280,7 +280,7 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 - Se añade una advertencia visible en el catálogo: para cada referencia siguen pendientes la interfaz de amarre, altura real de montaje, longitud útil, tonelaje admisible y adaptadores concretos de la V85.
 - El aviso al cargar un punzón o matriz indica expresamente «SIN EVALUAR» y «No usar como autorización CNC».
 - Se incorpora `tests/tool-selection-safety.test.cjs` para impedir que el texto de selección sugiera una compatibilidad física o CNC ya aprobada.
-- La caché del service worker cambia a `plegar-pro-visual-v134-v85-tool-warning`.
+- La caché del service worker cambia a `plegar-pro-visual-v135-cache-cleanup`.
 - Esta modificación no bloquea la carga de referencias ni inventa datos de catálogo; mejora la trazabilidad del riesgo. El estado físico y CNC sigue siendo no aprobado.
 
 
@@ -298,6 +298,6 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 
 - Se detectó que el service worker solo eliminaba cachés antiguas con el prefijo plegar-pro-forming2d-, por lo que versiones anteriores de la caché visual podían permanecer almacenadas.
 - La activación ahora elimina las cachés obsoletas cuyo nombre empieza por plegar-pro-, conservando la caché de la versión actual y las cachés de otras aplicaciones.
-- Se corrige el test que todavía esperaba v132, cuando la caché vigente es plegar-pro-visual-v134-v85-tool-warning.
+- Se corrige el test que todavía esperaba v132, cuando la caché vigente pasa a plegar-pro-visual-v135-cache-cleanup.
 - Se añade una prueba de activación que comprueba la eliminación de dos cachés antiguas y la conservación de una caché ajena.
 - El cambio afecta al mantenimiento de caché del navegador; no elimina datos de usuario ni archivos de cliente.

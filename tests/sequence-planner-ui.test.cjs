@@ -21,3 +21,8 @@ test('La auditoría no cambia ni aplica automáticamente el orden del programa',
  assert.doesNotMatch(handler,/setSequence\s*\(/);
  assert.doesNotMatch(handler,/onSelect\s*\(/);
 });
+
+test('La auditoría muestra ayuda contextual de dedos, apoyo Z y retracción por cada paso',()=>{
+ assert.match(view,/forBackgaugeAssessment\(row\.backgaugeAssessment\)/);
+ assert.match(view,/TOPE · /);
+});

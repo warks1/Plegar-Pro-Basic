@@ -3,7 +3,7 @@
    utillaje certificado. Las cotas conservan su fuente de catálogo. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.PlegarToolLibrary=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
  'use strict';
- const OFFICIAL=typeof module==='object'&&module.exports?require('./manufacturer-tooling-data.js'):window.PlegarManufacturerToolData;
+ const OFFICIAL=typeof window!=='undefined'?window.PlegarManufacturerToolData:(typeof module==='object'&&module.exports?require('./manufacturer-tooling-data.js'):undefined);
  if(!OFFICIAL)throw new Error('Catálogo WILA–TRUMPF no cargado.');
  const source=Object.freeze({type:'internal-parametric',title:'Plegar Pro Plus · modelo geométrico interno',url:null,version:'v0.12',verified:false,note:'Sin planos oficiales, tolerancias ni referencias verificadas.'});
  const die=(v,angle,height=null)=>Object.freeze({id:'v'+v+'-'+angle,kind:'die',name:'Matriz genérica V'+v+' · '+angle+'°'+(height?' · H'+height+' mm':''),opening:v,angle,height,manufacturer:null,source});

@@ -10,10 +10,11 @@ const navGroups = [
   {title:'HERRAMIENTAS',items:[['Calculadora de plegado','calc','#536786'],['Fuerza de plegado','calc','#2a8d9c'],['Curva perfecta','wrench','#1275a2'],['Comparador de V','box','#7d2bd8']]},
   {title:'CONFIGURACIÓN',items:[['Ajustes','gear','#496b91'],['Acerca de','help','#476482']]}
 ];
-const initialProjects=window.PlegarSampleLibrary.list().map((s,i)=>({
+const ProjectCore=window.PlegarProjectCore;
+const initialProjects=ProjectCore.validateList(window.PlegarSampleLibrary.list().map((s,i)=>({
  name:s.name,detail:s.profile.angles.length+' pliegues · '+s.thickness.toFixed(2)+' mm · EJEMPLO',
  time:new Date(Date.UTC(2026,9,1,12,0)+i*60000).toISOString(),sampleId:s.id,kind:'example'
-}));
+})));
 const materials = [
   ['Acero S235JR','2.00 mm'],['Acero Inox 304','1.50 mm'],['Aluminio 5754','2.50 mm'],['Acero S355JR','3.00 mm'],['Galvanizado DX51D','1.20 mm']
 ];
@@ -36,20 +37,38 @@ const descriptions = {
  'Ajustes':'Preferencias funcionales, accesibilidad, simulación, navegación y copias locales.',
  'Acerca de':'Plegar Pro — nueva base de interfaz para AMS Engineering.'
 };
+function validateProjectList(list){
+ const normalized=ProjectCore.validateList(list);
+ return normalized.map(project=>{
+  if(!project.profile)return project;
+  const profile=window.PlegarGeometry2D.validate(project.profile);
+  const setup=window.PlegarBendCalc.validateSetup(project.profile.setup);
+  return {...project,profile:{...profile,setup}};
+ });
+}
+function persistProjects(next){
+ const validated=validateProjectList(next),raw=JSON.stringify(validated);
+ localStorage.setItem('plegarpro-demo-projects',raw);
+ projects=validated;projectRawBackup=raw;projectLoadWarning=false;projectWriteBlocked=false;
+ renderProjects();return validated;
+}
+function newProjectId(){
+ const id=globalThis.crypto?.randomUUID?.();
+ return 'prj-'+(id||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12));
+}
 let projects, projectLoadWarning=false, projectWriteBlocked=false, projectRawBackup=null;
-try {
+try{
  const storedProjects=localStorage.getItem('plegarpro-demo-projects');
  projectRawBackup=storedProjects;
- projects=storedProjects?JSON.parse(storedProjects):initialProjects.slice();
- if(!Array.isArray(projects)){projects=initialProjects.slice();projectLoadWarning=Boolean(storedProjects);projectWriteBlocked=Boolean(storedProjects);}
- else if(projects.some(p=>!p||typeof p!=='object'||Array.isArray(p)||typeof p.name!=='string'||!p.name.trim())){
-  projectLoadWarning=true;projectWriteBlocked=true;
-  projects=projects.filter(p=>p&&typeof p==='object'&&!Array.isArray(p)&&typeof p.name==='string'&&p.name.trim());
- }
-}catch(error){projects=initialProjects.slice();projectLoadWarning=true;projectWriteBlocked=true;}
-// Agregar piezas de muestra nuevas sin reemplazar ni eliminar los proyectos locales del usuario.
+ const parsed=storedProjects?JSON.parse(storedProjects):initialProjects.slice();
+ projects=validateProjectList(parsed);
+}catch(error){
+ projects=initialProjects.slice();projectLoadWarning=Boolean(projectRawBackup);projectWriteBlocked=Boolean(projectRawBackup);
+}
 if(!Array.isArray(projects))projects=initialProjects.slice();
+// Agregar piezas de muestra nuevas sin reemplazar ni eliminar los proyectos locales del usuario.
 for(const example of initialProjects){if(!projects.some(p=>p.sampleId===example.sampleId||p.name===example.name))projects.push(example);}
+try{projects=validateProjectList(projects);}catch(error){projects=initialProjects.slice();projectLoadWarning=true;projectWriteBlocked=true;}
 let previousScreen='Inicio', activeScreen='Inicio', currentStep=3, playerTimer=null, toastTimeout;
 
 const steps=['Posicionar chapa','Plegado 1','Plegado 2','Plegado 3','Plegado 4','Pieza terminada'];

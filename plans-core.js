@@ -117,7 +117,7 @@ function readPlanBackup(input){
  let manifest;try{manifest=JSON.parse(new TextDecoder().decode(raw));}catch{throw Error('Manifiesto de copia Plegar Pro ilegible.');}
  if(manifest?.type!=='plegar-pro-planos-backup'||manifest.version!==1||
   typeof manifest.archiveId!=='string'||!manifest.archiveId.trim()||manifest.archiveId.length>128||
-  !Array.isArray(manifest.folders)||manifest.folders.length>80||
+  !Array.isArray(manifest.folders)||manifest.folders.length>150||
   !Array.isArray(manifest.documents)||manifest.documents.length<1||manifest.documents.length>150)
   throw Error('Estructura de copia Plegar Pro no válida.');
  const folderIds=new Set(),folderNames=new Set(),folders=[];
@@ -133,7 +133,7 @@ function readPlanBackup(input){
   if(!doc||typeof doc.id!=='string'||!doc.id.trim()||doc.id.length>100||ids.has(doc.id)||
    typeof doc.folderId!=='string'||!folderIds.has(doc.folderId)||
    typeof doc.name!=='string'||!doc.name.trim()||doc.name.length>240||
-   typeof doc.originalName!=='string'||!doc.originalName.trim()||doc.originalName.length>240||
+   typeof doc.originalName!=='string'||!doc.originalName.trim()||doc.originalName.length>255||
    typeof doc.pdfFile!=='string'||typeof doc.originalFile!=='string'||
    !safeArchivePath(doc.pdfFile)||!safeArchivePath(doc.originalFile))
    throw Error('Documento o referencia de carpeta no válida en la copia.');

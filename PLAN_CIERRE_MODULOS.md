@@ -21,7 +21,7 @@ Este documento organiza el cierre funcional por los módulos reales que declara 
 |---:|---|---|---|
 | 1 | Agenda | CERRADO · ALCANCE LOCAL | Alta, edición, borrado/deshacer, filtros, estados, solapamientos horarios, validación de fechas, importación/exportación y recuperación desde copia JSON. No sobrescribe datos si la lectura o escritura local falla; genera ID alternativo si falta `crypto.randomUUID`. Chromium comprueba el flujo y etiquetas/avisos accesibles. Persistencia sólo en el navegador/dispositivo; sin sincronización multiusuario ni tareas recurrentes. |
 | 2 | Producción | CERRADO · ALCANCE NOMINAL | Seguimiento conectado a Agenda, filtros, búsqueda, cambios de estado, bloqueo ante datos corruptos y aviso ante fallo de guardado. Preparación de lotes probada en Chromium: agrupa pares exactos punzón/matriz, prioriza el conjunto montado, usa sólo tiempos medidos y valida IDs/cantidades. No comprueba longitud, altura, amarre, tonelaje, compatibilidad física ni CNC; los útiles se introducen manualmente. |
-| 3 | Curva perfecta | EN REVISIÓN · MODELO GEOMÉTRICO | Desarrollo BA=(Ri+K·e)·θ, reparto por número de golpes o paso máximo, perfil poligonal progresivo, marcas desde ambos extremos, sentidos arriba/abajo, avisos de apoyo y límites de 1–360 golpes. Entradas JSON estrictamente validadas; CSV ampliado con referencias, dimensiones, paso, avisos y protección frente a fórmulas. JSON/CSV declaran `POLIGONAL_IDEALIZADO`, `physicallyValidated=false` y `cncApproved=false`. Pendiente verificación final CI de exportación en navegador y validación de hipótesis con ensayos/materiales reales. |
+| 3 | Curva perfecta | CERRADO · ALCANCE GEOMÉTRICO IDEALIZADO | Cálculo BA, reparto por golpes/paso, perfil poligonal progresivo, marcas desde ambos extremos, sentidos arriba/abajo, avisos geométricos, validación de entradas, JSON/CSV completos y protegidos frente a fórmulas. Pruebas de motor y navegador superadas; exportación CSV probada en 390×844 y 1280×860. No simula plasticidad ni recuperación elástica, no certifica radio final/fuerza/apoyo/tope y no genera CNC. Los ensayos de máquina y materiales quedan fuera del cierre de software. |
 | 4 | Proyectos | EN REVISIÓN | Corregido el vínculo del programa actual para guardar también el ancho real del editor. Si la copia local está dañada, se bloquean escrituras y se permite exportar el JSON original recuperable. Pendiente prueba de navegador específica de recuperación y cierre de todos los flujos. |
 | 5 | Planos | PENDIENTE | Biblioteca local, clientes, importación, PDF/DXF, exportación y trazabilidad; no fingir conversión CAD no soportada. |
 | 6 | Programación 2D | PENDIENTE | Edición, medidas, signos, orden, topes, guardado, desarrollo y coherencia de datos. |
@@ -42,6 +42,10 @@ Este documento organiza el cierre funcional por los módulos reales que declara 
 
 - **Agenda (módulo 1):** cerrado para gestión local de trabajos. Validación unitaria, pruebas de navegador y Pages superadas en la revisión `2a93418d`; no incluye sincronización entre dispositivos ni recurrencias.
 - **Producción (módulo 2):** cerrado para seguimiento local y preparación nominal de lotes. Validación unitaria, pruebas de navegador y Pages superadas en la revisión `2a93418d`; no incluye compatibilidad física ni comunicación CNC.
+
+## Módulo 3 cerrado en alcance geométrico
+
+- **Curva perfecta:** cerrado como planificador geométrico poligonal. CI del motor superado y prueba Chromium de la calculadora ejecutada en 390×844 y 1280×860, con recuperación JSON y exportación CSV completa incluida. La validación física de material, radio final, fuerza, apoyo y máquina no forma parte de este cierre y no se debe inferir de la animación.
 
 ## Cambios realizados en esta tanda
 

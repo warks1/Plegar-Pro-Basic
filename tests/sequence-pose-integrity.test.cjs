@@ -75,6 +75,8 @@ test('la auditoría no declara validez física ni aprobación CNC',()=>{
  const scene=G.scene(part,2,.5),pose=Pose.assemble(part,2,.5,scene);
  assert.equal(pose.physicallyRepositioned,false);
  assert.equal(pose.rigidLengthIntegrity,true);
+ assert.equal(pose.mountSign,-1);
+ assert.equal(pose.sheetFaceMirroredForMachine,true);
  assert.match(pose.note,/no anima ni valida la recolocación física/);
 });
 

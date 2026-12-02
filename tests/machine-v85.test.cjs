@@ -84,3 +84,9 @@ test('Stop y Support tienen alturas posteriores diferentes y extensión L6 prese
  const b=V.geometry(F.frame({...profile,setup:{...profile.setup,backgaugeMode:'support'}},0,0).scene);
  assert.notDeepEqual(a.finger,b.finger);close(b.finger[0].x,a.finger[0].x-8);
 });
+
+test('La máquina principal se identifica correctamente como TRUMPF TruBend V85',()=>{
+ assert.equal(V.data.model,'TruBend V85');
+ assert.match(V.html(),/TRUMPF TruBend V85/);
+ assert.doesNotMatch(V.html(),/TrumaBend/);
+});

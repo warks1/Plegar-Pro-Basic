@@ -218,3 +218,15 @@ test('El cribado de máquina excluye la chapa retirada durante el movimiento X',
  assert.equal(scan.physicallyValidated,false);
  assert.equal(scan.cncApproved,false);
 });
+
+test('El planificador no recomienda una secuencia si la transferencia física sigue sin evaluar',()=>{
+ const result=P.suggest(omega);
+ assert.ok(result.best);
+ assert.equal(result.best.unresolvedPhysicalOperations,omega.angles.length);
+ assert.equal(result.best.rows.length,omega.angles.length);
+ assert.ok(result.best.rows.every(row=>row.physicalTransferEvaluated===false));
+ assert.ok(result.best.rows.every(row=>row.transferAssessment?.evaluated===false));
+ assert.equal(result.recommended,null);
+ assert.match(result.best.status,/TRANSFERENCIA FÍSICA NO EVALUADA|POSIBLES INTERFERENCIAS|MÁQUINA INCOMPLETA/);
+ assert.equal(result.best.cncApproved,false);
+});

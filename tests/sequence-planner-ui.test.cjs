@@ -48,3 +48,15 @@ test('El editor permite introducir X y Z nominales por pliegue y exige referenci
  assert.match(editor,/d\.setup\.backgaugeZByBend\.push\(null\)/);
  assert.match(editor,/d\.setup\.backgaugeZByBend\.pop\(\)/);
 });
+
+
+test('El editor asigna dedos individuales a cada pliegue sin inferir apoyo físico',()=>{
+ const editor=fs.readFileSync(require.resolve('../editor2d.js'),'utf8');
+ assert.match(editor,/data-ed-bend-fingers=/);
+ assert.match(editor,/backgaugeFingerIdsByBend\?\.\[i\]/);
+ assert.match(editor,/Array\.from\(el\.selectedOptions\)/);
+ assert.match(editor,/d\.setup\.backgaugeFingerIdsByBend\[i\]=ids\.length\?ids:null/);
+ assert.match(editor,/no demuestra apoyo, contacto ni retracción/);
+ assert.match(editor,/backgaugeFingerIdsByBend\.push\(null\)/);
+ assert.match(editor,/backgaugeFingerIdsByBend\.pop\(\)/);
+});

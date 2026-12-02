@@ -21,7 +21,7 @@ Este documento organiza el cierre funcional por los módulos reales que declara 
 |---:|---|---|---|
 | 1 | Agenda | CERRADO · ALCANCE LOCAL | Alta, edición, borrado/deshacer, filtros, estados, solapamientos horarios, validación de fechas, importación/exportación y recuperación desde copia JSON. No sobrescribe datos si la lectura o escritura local falla; genera ID alternativo si falta `crypto.randomUUID`. Chromium comprueba el flujo y etiquetas/avisos accesibles. Persistencia sólo en el navegador/dispositivo; sin sincronización multiusuario ni tareas recurrentes. |
 | 2 | Producción | CERRADO · ALCANCE NOMINAL | Seguimiento conectado a Agenda, filtros, búsqueda, cambios de estado, bloqueo ante datos corruptos y aviso ante fallo de guardado. Preparación de lotes probada en Chromium: agrupa pares exactos punzón/matriz, prioriza el conjunto montado, usa sólo tiempos medidos y valida IDs/cantidades. No comprueba longitud, altura, amarre, tonelaje, compatibilidad física ni CNC; los útiles se introducen manualmente. |
-| 3 | Curva perfecta | EN REVISIÓN | Protección CSV frente a fórmulas y recuperación explícita desde JSON validado tras fallo de lectura local. Prueba de navegador añadida para restaurar y guardar. Pendiente revisión de la geometría del proceso y límites industriales. |
+| 3 | Curva perfecta | FUNCIONALIDAD PRINCIPAL VALIDADA | Protección CSV frente a fórmulas y recuperación explícita desde JSON validado tras fallo de lectura local. Prueba de navegador añadida para restaurar y guardar. Pendiente revisión de la geometría del proceso y límites industriales. |
 | 4 | Proyectos | EN REVISIÓN | Corregido el vínculo del programa actual para guardar también el ancho real del editor. Si la copia local está dañada, se bloquean escrituras y se permite exportar el JSON original recuperable. Pendiente prueba de navegador específica de recuperación y cierre de todos los flujos. |
 | 5 | Planos | PENDIENTE | Biblioteca local, clientes, importación, PDF/DXF, exportación y trazabilidad; no fingir conversión CAD no soportada. |
 | 6 | Programación 2D | PENDIENTE | Edición, medidas, signos, orden, topes, guardado, desarrollo y coherencia de datos. |
@@ -53,3 +53,14 @@ Este documento organiza el cierre funcional por los módulos reales que declara 
 ## Pendiente de verificación al registrar esta revisión
 
 La rama `main` debe comprobarse por SHA después de cada cambio. Las ejecuciones de navegador y Pages pueden seguir activas o ser sustituidas por commits posteriores. No se debe marcar ningún módulo cerrado hasta que la ejecución correspondiente al SHA vigente termine correctamente.
+
+
+## Última verificación integral
+
+- Commit de código verificado: `eac496c368474bb6e769f0d581156b026eb24b53`.
+- Pruebas JavaScript del motor: **612/612 correctas, 0 fallidas**.
+- Chromium: flujo Agenda/Producción y pruebas de navegación 2D/3D completadas correctamente.
+- GitHub Pages: despliegue correcto para el mismo commit.
+- Cobertura añadida en navegador: recuperación de Agenda, edición y solapamientos, Producción y lotes de útiles, recuperación de Curva perfecta y vínculo de proyecto conservando el ancho 3D.
+
+«Funcionalidad principal validada» no equivale a certificación industrial ni significa que todos los módulos estén cerrados. Los módulos 1–3 aún requieren revisar accesibilidad y límites operativos; Proyectos sigue pendiente de prueba de recuperación de almacenamiento dañado en navegador. La siguiente revisión funcional es **Planos**.

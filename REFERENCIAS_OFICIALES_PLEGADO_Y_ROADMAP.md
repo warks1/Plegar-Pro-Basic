@@ -314,3 +314,11 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 - El service worker se actualiza a plegar-pro-visual-v138-axial-z-diagnostics para invalidar la caché anterior.
 - En la ejecución del motor correspondiente al commit 1d5577c8, las 578 pruebas JavaScript terminaron correctamente. La ejecución de navegador del mismo commit aún estaba en curso al redactar esta nota.
 - Esta mejora no convierte la extrusión 2D en CAD 3D de fabricante, no simula torsión, deformación no uniforme, agarre ni transferencia física, y no aprueba colisiones ni CNC.
+
+
+### Alineación axial Z de mesa y trancha en el conjunto 3D — 02/12/2026
+
+- Se detectó una desalineación de coordenadas al recortar visualmente los sólidos TRUMPF V85: la chapa podía utilizar un datum axial distinto de cero, pero mesa y trancha se recortaban siempre desde Z=0 hasta el ancho numérico de la chapa.
+- Se corrige el recorte de presentación para utilizar los límites absolutos `zMinMm` y `zMaxMm` de la malla, con un margen visual limitado. Las coordenadas físicas nominales de mesa y trancha siguen siendo las del modelo de máquina; no se trasladan junto con la chapa.
+- Se añaden pruebas para una chapa en Z=1000..1320 mm y para el mismo intervalo orientado desde el borde Z=1320 mm. Se comprueba que chapa, punzón, matriz y sólidos de máquina comparten el mismo sistema axial.
+- El recorte es una decisión de visualización, no un nuevo límite físico ni una verificación de colisión. La geometría V85 sigue siendo reconstrucción nominal basada en cotas aportadas y conserva `verified:false`.

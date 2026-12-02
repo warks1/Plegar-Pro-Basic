@@ -9,7 +9,7 @@
  function number(value,name,min,max){
   if(value===null||value===undefined||String(value).trim()==='')throw Error('Introduce '+name+'.');
   if(typeof value!=='number'&&typeof value!=='string')throw Error(name+': introduce un número decimal.');
-  if(typeof value==='string'&&!/^[+-]?(?:\\d+(?:[.,]\\d*)?|[.,]\\d+)(?:e[+-]?\\d+)?$/i.test(value.trim()))
+  if(typeof value==='string'&&!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(value.trim()))
    throw Error(name+': introduce un número decimal válido.');
   const n=typeof value==='string'?Number(value.trim().replace(',','.')):value;
   if(!Number.isFinite(n)||n<min||n>max)throw Error(name+': valor entre '+min+' y '+max+'.');return n;

@@ -14,8 +14,8 @@ test('La ficha V85 muestra el editor de dedos sin precargar medidas ficticias',(
  assert.match(html,/Fondo X se aplica a la envolvente 3D solo cuando existe Centro X medido/);
  assert.match(html,/data-sheet-z-origin/);
  assert.match(html,/placeholder="Sin medir"/);
- assert.match(html,/falta fijar su datum respecto al eje X/);
- assert.match(html,/no calcula la retracción necesaria/);
+ assert.match(html,/Centro X es el datum de su envolvente en el eje X/);
+ assert.match(html,/no la retracción necesaria/);
  assert.doesNotMatch(html,/value="120"/);
 });
 

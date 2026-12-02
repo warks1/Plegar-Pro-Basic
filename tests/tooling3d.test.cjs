@@ -46,3 +46,40 @@ test('broken contours and unknown tool parameters are rejected',()=>{
  assert.throws(()=>extrude([{x:0,y:0},{x:1,y:0},{x:0,y:1}],0,10,'unknown'));
  assert.throws(()=>assemble(sheet,{...m,toolProfiles:null}));
 });
+
+test('mesa y trancha del modelo V85 se recortan en el datum Z real de una chapa desplazada',()=>{
+ const V=require('../machine-v85');
+ const measuredProfile={...profile,setup:{...profile.setup,machineId:V.id}};
+ const shifted=scene(measuredProfile,1,.7);
+ shifted.machineSetup={...shifted.machineSetup,sheetZOriginMm:1000,
+  sheetAxialRangeZmm:{minMm:1000,maxMm:1320,sheetZOriginMm:1000}};
+ const measuredSheet=build(shifted,100);
+ assert.equal(measuredSheet.width,320);
+ assert.equal(measuredSheet.zOriginMm,1000);
+ const parts=require('../tooling3d.js').prisms(measuredSheet,shifted);
+ const margin=Math.max(8,Math.min(30,measuredSheet.width*.12));
+ for(const group of ['ram','table']){
+  const part=parts.find(item=>item.group===group);
+  assert.equal(part.renderZ0,1000-margin);
+  assert.equal(part.renderZ1,1320+margin);
+ }
+ const punch=parts.find(item=>item.group==='punch');
+ assert.equal(punch.z0,1000-margin);
+ assert.equal(punch.z1,1320+margin);
+});
+
+test('la extrusión recortada del V85 conserva coordenadas al orientar la chapa desde Z máximo',()=>{
+ const V=require('../machine-v85');
+ const measuredProfile={...profile,setup:{...profile.setup,machineId:V.id}};
+ const shifted=scene(measuredProfile,1,.7);
+ shifted.machineSetup={...shifted.machineSetup,sheetZOriginMm:1320,
+  sheetAxialRangeZmm:{minMm:1000,maxMm:1320,sheetZOriginMm:1320}};
+ const measuredSheet=build(shifted,100);
+ const parts=require('../tooling3d.js').prisms(measuredSheet,shifted);
+ const margin=Math.max(8,Math.min(30,measuredSheet.width*.12));
+ for(const group of ['ram','table']){
+  const part=parts.find(item=>item.group===group);
+  assert.equal(part.renderZ0,1000-margin);
+  assert.equal(part.renderZ1,1320+margin);
+ }
+});

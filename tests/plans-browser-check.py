@@ -63,6 +63,9 @@ with TemporaryDirectory() as temp:
     page.wait_for_function("document.querySelector('#pl-message')?.textContent.includes('Copia de seguridad restaurada')",timeout=10000)
     assert page.locator('.pl-item').count()==1
     assert 'Cliente Prueba' in page.locator('.pl-folders').inner_text()
+    page.locator('#pl-bundle').set_input_files(str(zip_path))
+    page.wait_for_function("document.querySelector('#pl-message')?.textContent.includes('0 plano(s) añadidos; 1 duplicado(s) omitido(s)')",timeout=10000)
+    assert page.locator('.pl-item').count()==1
 
     # DXF genera silueta con una miniatura
     page.locator('#pl-files').set_input_files(str(ROOT/'EJEMPLO_PERFIL_MULTICAPA.dxf'))

@@ -1,0 +1,80 @@
+# Referencias oficiales de software de plegado y mejoras de Plegar Pro Basic
+
+Actualizado: 02/12/2026
+
+Este documento recoge funciones publicadas por los fabricantes como referencia funcional. No se copia software, geometría propietaria ni algoritmos internos. Las referencias sirven para orientar pruebas y prioridades; no implican equivalencia, certificación ni compatibilidad CNC de Plegar Pro Basic.
+
+## Referencias consultadas
+
+### Cybelec
+
+- **VisiTouch Offline 2D**: dibujo gráfico 2D, selección de herramientas, programación de piezas, cálculo automático de secuencia, simulación 2D y comprobación de colisiones. La interfaz se plantea similar al control numérico.
+  - https://cybelec.ch/es/visitouch-sin-conexion/
+- **VisiTouch MX Offline 3D**: importación y desplegado de IGES, STEP, SAT y Parasolid X_T; selección de herramientas automática y manual; secuenciación automática y manual con detección de colisiones; posicionamiento automático y manual de dedos/topes; cálculo automático de retracción; simulación dinámica 3D con detección de colisiones.
+  - https://cybelec.ch/es/visitouch-mx-sin-conexion/
+
+### TRUMPF
+
+- **TecZone Bend**: propuesta automática desde datos 2D/3D, generación de programa CN para sus máquinas compatibles, modificación sencilla de secuencia, comprobación de colisiones en tiempo real al cambiar elementos y optimización de preparación de útiles.
+  - https://www.trumpf.com/es_ES/productos/software/software-de-programacion/teczone-bend/
+
+### LVD
+
+- **CADMAN-B**: desplegado calculado con la interfaz de plegado y base tecnológica del utillaje real, secuencia automática, selección de herramientas, optimización de preparación y posicionamiento de topes; simulación 3D del proceso completo y detección de colisiones de principio a fin.
+  - https://www.lvdgroup.com/es/software/cadman-b
+
+### Bystronic
+
+- **BySoft CAM**: permite calcular y asignar secuencia automática, comprobar la secuencia frente a colisiones, editar el orden manualmente y mostrar el estado de cada pliegue. Su documentación diferencia estados como pendiente de comprobar, viable según comprobación, colisión y colisión aceptada por el usuario.
+  - https://bystronic-mediacenter.picturepark.com/v/a7szE377/
+  - https://bystronic-mediacenter.picturepark.com/v/uSPrfoiG/
+
+## Comparación funcional orientativa
+
+| Capacidad | Cybelec MX | TRUMPF TecZone | LVD CADMAN-B | Bystronic BySoft CAM | Plegar Pro Basic (estado revisado) |
+|---|---|---|---|---|---|
+| Secuencia automática y edición manual | Sí | Sí | Sí | Sí | Buscador acotado y orden manual |
+| Herramientas automáticas/manuales | Sí | Propuesta automática | Sí | Según configuración | Catálogo paramétrico parcial |
+| Posición/retracción de topes | Posición automática/manual y retracción | Comprobación en contexto | Posicionamiento automático | Posiciones en programa | X por pliegue; sin trayectoria física completa |
+| Simulación 3D | Sí | Visualización y colisión | Sí | Sí | Vista 3D ilustrativa; sin barrido 3D continuo |
+| Comprobación de colisiones | 2D/3D según producto | Tiempo real | Inicio a fin | Comprobación de secuencia | Cribado 2D discreto y secciones nominales |
+| Importación 3D y desplegado | IGES/STEP/SAT/X_T | Datos 2D/3D | STEP/IGES | 2D/3D | DXF 2D; importación 3D completa pendiente |
+| Base de máquina/utillaje real | Depende de control y configuración | Ecosistema TRUMPF | Tecnología LVD | Configuración Bystronic | Cotas parciales introducidas; varios perfiles genéricos |
+
+## Mejoras priorizadas para el proyecto
+
+### P0 — Seguridad geométrica y honestidad de resultados
+
+1. Mantener estados distintos: **sin comprobar**, **sin interferencia detectada en el modelo**, **posible interferencia**, **colisión confirmada por geometría disponible** y **colisión aceptada manualmente**. Nunca convertir una comprobación incompleta en “seguro”.
+2. Evaluar la pieza completa, incluyendo alas ya plegadas no contiguas al pliegue activo. Regresión específica para Omega 1-2-4-3.
+3. No evaluar la chapa contra topes/herramientas mientras la chapa esté declarada retirada. La retirada real sigue sin estar simulada.
+4. Añadir comprobaciones de posiciones y movimientos de dedos del tope por eje, altura y orientación; no limitarse a una caja 2D simplificada.
+5. Evitar que una secuencia candidata se recomiende automáticamente si faltan cotas de mesa, trancha, utillaje o topes.
+
+### P1 — Flujo de trabajo de operario
+
+1. Permitir secuencia manual paso a paso, con selección de B siguiente y explicación concreta de por qué el paso es aceptable, dudoso o bloqueado.
+2. Mostrar estado por pliegue y causa de cada advertencia, con posibilidad de marcar una colisión como “aceptada por el operario” sin borrar el aviso ni cambiar la validación física.
+3. Mostrar por separado el movimiento X de cada tope/dedo, la retracción requerida y el estado de chapa. La retracción debe calcularse a partir de geometría y configuración aportadas; si faltan datos, indicarlo como no calculable.
+4. Incluir operaciones especiales diferenciadas: volteo, recolocación, preplegado, plegado final/hem, y golpes auxiliares. No representar un volteo como una simple rotación gráfica de la cámara.
+5. Conservar el orden manual al modificar una cota o herramienta; volver a analizar y señalar qué pasos han quedado invalidados.
+
+### P2 — CAD, herramientas y datos de máquina
+
+1. Importación 3D real (STEP/IGES, y después SAT/Parasolid), extracción de caras/aristas y reconocimiento de líneas de plegado.
+2. Desplegado dependiente de material, espesor, radio efectivo, V, punzón, método de plegado y tabla tecnológica contrastada.
+3. Geometría CAD dimensional de punzones, matrices, portaherramientas, dedos, mesa, trancha, amarres y soportes.
+4. Barrido continuo de sólidos durante aproximación, plegado, retirada, retracción, volteo y recolocación; no sustituirlo por unas pocas muestras 2D.
+5. Configuraciones de máquina independientes y versionadas, sin mezclar dimensiones de Trumpf, Bystronic, Cybelec u otros fabricantes.
+
+## Estado técnico comprobado en el código
+
+- `sequence-planner.js`: buscador acotado de órdenes, puntuación de riesgos y bloqueo de recomendación si faltan cotas o existen riesgos.
+- `fold-kinematics.js`: fases nominales de aproximación, plegado, retirada y desplazamiento X entre pliegues; el movimiento físico de retirada/volteo/recolocación no está modelado.
+- `interference2d.js`: análisis 2D de contornos y alas previas idealizadas; no es una simulación volumétrica.
+- `machine-clearance.js`: cribado discreto 2D de envolventes nominales y cotas aportadas; no es un barrido continuo 3D.
+- La vista 3D actual no debe presentarse como una simulación de sólidos CAD cinemáticos ni como aprobación de CNC.
+
+## Criterio de aceptación para futuras mejoras
+
+Cada mejora de geometría debe incorporar una prueba de regresión reproducible, conservar los datos de entrada, identificar las dimensiones desconocidas y mantener `physicallyValidated=false` y `cncApproved=false` mientras no exista una validación real de máquina, útiles, ejes y proceso. Una advertencia aceptada por el operario debe seguir visible en el historial.

@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const C=require('../bendcalc'),F=require('../fold-kinematics'),I=require('../interference2d');
+const C=require('../bendcalc'),F=require('../fold-kinematics'),I=require('../interference2d'),M=require('../machine-clearance');
 
 const base={machineId:'trumpf-v85',punch:'amada-p-11.101',die:'v16-88',radius:2};
 const fingers=[
@@ -46,4 +46,16 @@ test('Registrar dedos no equivale a validar apoyo ni retracción 3D',()=>{
  assert.equal(removed.individualFingerLayout.configured,true);
  assert.equal(removed.individualFingerLayout.count,2);
  assert.equal(removed.retractionAssessment.required,null);
+});
+
+test('El aviso de máquina diferencia medidas ausentes de apoyo axial aún no calculable',()=>{
+ const plain={name:'Omega',material:'S235JR',thickness:2,segments:[60,85,120,85,60],
+  angles:[90,90,90,90],sequence:[1,2,4,3],setup:base};
+ const measured={...plain,setup:{...base,backgaugeFingers:fingers,fingerLayoutSource:'Medición manual en máquina'}};
+ const a=M.inspect(plain,F.frame(plain,0,.22).scene);
+ const b=M.inspect(measured,F.frame(measured,0,.22).scene);
+ assert.ok(a.unknown.some(x=>x==='Posición Z/anchura de dedos'));
+ assert.ok(b.unknown.some(x=>x.includes('falta geometría axial de pieza')));
+ assert.equal(b.physicallyValidated,false);
+ assert.equal(b.cncApproved,false);
 });

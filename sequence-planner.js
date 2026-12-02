@@ -66,7 +66,7 @@
    rows.push({position:i+1,bend:r.bend,score:r.score,issues:r.issues,riskCodes:r.riskCodes,
     transferAssessment:transfer,physicalTransferEvaluated:transfer?.evaluated===true,
     possibleCollision:r.possibleCollision||componentProximities.length>0,
-    componentProximities,toolContacts,projectedGeometryVerified:false,
+    componentProximities,toolContacts,backgaugeAssessment:scene.interferences?.backgaugeAssessment||null,projectedGeometryVerified:false,
     tableGap:r.scan.tableGap,possibleRamContact:r.scan.possibleRamContact,
     possibleTableContact:r.scan.possibleTableContact,sampledFrames:r.scan.frames});
    for(const code of r.riskCodes)if(!riskCodes.includes(code))riskCodes.push(code);

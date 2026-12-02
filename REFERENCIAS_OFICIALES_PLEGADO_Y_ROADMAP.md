@@ -41,6 +41,16 @@ Este documento recoge funciones publicadas por los fabricantes como referencia f
 | Importación 3D y desplegado | IGES/STEP/SAT/X_T | Datos 2D/3D | STEP/IGES | 2D/3D | DXF 2D; importación 3D completa pendiente |
 | Base de máquina/utillaje real | Depende de control y configuración | Ecosistema TRUMPF | Tecnología LVD | Configuración Bystronic | Cotas parciales introducidas; varios perfiles genéricos |
 
+
+### P1 — Coordenadas nominales X/Z del tope por pliegue (motor)
+
+- Se conserva X individual mediante `backgaugeByBend` y se añade Z individual mediante `backgaugeZByBend`, ambos indexados por identificador de pliegue B, nunca por posición en la secuencia.
+- Cada Z introducida exige `backgaugeZReference` para dejar constancia del origen/referencia de medida. Valores nulos significan «no definido», no cero ni posición heredada.
+- `backgaugeTarget` devuelve X, Z, procedencia y referencia. La escena 2D transmite esos datos al paso para auditoría y exportación futura.
+- La coordenada Z es un dato nominal aportado por el operario: todavía no mueve dedos, no calcula recorridos, no verifica límites de eje, no demuestra contacto ni apoyo y no representa un programa CNC.
+- La geometría de dedos y la huella de apoyo siguen siendo una evaluación separada. Una coordenada introducida no convierte el apoyo en verificado.
+- Pruebas de regresión: asignación por B con orden Omega `[1,2,4,3]`, herencia X, Z ausente y validación de referencia/rango.
+
 ## Mejoras priorizadas para el proyecto
 
 ### P0 — Seguridad geométrica y honestidad de resultados

@@ -26,11 +26,13 @@
    if(f.scene.sheetPresented===false){
     rows.push({t:time,percent:Math.round(time*1000)/10,phase:f.phase,angle:f.angle,
      minimum:null,evaluatedSegments:0,checkedPairs:0,sheetPresented:false,
+     sheetTransferAssessment:f.sheetTransferAssessment,
      status:'preparación X: chapa fuera de máquina, no evaluable'});
     continue;
    }
    const sheet=M.build(f.scene,width),r=P.inspect(sheet,f.scene,{nearMm});
    const item={t:time,percent:Math.round(time*1000)/10,phase:f.phase,angle:f.angle,sheetPresented:true,
+    sheetTransferAssessment:f.sheetTransferAssessment,
     minimum:r.minimum?{mm:r.minimum.mm,segment:r.minimum.segment,tool:r.minimum.tool,fingerId:r.minimum.fingerId||null}:null,
     evaluatedSegments:r.evaluatedSegments,checkedPairs:r.checkedPairs,
     status:!r.minimum?'no evaluable':r.minimum.mm<=1e-9?'solapamiento nominal':r.minimum.mm<nearMm?'proximidad nominal':'separado en muestras'};
@@ -41,7 +43,8 @@
   const count=Math.max(0,...rows.map(r=>r.evaluatedSegments));
   const preparationSamples=rows.filter(r=>r.sheetPresented===false).length;
   return {model:'muestreo_prismas_nominales_v0.26',step:step+1,bend:profile.sequence[step],width,
-   intervals,frames:rows.length,nearMm,checkedPairs:totalPairs,evaluatedSegments:count,preparationSamples,
+   intervals,frames:rows.length,nearMm,checkedPairs:totalPairs,evaluatedSegments:count,preparationSamples,unresolvedTransferSamples:rows.filter(r=>r.sheetTransferAssessment?.evaluated!==true).length,
+   transferEvaluated:rows.length>0&&rows.every(r=>r.sheetTransferAssessment?.evaluated===true),
    minimum:min,firstNear:earliest,rows,
    verdict:count===0?'No hay alas previas representables en este paso':min?.mm<=1e-9?'Posible solapamiento en alguna muestra':min&&min.mm<nearMm?'Proximidad en alguna muestra':'Sin proximidad en muestras evaluables (NO garantiza seguridad)',
    safetyApproved:false,cncApproved:false,manufacturerGeometryVerified:false,continuousSweep:false,

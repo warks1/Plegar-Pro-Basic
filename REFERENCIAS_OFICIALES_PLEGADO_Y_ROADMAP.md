@@ -138,3 +138,4 @@ Documentación oficial consultada:
 - Calcula el número de cambios entre preparaciones. Sólo estima segundos si el operario aporta un tiempo medido por cambio; si no, el tiempo queda como `NO_CONFIGURADO`.
 - No cambia el orden de plegado de las piezas ni presupone compatibilidad por familia, longitud, altura, amarre, tonelaje o disponibilidad. La propuesta requiere comprobación física y no autoriza CNC.
 - Pruebas: `tests/tooling-optimizer.test.cjs`.
+- El módulo de producción presenta un formulario para introducir trabajos, identificadores exactos de punzón/matriz, cantidades, conjunto actualmente montado y tiempo medido de cambio. La salida muestra grupos y cambios estimados; las órdenes de Agenda no se modifican. Prueba de integración: `tests/tooling-optimizer-ui.test.cjs`.

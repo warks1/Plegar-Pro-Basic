@@ -36,6 +36,13 @@ test('Un punzón legado resuelve la altura publicada sin fingir que es cero',()=
 });
 test('Los contornos físicos 2D coinciden con los prismas 3D y mantienen 2040 mm',()=>{
  const s=frame(2,.6).scene,g=V.geometry(s),section=S.build(s),prisms=T.prisms({width:100,thickness:2},s);
+ const gaugePart=section.parts.find(x=>x.id==='tope-dedo');
+ assert.deepEqual(gaugePart.points,g.finger);
+ assert.equal(gaugePart.known,false,'El perfil paramétrico del dedo no es CAD OEM');
+ assert.match(gaugePart.source,/CAD.*sin verificar/);
+ const gaugePrism=prisms.find(x=>x.group==='gauge');
+ assert.deepEqual(gaugePrism.outline,g.finger,
+  'La sección 2D y el prisma 3D deben compartir el mismo perfil de dedo');
  for(const [id,group] of [['mesa','table'],['estructura-superior','ram']]){
   const part=section.parts.find(x=>x.id===id),solid=prisms.find(x=>x.group===group);
   assert.deepEqual(part.collisionPoints,solid.outline);assert.equal(solid.z1-solid.z0,2040);

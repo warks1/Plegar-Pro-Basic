@@ -10,6 +10,7 @@ HTML=re.sub(r'<link rel="stylesheet"[^>]+>', '', HTML)
 CSS='\n'.join((ROOT/f).read_text() for f in ('styles.css','editor2d.css','forming2d.css','piece3d.css','cad-mounting.css','cad-trace.css','cad-topology.css','cad-chain.css','cad-crossings.css','cad-tangency.css','plans.css'))
 FAKE_IDB=r"""() => {
  const stores={folders:new Map(),plans:new Map()};window.__plansTestStores=stores;
+ const local=new Map();Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>local.has(k)?local.get(k):null,setItem:(k,v)=>local.set(k,String(v)),removeItem:k=>local.delete(k),clear:()=>local.clear(),key:i=>Array.from(local.keys())[i]??null,get length(){return local.size;}}});
  const copy=x=>structuredClone(x);
  function response(data){const req={result:undefined,error:null,onsuccess:null,onerror:null};setTimeout(()=>{req.result=copy(data);req.onsuccess?.();},0);return req;}
  const db={createObjectStore(name){return {createIndex(){}};},transaction(names){const tx={oncomplete:null,onerror:null,onabort:null};tx.objectStore=(name)=>{const key=name||names;return {

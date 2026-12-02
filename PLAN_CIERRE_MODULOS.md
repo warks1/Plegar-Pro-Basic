@@ -47,6 +47,8 @@ Este documento organiza el cierre funcional por los módulos reales que declara 
 
 - **Curva perfecta:** cerrado como planificador geométrico poligonal. CI del motor superado y prueba Chromium de la calculadora ejecutada en 390×844 y 1280×860, con recuperación JSON y exportación CSV completa incluida. La validación física de material, radio final, fuerza, apoyo y máquina no forma parte de este cierre y no se debe inferir de la animación.
 
+- **Referencia cinemática externa:** revisión independiente de `warks1/Plegadox` documentada en `REFERENCIA_CINEMATICA_PLEGADOX.md` (commit `fe4b8fb`). Sus criterios de dirección firmada, apoyo Stop/Support, selección de borde libre y retirada condicional se reservan para la auditoría de Programación 3D y Simulación 2D/3D; no se mezclan repositorios ni se da por validada la transferencia física.
+
 ## Cambios realizados en esta tanda
 
 - Agenda: `agenda-core.js` evita declarar conflictos entre trabajos sin operario asignado. Los nombres de operario se comparan sin distinguir mayúsculas/minúsculas. La UI permite restaurar una copia JSON validada si la lectura local falló y genera IDs incluso sin `crypto.randomUUID`. Pruebas en `tests/workshop-core.test.cjs` y `tests/agenda-production-browser.py`.

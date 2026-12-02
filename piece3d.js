@@ -1,5 +1,5 @@
-/* Plegar Pro Plus v0.8: dimensional 3D strip mesh of the idealized 2D chain.
- * Projection-only geometry. Width is a DEMONSTRATION dimension, not project data.
+/* Plegar Pro Plus v0.9: dimensional 3D strip mesh of the idealized 2D chain.
+ * Projection-only geometry. Uses a measured axial Z band when supplied; otherwise uses the project width as an illustrative dimension.
  * No press brake, tool solids, material physics or verified collisions.
  */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.PlegarPiece3D=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){

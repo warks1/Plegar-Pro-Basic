@@ -90,4 +90,8 @@ test('Conserva compatibilidad de programas antiguos sin datum X y valida el nuev
  assert.equal(Object.hasOwn(old.backgaugeFingers[0],'xCenterMm'),false);
  const measured=C.validateSetup({...base,backgaugeFingers:[{...fingers[0],xCenterMm:350}],fingerLayoutSource:'Medición manual',sheetZOriginMm:0});
  assert.equal(measured.backgaugeFingers[0].xCenterMm,350);
+ const profile={name:'Omega',material:'S235JR',thickness:2,segments:[60,85,120,85,60],angles:[90,90,90,90],sequence:[1,2,4,3],setup:{...base,backgaugeFingers:[{...fingers[0],xCenterMm:350}],fingerLayoutSource:'Medición manual',sheetZOriginMm:0}};
+ const layout=F.frame(profile,0,.22).scene.interferences.backgaugeAssessment.individualFingerLayout;
+ assert.equal(layout.xDatumEvaluatedCount,1);
+ assert.deepEqual(layout.xDatumMissingIds,[]);
 });

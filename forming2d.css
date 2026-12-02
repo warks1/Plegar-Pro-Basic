@@ -88,3 +88,12 @@
 .f2-tool-preview .catalog-section{display:block;width:100%;max-width:240px;height:auto;min-height:150px;aspect-ratio:240/195}
 .f2-tool-preview small{font-size:10px;line-height:1.45;color:#f0d5a6}
 .f2-tooling [data-f2-source]:not([hidden]){display:inline-block;min-height:28px;color:#77d4ff;text-decoration:underline;font-size:11px}
+
+/* Auditoría de secuencia: resultados de estudio, nunca autorización CNC. */
+.f2-sequence-analysis{
+ margin:12px 0;padding:14px;border:1px solid #39536b;border-radius:10px;
+ background:#0b1b2b;color:#d9e7f2;white-space:pre-wrap;
+ font:500 13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;
+ overflow-wrap:anywhere;max-height:360px;overflow:auto;
+}
+.f2-sequence-analysis[hidden]{display:none}

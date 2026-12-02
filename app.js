@@ -280,8 +280,12 @@ document.addEventListener('click',event=>{
   return;
  }
  if(event.target.closest('[data-machine-v85]')){
-  window.PlegarEditor2D.setMachineEnvelope({machineId:'trumpf-v85',backgaugeMode:document.querySelector('[data-v85-stop]')?.value||'stop'});
-  toast('TRUMPF V85 aplicada al programa activo.');return;
+  try{
+   if(!window.PlegarEditor2D.setMachineEnvelope({machineId:'trumpf-v85',backgaugeMode:document.querySelector('[data-v85-stop]')?.value||'stop'}))throw Error('No se pudo actualizar el programa.');
+   renderModule('Máquinas');
+   toast('TRUMPF V85 aplicada al programa activo.');
+  }catch(error){toast('No se pudo seleccionar la V85: '+error.message);}
+  return;
  }
  if(event.target.closest('[data-machine-save]')){
   const fields=[...document.querySelectorAll('.machine-measurement-editor [data-machine-measure]')],values={};

@@ -75,3 +75,15 @@ test('parámetros fuera de rango provocan errores',()=>{
  assert.throws(()=>S.at({rows:[]},0));assert.throws(()=>S.at(S.sample(part,1),1.1));
  assert.throws(()=>S.exportReport({}));
 });
+
+test('El informe de barrido conserva las transferencias físicas no evaluadas en cada muestra',()=>{
+ const scan=S.sample({...part,sequence:[1,2,4,3],setup:{...part.setup,
+  backgaugeX:120,backgaugePositionMode:'manual',backgaugeByBend:[70,95,120,145]}},1,120,{intervals:12});
+ assert.equal(scan.transferEvaluated,false);
+ assert.equal(scan.unresolvedTransferSamples,scan.frames);
+ assert.ok(scan.rows.every(row=>row.sheetTransferAssessment?.evaluated===false));
+ assert.ok(scan.rows.some(row=>row.sheetPresented===false));
+ assert.equal(scan.cncApproved,false);
+ const exported=JSON.parse(S.exportReport(scan));
+ assert.equal(exported.unresolvedTransferSamples,scan.frames);
+});

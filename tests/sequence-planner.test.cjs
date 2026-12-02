@@ -86,6 +86,8 @@ test('Avisos de choques con mesa y trancha frente a cotas y escena artificial',(
  };
  const scan=M.inspect(profile,fake);
  assert.equal(scan.evaluated,true);
+ assert.equal(scan.evaluationScope,'2D_NOMINAL_ENVELOPE');
+ assert.equal(scan.geometryVerified,false);
  assert.equal(scan.possibleTableContact,true);
  assert.equal(scan.possibleRamContact,true);
  assert.equal(scan.unknown.length,0);
@@ -103,6 +105,10 @@ test('Muestreo del ciclo de doblado nunca certifica separación o seguridad',()=
  const scan=M.sweep(profile,1,{intervals:4});
  assert.equal(scan.frames,5);
  assert.equal(scan.continuousSweep,false);
+ assert.equal(scan.evaluationScope,'DISCRETE_2D_NOMINAL');
+ assert.equal(scan.geometryVerified,false);
+ assert.equal(scan.incompleteGeometryFrames,scan.evaluatedFrames);
+ assert.equal(scan.scopeCounts['2D_NOMINAL_ENVELOPE'],scan.evaluatedFrames);
  assert.equal(scan.cncApproved,false);
  assert.ok(Array.isArray(scan.events));
  assert.throws(()=>M.sweep(profile,0,{intervals:50}),/Muestreo/);

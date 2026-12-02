@@ -15,6 +15,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Validar sintaxis de pose firmada y contacto Support
+        run: node --check sequence-pose.js && node --check interference2d.js
       - name: Comprobar geometría, planos, cinemática y pruebas existentes
         run: node --test tests/*.test.cjs
       - name: Regresión explícita de dirección firmada, asiento Support y topes V85

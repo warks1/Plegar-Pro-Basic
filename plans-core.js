@@ -50,9 +50,10 @@ function crc32(buffer){let crc=0xffffffff;for(const b of buffer)crc=(crc>>>8)^cr
 function le16(v){return Uint8Array.of(v&255,(v>>>8)&255);}
 function le32(v){return Uint8Array.of(v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255);}
 async function makeZip(files){
- const entries=[],local=[],central=[];let cursor=0;
+ const entries=[],local=[],central=[];let cursor=0,totalPayload=0;
  for(const file of files){const name=utf8(safeName(file.name)),payload=file.data instanceof Uint8Array?file.data:new Uint8Array(await file.data.arrayBuffer());
   if(name.length>65535||payload.length>200*1024*1024)throw Error('Archivo demasiado grande');
+  totalPayload+=payload.length;if(totalPayload>95*1024*1024)throw Error('La copia ZIP supera el límite de restauración de 100 MB.');
   const crc=crc32(payload);const flags=0x800;
   const localHeader=join([le32(0x04034b50),le16(20),le16(flags),le16(0),le16(0),le16(0),le32(crc),le32(payload.length),le32(payload.length),le16(name.length),le16(0),name]);
   local.push(localHeader,payload);
@@ -83,7 +84,7 @@ function readStoredZip(input){
   const data=b.subarray(begin,end);
   if(crc32(data)!==crc)throw Error('Fallo de integridad CRC en ZIP: '+name);
   files.set(name,data);bytes+=packed;
-  if(files.size>160||bytes>100*1024*1024)throw Error('Demasiados archivos para importar');
+  if(files.size>400||bytes>100*1024*1024)throw Error('Demasiados archivos para importar');
   pos=end;
  }
  if(!files.size||pos+4>b.length||u32(b,pos)!==0x02014b50)throw Error('ZIP incompleto o formato no admitido');

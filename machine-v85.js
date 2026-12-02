@@ -4,7 +4,7 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.PlegarMachineV85=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
  'use strict';
  const id='trumpf-v85';
- const data=Object.freeze({id,manufacturer:'TRUMPF',model:'TrumaBend V85',
+ const data=Object.freeze({id,manufacturer:'TRUMPF',model:'TruBend V85',
   source:'Pantallas Cybelec del propietario · 29/10/2026',
   width:2040,origin:0,holderWidth:2040,holderOrigin:0,toolWorkingDistance:30,
   ram:Object.freeze({L1:1340,L2:28,L3:2,L4:25.4,L5:20,L6:30,L7:125,L8:20,L9:39,L10:28}),
@@ -53,7 +53,7 @@
  }
  function html(){
   const rows=obj=>Object.entries(obj).map(([k,v])=>'<tr><th>'+k+'</th><td>'+v+' mm</td></tr>').join('');
-  return '<section class="machine-reference"><h2>TRUMPF TrumaBend V85 · Máquina principal</h2>'+
+  return '<section class="machine-reference"><h2>TRUMPF TruBend V85 · Máquina principal</h2>'+
    '<p>Cotas copiadas de tus pantallas Cybelec. Ancho de trancha y portaútil: <b>2040 mm</b>; orígenes: 0 mm; Tool-Working distance: 30 mm.</p>'+
    '<div class="machine-reference-grid">'+[['Trancha',data.ram],['Mesa',data.table],['Tope Stop',data.stop],['Tope Support',data.support]].map(([name,obj])=>'<div><h3>'+name+'</h3><table><tbody>'+rows(obj)+'</tbody></table></div>').join('')+'</div>'+
    '<p>Distancia preferida: 80 %. Encoder Y1: 50 mm; distancia Y1–Y2: 3900 mm; entre cilindros: 3700 mm. Estos últimos datos no se convierten en volúmenes de colisión.</p>'+

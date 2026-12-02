@@ -163,6 +163,7 @@ function render(){
  const auto=$('#ed-auto-plan');if(auto)try{
   const result=window.PlegarSequencePlanner.suggest(state),best=result.best,eligible=result.recommended;
   const height=window.PlegarMachineClearance.dieHeight(state),unknown=best?.missingDimensions||[];
+  const pendingPhysical=[...new Map((best?.rows||[]).flatMap(row=>row.transferAssessment?.operations||[]).filter(op=>op.evaluated===false).map(op=>[op.id,op.label||op.id])).entries()].map(([,label])=>label);
   auto.innerHTML='<strong>ORDEN INTELIGENTE · CRIBADO NOMINAL (NO CNC)</strong>'+
    '<p>Matriz H: '+(height===null?'desconocida':fmt(height)+' mm')+' · Orden actual: '+result.current.sequence.join(' → ')+' · Puntuación '+fmt(result.current.score)+'</p>'+
    (best?'<p>Mejor candidato nominal: <b>'+best.sequence.join(' → ')+'</b> · puntuación '+fmt(best.score)+' · <strong>'+esc(best.status)+'</strong> · alertas '+best.riskCount+'.</p>':'<p>'+esc(result.note)+'</p>')+
@@ -174,12 +175,12 @@ function render(){
      (best.projectedComponents.length?'Proximidad proyectada en '+esc(best.projectedComponents.join(', '))+'. ':'')+
      (best.riskCount?'posibles interferencias modeladas ('+best.riskCount+'). ':'')+
      (unknown.length?'Faltan medidas locales: '+esc(unknown.join(', '))+'. ':'')+
-     'Los candidatos nominales NO acreditan ausencia de colisiones.</p>':'')+
+     'Operaciones físicas sin evaluar: '+esc(pendingPhysical.join(', ')||'sin desglose disponible')+'. Los candidatos nominales NO acreditan ausencia de colisiones ni autorización de fabricación.</p>':'')+
    '<p>'+esc((best?.issues||result.current.issues).filter(x=>/omega|mesa|Trancha|Matriz H|altura/i.test(x)).slice(0,3).join(' · ')||'Falta validar geometría de trancha, mesa, útiles y recolocación con cotas reales.')+'</p>'+
    '<p>'+esc(result.note)+'</p>'+
    (unknown.length?'<p>Cotas pendientes: '+esc(unknown[0])+'</p>':'');
   const b=$('#ed-apply-auto');if(b){b.disabled=!eligible||eligible.sequence.every((v,i)=>v===state.sequence[i]);b.title=eligible?'Cotas introducidas y sin alertas nominales; comprobar en máquina: NO CNC':
-    'Bloqueado: faltan cotas de máquina o existen posibles interferencias.';}
+    'Bloqueado: transferencia física, cotas o interferencias sin validar. No aplicar como proceso de fabricación.';}
  }catch(error){auto.textContent='Secuenciador pendiente de revisar: '+error.message;}
  $('#ed-tool-die').textContent=L.details(L.get('die',state.setup.die));
  const toolDrawings=$('#ed-tool-drawings'),drawings=window.PlegarCatalogToolView;

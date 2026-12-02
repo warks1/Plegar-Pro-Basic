@@ -44,7 +44,7 @@ La primera ejecución encontró un fallo real: al montar B2 después de B1 en el
 - En el SHA `d955c4e0325a0ca5bd86022234db580a934e21d6`, CI de motor terminó con **630/630 pruebas correctas**. Incluía la geometría Stop/Support y la comprobación de que sección 2D y prisma 3D comparten el perfil; todavía no incluía la nueva prueba de dirección firmada.
 - En el SHA `9b29cc196c4279c7d292f7dffce5818088c8d2d3`, CI de navegador terminó correctamente.
 - La primera ejecución de la prueba de dirección firmada, en `92abc0e408870f351d3b685d3f3b77c3428ed5aa`, falló y reveló el giro invertido de un pliegue previo cuando el B activo era negativo.
-- La corrección posterior está en `sequence-pose.js` y en main, pero el SHA actual `4f404d47ea1995a0f6ffb162461e34ba07437922` aún no tiene una ejecución de CI de motor asociada. Por tanto, la nueva prueba de dirección queda **pendiente de reejecución**; no se declara aprobada.
+- La corrección posterior está en `sequence-pose.js` y en main. Después se reforzó `tests/backgauge-mode-by-bend.test.cjs` para comprobar que la cara física Stop/Support sigue a la identidad B al reordenar. El SHA actual `72eb6c32fa0e2b2a54545c8515b74cafc23d3ede` no tiene ejecución de CI de motor/navegador asociada. Por tanto, tanto la nueva prueba de dirección como la ampliación por identidad B quedan **pendientes de reejecución**; no se declaran aprobadas.
 
 ## Criterios pendientes antes de cerrar
 - CI de motor y navegador en el SHA actual.

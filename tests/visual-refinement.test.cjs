@@ -34,6 +34,6 @@ test('la interfaz adapta paneles y tarjetas a móvil y pantallas estrechas',()=>
 });
 
 test('la caché del navegador se invalida con la nueva versión visual',()=>{
- assert.match(sw,/plegar-pro-visual-v142-axial-assembly/);
+ assert.match(sw,/plegar-pro-visual-v143-axial-assembly-complete/);
  assert.match(sw,/\.\/visual-refinement\.css/);
 });

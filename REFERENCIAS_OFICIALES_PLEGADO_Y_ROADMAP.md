@@ -227,3 +227,10 @@ Se añade una capa de programación inspirada en el posicionamiento individual d
 Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cybelec.ch/es/visitouch-mx-sin-conexion/) (posicionamiento manual/automático de dedos y simulación 3D); [Bystronic BySoft CAM](https://bystronic-mediacenter.picturepark.com/v/a7szE377/) (planificación y verificación de topes y ejes). La implementación es propia y no reproduce algoritmos propietarios.
 
 - La configuración de la geometría individual se puede introducir desde Programación 2D mediante un bloque JSON con `source`, `sheetZOriginMm` y `fingers[]`; cada dedo admite ID, Z, anchura axial, fondo X y, opcionalmente, centro X y recorrido máximo registrado. La ayuda contextual enumera los dedos asignados y recuerda que la selección no demuestra apoyo.
+
+
+### Integridad de identidad de dedos en el diagnóstico por paso — 02/12/2026
+
+- `interference2d.js` ya no se limita a listar los IDs seleccionados: añade `assignmentIntegrity`, con estado no evaluado físicamente, indicador de consistencia de identidad y lista `unknownFingerIds` cuando el modelo recibido contiene referencias que no existen en la geometría declarada.
+- `sequence-guidance.js` muestra una advertencia explícita `ASIGNACIÓN INCONSISTENTE` si aparecen dedos desconocidos. Así se evita que el filtrado de registros disponibles oculte una referencia rota en proyectos importados o escenas construidas fuera del editor.
+- Las pruebas cubren asignación coherente y corrupta, además de la ayuda contextual. La comprobación de IDs solo confirma integridad referencial; no calcula contacto Z, apoyo estable, carga admisible, trayectoria ni retracción.

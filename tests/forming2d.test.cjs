@@ -133,3 +133,17 @@ test('Omega en secuencia B1-B2-B4-B3 preserva los cuatro signos de plano y monta
  assert.deepEqual(m.sequence.map((_,i)=>{const z=scene(m,i,1);return [z.bend,z.turn,z.mountSign];}),
  [[1,-90,-1],[2,90,1],[4,-90,-1],[3,90,1]]);
 });
+
+test('las alas rectas enlazan tangencialmente con ambos extremos del arco activo',()=>{
+ const m=scene(p,0,1),line=m.centerline;
+ const slope=(a,b)=>(b.y-a.y)/(b.x-a.x);
+ const leftLine=slope(m.wingLeft,m.tangentLeft);
+ const leftArc=slope(line[2],line[3]);
+ const rightArc=slope(line.at(-4),line.at(-3));
+ const rightLine=slope(m.tangentRight,m.wingRight);
+ const expected=Math.tan(Math.PI/4);
+ near(leftLine,expected,.035);
+ near(leftArc,expected,.035);
+ near(rightArc,-expected,.035);
+ near(rightLine,-expected,.035);
+});

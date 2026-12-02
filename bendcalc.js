@@ -146,9 +146,22 @@
    throw Error('Indica la posición Z del borde de chapa respecto al origen de la máquina.');
   if(!backgaugeFingers&&sheetZOriginMm!==null)
    throw Error('El origen Z de chapa requiere una geometría individual de dedos configurada.');
+  let sheetAxialRangeZmm;
+  if(s.sheetAxialRangeZmm!=null){
+   const range=s.sheetAxialRangeZmm;
+   if(!range||typeof range!=='object'||Array.isArray(range))throw Error('La banda axial Z de la chapa debe ser un objeto con minMm, maxMm y sheetZOriginMm.');
+   const minMm=Number(range.minMm),maxMm=Number(range.maxMm),rangeOrigin=Number(range.sheetZOriginMm);
+   if(!Number.isFinite(minMm)||!Number.isFinite(maxMm)||minMm< -10000||maxMm>10000||maxMm<=minMm)
+    throw Error('La banda axial Z de chapa requiere minMm y maxMm válidos, con maxMm mayor que minMm.');
+   if(!Number.isFinite(rangeOrigin)||sheetZOriginMm===null||rangeOrigin!==sheetZOriginMm)
+    throw Error('El origen Z de la banda axial debe coincidir con el origen Z registrado para los dedos.');
+   sheetAxialRangeZmm={minMm,maxMm,sheetZOriginMm:rangeOrigin};
+  }
+  if(sheetAxialRangeZmm&&!backgaugeFingers)
+   throw Error('La banda axial de chapa requiere geometría individual de dedos configurada.');
 
   return {machineId,backgaugeMode,backgaugePositionMode,radius,kFactor,punch:s.punch,die:s.die,backgaugeX,dimensionBasis,dieHeight,tableLeft,tableRight,ramWidth,ramBottomOffset,
-   ...(backgaugeByBend?{backgaugeByBend}:{}),...(backgaugeZByBend?{backgaugeZByBend}:{}),...(backgaugeZReference?{backgaugeZReference}:{}),...(backgaugeModeByBend?{backgaugeModeByBend}:{}),...(backgaugeFingerIdsByBend?{backgaugeFingerIdsByBend}:{}),...(backgaugeFingers?{backgaugeFingers,fingerLayoutSource,sheetZOriginMm}:{})};
+   ...(backgaugeByBend?{backgaugeByBend}:{}),...(backgaugeZByBend?{backgaugeZByBend}:{}),...(backgaugeZReference?{backgaugeZReference}:{}),...(backgaugeModeByBend?{backgaugeModeByBend}:{}),...(backgaugeFingerIdsByBend?{backgaugeFingerIdsByBend}:{}),...(backgaugeFingers?{backgaugeFingers,fingerLayoutSource,sheetZOriginMm}:{}),...(sheetAxialRangeZmm?{sheetAxialRangeZmm}:{})};
  }
 
  // Valores orientativos de K para plegado a 90° en acero: tabla tipo DIN 6935

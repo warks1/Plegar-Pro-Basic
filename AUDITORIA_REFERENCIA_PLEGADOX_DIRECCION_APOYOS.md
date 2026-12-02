@@ -119,3 +119,12 @@ La regresión focalizada de CI se ha ampliado para ejecutar también `backgauge-
 **Estado de verificación:** en el SHA `24c27367759fd42a63bb30eae2941db5e60d2522`, Actions de motor terminó correctamente: **633/633 pruebas** y la regresión focalizada de dirección/tangencias/Support/topes: **24/24**. La comprobación de navegador en ese SHA falló por un `import json` ausente en `tests/calculator-navigation-browser.py`, no por el módulo de plegado; se ha corregido en `37c158a74d96335dfbc082dcca721d8632429494` y la nueva ejecución de interfaz está pendiente. Los SHA anteriores sí registraron fallos reales de dirección y una declaración de curva comentada accidentalmente; ambos se corrigieron antes del motor 24c. No declarar cerrada la interfaz hasta que la nueva prueba Chromium termine.
 
 **Límite:** `supportSeat2d` es un cribado geométrico 2D del asiento sobre la repisa esquemática de V85. No sustituye CAD OEM ni la comprobación de dos dedos en Z, y no autoriza CNC.
+
+### Referencia de lado de apoyo por B añadida
+
+- Nuevo `backgauge-reference.js`: elige el canto libre del extremo en B1/último pliegue; cuando no hay canto libre, propone el ala adyacente más corta sin declararla apoyo válido. La selección manual `before/after`, segmento y distancia prevalece.
+- `bendcalc.validateSetup` valida y conserva `backgaugeSideByBend`, `backgaugeSegmentByBend` y `backgaugePointByBend`, separadas de `backgaugeModeByBend` (Stop/Support).
+- `fold-kinematics.js` adjunta la referencia al tope del pliegue B activo; `interference2d.js` la conserva en el diagnóstico.
+- `tests/backgauge-reference.test.cjs` cubre Omega, cantos libres, alas interiores, preferencias manuales, distancias inválidas e integración con la cinemática.
+
+**Límite actual de esta ampliación:** la referencia ya se calcula y se conserva, pero todavía no existe un control visual para que el operario edite lado/segmento/distancia. Tampoco se ha conectado aún esa referencia elegida con un evaluador que compruebe exclusivamente ese tramo de chapa contra el dedo individual. Por tanto, es una selección nominal por B, no una confirmación de apoyo físico.

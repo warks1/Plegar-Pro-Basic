@@ -45,6 +45,12 @@ with sync_playwright() as pw:
    assert page.locator('#module-title').inner_text()==screen, f'{tab}: no navega a {screen}'
    assert page.locator('#module-view').is_visible(),tab
    assert 'selected' in button.get_attribute('class'),f'{tab} no queda seleccionada'
+   if tab=='Curva perfecta':
+    disclosure=page.locator('[data-model-disclosure]').inner_text()
+    assert 'MODELO POLIGONAL IDEALIZADO' in disclosure
+    assert 'No simula deformación plástica' in disclosure
+    flags=page.evaluate("""() => {const p=PlegarCurveCore.calculate({radius:100,thickness:2,angle:90,kFactor:.33,lead:50,tail:40,opening:16,width:500,direction:'up',mode:'count',hits:44});return [p.physicallyValidated,p.cncApproved,p.model]}""")
+    assert flags==[False,False,'POLIGONAL_IDEALIZADO'],flags
    if tab=='Fuerza':
     assert page.locator('.force-calculator').is_visible()
     assert page.locator('.force-field input').count()==4

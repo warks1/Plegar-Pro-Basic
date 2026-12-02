@@ -34,6 +34,6 @@ test('la interfaz adapta paneles y tarjetas a móvil y pantallas estrechas',()=>
 });
 
 test('la caché del navegador se invalida con la nueva versión visual',()=>{
- assert.match(sw,/plegar-pro-visual-v150-mesh-finite-check/);
+ assert.match(sw,/plegar-pro-visual-v151-pose-input-validation/);
  assert.match(sw,/\.\/visual-refinement\.css/);
 });

@@ -18,3 +18,9 @@ test('la vinculación de un plano informa de errores de validación o almacenami
 test('la actualización del service worker no usa capturas vacías',()=>{
   assert.doesNotMatch(app,/catch\s*(?:\([^)]*\))?\s*\{\s*\}/);
 });
+
+test('la vinculación rechaza proyectos, perfiles y anchos inválidos con avisos visibles',()=>{
+  assert.match(app,/if\(!projects\[i\]\)\{toast\('No se pudo vincular el plano: el proyecto seleccionado ya no existe\.'/);
+  assert.match(app,/if\(!profile\)\{toast\('No se pudo vincular el plano: no hay un perfil 2D válido seleccionado\.'/);
+  assert.match(app,/if\(!Number\.isFinite\(width\)\|\|width<1\|\|width>5000\)\{toast\('No se pudo vincular el plano: el ancho debe estar entre 1 y 5000 mm\.'/);
+});

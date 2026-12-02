@@ -21,12 +21,14 @@
    }
    return {width:requestedWidth,zStartMm:origin,zEndMm:origin+requestedWidth,
     zMinMm:Math.min(origin,origin+requestedWidth),zMaxMm:Math.max(origin,origin+requestedWidth),
-    zOriginMm:origin,zDirection:1,widthSource:'ancho de proyecto; banda Z no aplicada',
+    zOriginMm:origin,zDirection:1,widthSource:'ancho de proyecto; datum Z no coincide con un borde',
     axialRangeUsed:false,axialRangeStatus:'DATUM_NO_COINCIDE_CON_BORDE'};
   }
   return {width:requestedWidth,zStartMm:origin,zEndMm:origin+requestedWidth,
    zMinMm:Math.min(origin,origin+requestedWidth),zMaxMm:Math.max(origin,origin+requestedWidth),
-   zOriginMm:origin,zDirection:1,widthSource:'ancho de proyecto (sin banda axial medida o aplicable)',
+   zOriginMm:origin,zDirection:1,widthSource:range&&Number.isFinite(range.minMm)&&Number.isFinite(range.maxMm)&&range.maxMm-range.minMm>5000?
+    'ancho de proyecto; rango axial supera el límite de 5000 mm':
+    range?'ancho de proyecto; banda axial Z no válida':'ancho de proyecto (sin banda axial medida)',
    axialRangeUsed:false,axialRangeStatus:range?
     (Number.isFinite(range.minMm)&&Number.isFinite(range.maxMm)&&range.maxMm-range.minMm>5000?
      'RANGO_Z_EXCEDE_MAXIMO':'RANGO_Z_NO_VALIDO'):'SIN_RANGO_Z'};

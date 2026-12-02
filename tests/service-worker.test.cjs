@@ -61,7 +61,7 @@ function harness() {
   return { trigger, state, caches, stores, seen };
 }
 
-test('installs an offline page and cache version v132', async () => {
+test('installs an offline page and cache version v134', async () => {
   const h = harness();
   await h.trigger('install');
   assert.ok(h.stores.has('plegar-pro-visual-v134-v85-tool-warning'));
@@ -146,4 +146,17 @@ test('La antigua pantalla TITANIUM no se precarga ni altera la portada offline',
   h.state.offline = true;
   const result = await h.trigger('fetch',{url:home,method:'GET',mode:'navigate'});
   assert.equal(result.content,'precache:./index.html');
+});
+
+test('activation removes obsolete Plegar Pro caches but preserves unrelated apps', async () => {
+  const h = harness();
+  await h.caches.open('plegar-pro-visual-v132-approved-splash');
+  await h.caches.open('plegar-pro-forming2d-old');
+  await h.caches.open('another-app-cache');
+  await h.trigger('install');
+  await h.trigger('activate');
+  assert.deepEqual((await h.caches.keys()).sort(), [
+    'another-app-cache',
+    'plegar-pro-visual-v134-v85-tool-warning'
+  ]);
 });

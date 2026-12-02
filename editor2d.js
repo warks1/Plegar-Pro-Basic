@@ -328,7 +328,7 @@ if(el.id==='ed-table-left'){if(el.value.trim()===''){edit(d=>{d.setup.tableLeft=
  if(el.id==='ed-ram-offset'){if(el.value.trim()===''){edit(d=>{d.setup.ramBottomOffset=null;});return;}const v=readNumber(el,10,500);if(v!==null)edit(d=>{d.setup.ramBottomOffset=v;});return;}
  if(el.id==='ed-backgauge-mode'){if(!['wing','manual'].includes(el.value))return;edit(d=>{d.setup.backgaugePositionMode=el.value;});return;}
  if(el.id==='ed-backgauge'){const v=readNumber(el,1,10000);if(v!==null)edit(d=>{d.setup.backgaugeX=v;});return;}
- if(el.id==='ed-backgauge-z-reference'){const value=el.value.trim();if(value.length>120){inform('La referencia de Z no puede superar 120 caracteres.');return;}edit(d=>{d.setup.backgaugeZReference=value||null;});inform('Referencia de Z guardada. Las coordenadas siguen siendo nominales, no posiciones CNC.');return;}
+ if(el.id==='ed-backgauge-z-reference'){const value=el.value.trim();if(value.length>120){inform('La referencia de Z no puede superar 120 caracteres.');render();return;}if(!value&&state.setup.backgaugeZByBend?.some(z=>z!==null)){inform('Antes de borrar la referencia, deja vacías todas las coordenadas Z individuales.');render();return;}const saved=edit(d=>{d.setup.backgaugeZReference=value||null;});if(saved)inform('Referencia de Z guardada. Las coordenadas siguen siendo nominales, no posiciones CNC.');return;}
  if(el.matches('[data-ed-production-time]')){
   const key=el.dataset.edProductionTime;
   const limits={cycleSecondsPerBend:[0,3600],handlingSecondsPerBend:[0,3600],toolChangeSeconds:[0,7200],

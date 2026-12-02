@@ -94,7 +94,10 @@
    const scan=Section.inspect(scene),vg=V.geometry(scene),hits=scan.hits.filter(h=>!h.expectedContact);
    const pocket=omegaPocket(profile),constraints=[];
    if(pocket!==null&&scene.dieHeight!==null&&pocket>scene.dieHeight)constraints.push('Perfil omega: profundidad nominal de paredes '+pocket.toFixed(1)+' mm > H matriz '+scene.dieHeight+' mm. Revisar orientación y posible choque con mesa/trancha.');
-   const unknown=['Rebajes de amarre y bastidor completo','Posición Z/anchura de dedos'];
+   const fingersConfigured=Array.isArray(scene.machineSetup?.backgaugeFingers)&&scene.machineSetup.backgaugeFingers.length>0;
+   const unknown=['Rebajes de amarre y bastidor completo',fingersConfigured?
+    'Apoyo Z de dedos: falta geometría axial de pieza y huella de contacto':
+    'Posición Z/anchura de dedos'];
    if(vg.mountingAssumed)unknown.push('Montaje punta-trancha supuesto: altura de punzón + 30 mm');
    if(vg.punchHeightAssumed)unknown.push('Altura del punzón sin cota: se usa su silueta nominal');
    return {dieHeight:scene.dieHeight,tableGap:null,possibleTableContact:hits.some(h=>h.id==='mesa'),

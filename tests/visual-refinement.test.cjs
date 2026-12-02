@@ -12,7 +12,7 @@ const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
 test('la capa visual apunta al menú real generado por app.js',()=>{
  assert.match(html,/<nav id="menu-nav"><\/nav>/);
  assert.match(app,/#menu-nav/);
- for(const selector of ['#menu-nav .nav-group','#menu-nav .nav-heading','#menu-nav .nav-item','#menu-nav .nav-item.active','#menu-nav .nav-icon']){
+ for(const selector of ['#menu-nav .nav-group','#menu-nav .nav-heading','#menu-nav .nav-item','#menu-nav .nav-item.active','#menu-nav .nav-item .nav-icon']){
   assert.ok(css.includes(selector),`Falta estilo de componente real: ${selector}`);
  }
 });

@@ -90,6 +90,8 @@ with sync_playwright() as pw:
   page.evaluate("""() => {const p=PlegarEditor2D.getData();PlegarEditor2D.loadProfile({...p,name:'Prueba B2 negativo',segments:[40,50,60],angles:[0,-90],sequence:[1,2]});}""")
   page.evaluate("PlegarApp.switchScreen('Simulación 2D')")
   page.locator('[data-f2-action="next"]').click()
+  # El cambio X va antes del plano firmado: la chapa no debe aparecer retirada.
+  page.locator('.f2-range').evaluate("(el)=>{el.value='20';el.dispatchEvent(new Event('input',{bubbles:true}));}")
   assert page.locator('.f2-camera-content svg[data-f2-signed="true"]').count()==1,'B2 -90 se dibujó como +90 en la V'
   assert 'ABAJO' in page.locator('.f2-camera-content svg').get_attribute('aria-label')
   assert 'B2' in page.locator('.f2-camera-content svg').get_attribute('aria-label')
@@ -102,6 +104,8 @@ with sync_playwright() as pw:
   # B2 -90 en 3D: el sólido de la PIEZA debe bajar, no reutilizar el golpe +90.
   page.evaluate("PlegarApp.switchScreen('Simulación 3D')")
   page.locator('[data-p3-step="1"]').click()
+  # El plano firmado aparece tras terminar la preparación del tope X.
+  page.locator('.p3-progress').evaluate("(el)=>{el.value='20';el.dispatchEvent(new Event('input',{bubbles:true}));}")
   assert page.locator('.p3-svg[data-p3-signed="true"]').count()==1,'Simulación 3D no muestra giro firmado para B2 -90'
   assert 'ABAJO' in page.locator('.p3-svg').get_attribute('aria-label')
   initial=page.locator('.p3-svg polygon[data-group="sheet"]').evaluate_all("(els)=>els.map(el=>el.getAttribute('points'))")

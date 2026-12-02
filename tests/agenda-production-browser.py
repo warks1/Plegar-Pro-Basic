@@ -1,0 +1,81 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import json
+
+ROOT=Path(__file__).resolve().parents[1]
+with sync_playwright() as p:
+    browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
+    page=browser.new_page(viewport={"width":1280,"height":900})
+    errors=[]
+    page.on("pageerror",lambda e: errors.append(str(e)))
+    page.set_content('<main id="agenda"></main><main id="production"></main>')
+    for asset in ("agenda-core.js","curve-core.js","tooling-optimizer.js","workshop-modules.js","production-view.js"):
+        page.add_script_tag(path=str(ROOT/asset))
+
+    page.evaluate("window.PlegarWorkshop.agenda(document.querySelector('#agenda'),[{name:'Proyecto A'}])")
+    form=page.locator("[data-agenda-form]")
+    form.locator("[name=title]").fill("Trabajo Alfa")
+    form.locator("[name=date]").fill("2028-05-10")
+    form.locator("[name=time]").fill("08:00")
+    form.locator("[name=duration]").fill("90")
+    form.locator("[name=project]").fill("Proyecto A")
+    form.locator("[name=operator]").fill("Ana")
+    form.locator("button[type=submit]").click()
+    assert page.locator("[data-tasks] .workshop-task").count()==1
+
+    form.locator("[name=title]").fill("Trabajo Beta")
+    form.locator("[name=time]").fill("09:00")
+    form.locator("button[type=submit]").click()
+    assert "Coincide en horario con: Trabajo Alfa" in page.locator(".workshop-status").inner_text()
+
+    form.locator("[name=title]").fill("Trabajo sin asignar")
+    form.locator("[name=time]").fill("08:30")
+    form.locator("[name=operator]").fill("")
+    form.locator("button[type=submit]").click()
+    assert "Coincide en horario" not in page.locator(".workshop-status").inner_text()
+
+    filters=page.locator("[data-filters]")
+    filters.locator("[name=q]").fill("beta")
+    assert page.locator("[data-tasks] .workshop-task").count()==1
+    assert "Trabajo Beta" in page.locator("[data-tasks]").inner_text()
+    filters.locator("[name=q]").fill("")
+
+    beta=page.locator("[data-tasks] .workshop-task").filter(has_text="Trabajo Beta")
+    beta.locator("[data-edit]").click()
+    form.locator("[name=title]").fill("Trabajo Beta editado")
+    form.locator("button[type=submit]").click()
+    assert "Trabajo Beta editado" in page.locator("[data-tasks]").inner_text()
+
+    edited=page.locator("[data-tasks] .workshop-task").filter(has_text="Trabajo Beta editado")
+    edited.locator("[data-toggle]").click()
+    assert "Terminado" in page.locator("[data-tasks]").inner_text()
+    edited=page.locator("[data-tasks] .workshop-task").filter(has_text="Trabajo Beta editado")
+    edited.locator("[data-delete]").click()
+    assert page.locator("[data-tasks]").inner_text().find("Trabajo Beta editado")<0
+    page.locator("[data-undo]").click()
+    assert "Trabajo Beta editado" in page.locator("[data-tasks]").inner_text()
+
+    with page.expect_download() as download:
+        page.locator("[data-export]").click()
+    backup_path=ROOT/"agenda-browser-backup.json"
+    download.value.save_as(backup_path)
+    backup=json.loads(backup_path.read_text())
+    assert backup["format"]=="plegar-agenda" and len(backup["tasks"])==3
+    backup_path.unlink()
+
+    page.evaluate("window.PlegarProduction.mount(document.querySelector('#production'))")
+    assert page.locator("[data-production-list] .workshop-task").count()==3
+    page.locator("[data-production-search]").fill("beta editado")
+    assert page.locator("[data-production-list] .workshop-task").count()==1
+    page.locator("[data-production-search]").fill("")
+    beta=page.locator("[data-production-list] [data-production-id]")
+    beta.select_option("working")
+    stored=json.loads(page.evaluate("localStorage.getItem('plegar-agenda-v1')"))
+    assert next(t for t in stored["tasks"] if t["title"]=="Trabajo Beta editado")["status"]=="working"
+
+    page.evaluate("localStorage.setItem('plegar-agenda-v1','{corrupto')")
+    page.locator("[data-production-refresh]").click()
+    assert page.locator("[data-production-list] [data-production-id]").count()==0
+    assert page.locator(".workshop-status").inner_text().startswith("No se ha podido leer Agenda")
+    assert errors==[],errors
+    browser.close()

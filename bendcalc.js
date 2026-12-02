@@ -88,8 +88,10 @@
       throw Error('Dedo '+id+': '+key+' debe estar entre '+min+' y '+max+' mm.');
      return value;
     };
+    const xCenterMm=measure('xCenterMm',-10000,10000,false);
     return {id,zMm:measure('zMm',-10000,10000),widthZmm:measure('widthZmm',1,500),
-     depthXmm:measure('depthXmm',1,500),retractTravelMm:measure('retractTravelMm',0,500,false)};
+     depthXmm:measure('depthXmm',1,500),retractTravelMm:measure('retractTravelMm',0,500,false),
+     ...(xCenterMm===null?{}:{xCenterMm})};
    });
   }
   if(s.fingerLayoutSource!=null&&typeof s.fingerLayoutSource!=='string')throw Error('El origen de las medidas de los dedos debe ser texto.');

@@ -24,3 +24,27 @@ test('códigos desconocidos y datos inválidos no rompen el informe',()=>{
  assert.match(H.forRow({riskCodes:['NEW_CODE']})[0].action,/diagnóstico técnico/);
  assert.throws(()=>H.forRow(null),/inválida/);
 });
+
+test('resume medidas incompletas por dedo y no confunde capacidad con necesidad de retracción',()=>{
+ const rows=H.forBackgaugeAssessment({
+  individualFingerLayout:{configured:true,zEvaluated:false,measurementReadiness:[
+   {id:'F1',missing:['xCenterMm']},{id:'F2',missing:[]}
+  ],reason:'Contacto Z pendiente'},
+  supportFootprint:{evaluated:false,reason:'Huella no calculada'},
+  retractionAssessment:{evaluated:false,reason:'Recorrido necesario desconocido',perFinger:[
+   {id:'F1',capacityKnown:true,maximumAvailableMm:0,requiredMm:null},
+   {id:'F2',capacityKnown:false,maximumAvailableMm:null,requiredMm:null}
+  ]},
+  z:{evaluated:false,reason:'Datum axial sin validar'}
+ });
+ assert.ok(rows.some(x=>x.title==='Dedo F1 · faltan cotas'));
+ assert.ok(rows.some(x=>x.level==='APOYO Z SIN EVALUAR'));
+ assert.ok(rows.some(x=>x.level==='RETRACCIÓN NO CALCULADA'));
+ assert.ok(rows.some(x=>x.level==='EJE Z SIN EVALUAR'));
+ assert.ok(rows.every(x=>!String(x.action).includes('retracción necesaria: 0')));
+});
+test('dedos no configurados generan lista de mediciones sin inventar posiciones',()=>{
+ const rows=H.forBackgaugeAssessment({individualFingerLayout:{configured:false},retractionAssessment:{evaluated:false},z:{evaluated:false}});
+ assert.ok(rows.some(x=>x.title==='Dedos individuales sin configurar'));
+ assert.ok(rows.every(x=>x.level!=='VERIFICADO'));
+});

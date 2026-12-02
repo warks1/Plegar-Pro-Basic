@@ -73,8 +73,10 @@ Este documento recoge funciones publicadas por los fabricantes como referencia f
 - Cada conjunto requiere indicar el origen de sus medidas. Se rechazan IDs duplicados, cotas obligatorias ausentes y valores fuera de rango.
 - La ficha de la TRUMPF V85 incorpora un editor para añadir/guardar/quitar dedos medidos y conservarlos en el programa activo. La malla 3D posiciona la chapa con el origen Z introducido y representa cada dedo como un prisma separado. Punzón, matriz y alas previas comparten ese sistema Z; el cribado discreto 3D identifica el dedo de cada par de proximidad.
 - El diagnóstico distingue ahora entre dedos configurados y apoyo Z evaluado. Aunque se introduzcan las medidas, el contacto real, la huella de apoyo y la retracción necesaria siguen **sin evaluar** mientras no exista anchura/contorno axial de la pieza y su pose/volumen barrido 3D.
+- El diagnóstico expone por cada ID el recorrido máximo medido (`maximumAvailableMm`) y distingue capacidad desconocida de capacidad medida a 0 mm. `requiredMm` permanece `null` y el estado global `evaluated:false`: no se calcula retracción sin trayectoria de pieza, datum X del dedo y geometría verificada de apoyo/obstáculos.
+- Se añade `xCenterMm` opcional por dedo. Cuando el operario lo mide, la envolvente 3D individual se centra en esa coordenada y utiliza `depthXmm` para dimensionar su profundidad X; si falta el datum, conserva el perfil nominal genérico y lo marca como no evaluado. La sección Y sigue siendo una reconstrucción nominal V85, no CAD certificado.
 - Registrar el recorrido máximo disponible del eje no equivale a calcular cuánto debe retraerse el tope en un pliegue concreto.
-- Pruebas nuevas: validación, persistencia JSON, IDs duplicados, cotas incompletas, límite de 16 dedos y conservación del estado no evaluado en la fase de retirada.
+- Pruebas nuevas: validación, persistencia JSON, IDs duplicados, cotas incompletas, límite de 16 dedos y conservación del estado no evaluado en la fase de retirada, capacidad máxima conocida/desconocida por dedo, distinción entre cero medido y dato ausente, compatibilidad de programas sin datum X y dimensionado de la envolvente cuando el centro X está medido.
 - La interfaz incorpora filas de entrada adaptables a móvil; no precarga números ficticios para la máquina del propietario.
 
 ## Estado técnico comprobado en el código

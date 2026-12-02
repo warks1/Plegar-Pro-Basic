@@ -54,6 +54,8 @@
   if(!Array.isArray(sheet?.vertices)||!Array.isArray(sheet?.segmentStatuses)||!Number.isFinite(sheet.thickness)||sheet.thickness<=0||!Number.isFinite(sheet.width)||sheet.width<=0)throw new Error('Malla de chapa incompleta.');
   if(sheet.vertices.length!==4*(sheet.segmentStatuses.length+1))throw new Error('Estaciones de chapa inconsistentes.');
   const out=[];
+  const z0=Number.isFinite(sheet.zOriginMm)?sheet.zOriginMm:Math.min(...sheet.vertices.map(v=>v.z));
+  const z1=z0+sheet.width;
   for(let i=0;i<sheet.segmentStatuses.length;i++){
    if(sheet.segmentStatuses[i]!=='completed')continue;
    const a=sheet.vertices.slice(i*4,i*4+2),b=sheet.vertices.slice((i+1)*4,(i+1)*4+2);
@@ -62,7 +64,7 @@
    const dx=q.x-p.x,dy=q.y-p.y,l=Math.hypot(dx,dy);
    if(l<1e-7)continue;
    const nx=-dy/l*sheet.thickness/2,ny=dx/l*sheet.thickness/2;
-   out.push({segment:i+1,group:'sheet',z0:0,z1:sheet.width,outline:[{x:p.x+nx,y:p.y+ny},{x:q.x+nx,y:q.y+ny},{x:q.x-nx,y:q.y-ny},{x:p.x-nx,y:p.y-ny}]});
+   out.push({segment:i+1,group:'sheet',z0,z1,outline:[{x:p.x+nx,y:p.y+ny},{x:q.x+nx,y:q.y+ny},{x:q.x-nx,y:q.y-ny},{x:p.x-nx,y:p.y-ny}]});
   }
   return out;
  }

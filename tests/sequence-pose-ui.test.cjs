@@ -10,4 +10,7 @@ test('el visor 3D informa la integridad de longitudes de la pose nominal',()=>{
  assert.match(source,/Longitudes de tramos no activos conservadas en la pose nominal/);
  assert.match(source,/ADVERTENCIA: la pose altera longitudes/);
  assert.match(source,/La conservación geométrica no demuestra apoyo, orientación ni recolocación física/);
+ assert.match(source,/sheetFaceMirroredForMachine/);
+ assert.match(source,/CARA DE MONTAJE NOMINAL VOLTEADA/);
+ assert.match(source,/transferencia física aún no simulada/);
 });

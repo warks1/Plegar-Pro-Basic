@@ -40,6 +40,12 @@ En `tests/sequence-pose-integrity.test.cjs` se añadió una comparación de dire
 
 La primera ejecución encontró un fallo real: al montar B2 después de B1 en el perfil Z, la pose mostraba B1 a +90° cuando debía estar a −90°. Se corrigió `sequence-pose.js`: si el golpe activo es negativo, los pliegues ya realizados se reflejan en la cara nominal de montaje y el golpe activo se mantiene positivo sobre la V. Se expone `sheetFaceMirroredForMachine` y se conserva `physicallyRepositioned=false`. Esto corrige la orientación nominal de las alas previas; NO simula extracción, agarre, giro físico ni recolocación.
 
+## Estado de verificación CI
+- En el SHA `d955c4e0325a0ca5bd86022234db580a934e21d6`, CI de motor terminó con **630/630 pruebas correctas**. Incluía la geometría Stop/Support y la comprobación de que sección 2D y prisma 3D comparten el perfil; todavía no incluía la nueva prueba de dirección firmada.
+- En el SHA `9b29cc196c4279c7d292f7dffce5818088c8d2d3`, CI de navegador terminó correctamente.
+- La primera ejecución de la prueba de dirección firmada, en `92abc0e408870f351d3b685d3f3b77c3428ed5aa`, falló y reveló el giro invertido de un pliegue previo cuando el B activo era negativo.
+- La corrección posterior está en `sequence-pose.js` y en main, pero el SHA actual `4f404d47ea1995a0f6ffb162461e34ba07437922` aún no tiene una ejecución de CI de motor asociada. Por tanto, la nueva prueba de dirección queda **pendiente de reejecución**; no se declara aprobada.
+
 ## Criterios pendientes antes de cerrar
 - CI de motor y navegador en el SHA actual.
 - Verificar que la misma geometría llega a sección, prisma 3D y colisión, y que no hay regresión de la mesa/trancha.

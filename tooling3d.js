@@ -89,8 +89,13 @@
     bodies.splice(2,1);
     for(const finger of individual){
      const half=finger.widthZmm/2;
-     bodies.push({group:'gauge',fingerId:finger.id,outline:vg.finger,
-      z0:finger.zMm-half,z1:finger.zMm+half});
+     const xs=vg.finger.map(p=>p.x),sourceMin=Math.min(...xs),sourceMax=Math.max(...xs);
+     const xDatumEvaluated=Number.isFinite(finger.xCenterMm)&&sourceMax>sourceMin;
+     const outline=xDatumEvaluated?vg.finger.map(p=>({
+      x:finger.xCenterMm+(p.x-(sourceMin+sourceMax)/2)*finger.depthXmm/(sourceMax-sourceMin),y:p.y
+     })):vg.finger;
+     bodies.push({group:'gauge',fingerId:finger.id,xDatumEvaluated,
+      measuredDepthXmm:finger.depthXmm,outline,z0:finger.zMm-half,z1:finger.zMm+half});
     }
    }else bodies[2].outline=vg.finger;
    bodies.push({group:'ram',outline:vg.ram,renderOutline:vg.ramDisplay,z0:vg.z0,z1:vg.z1,renderZ0:-margin,renderZ1:sheet.width+margin});

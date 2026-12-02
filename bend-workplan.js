@@ -49,7 +49,7 @@
     minFlange,radius:row.radius,kFactor:row.kFactor,allowance:row.allowance,deduction:row.deduction,flatCenter:calc.flat===null?null:row.flatCenter,issues};
   });
   return {name:p.name,material:p.material,thickness:p.thickness,width,
-   setup,rows,nominalLength:calc.nominal,flat:calc.flat,estimatedForceKN:review.forceKN,dimensionBasis:calc.dimensionBasis,productionTime,
+   setup,rows,nominalLength:calc.nominal,flat:calc.flat,estimatedForceKN:review.forceKN,dimensionBasis:calc.dimensionBasis,productionTime,productionTimeModel:profile.productionTimeModel||{},
    issues:[...calc.problems,...review.warnings],intersections:review.intersections,
    warning:'Ficha geométrica orientativa. NO CNC / NO APTO PARA FABRICACIÓN. Sin máquina calibrada, radios, colisiones o utillaje real validado.'};
  }
@@ -62,6 +62,9 @@
    ' · Base cotas: '+(plan.dimensionBasis==='outer'?'exterior':plan.dimensionBasis==='inner'?'interior':'tangentes')+' · Fuerza aproximada: '+(plan.estimatedForceKN===null?'no calculable':plan.estimatedForceKN.toFixed(1)+' kN')+
    '. '+(plan.productionTime?.evaluated?'Tiempo estimado por pieza: '+(plan.productionTime.perPieceSeconds/60).toFixed(2)+' min · lote: '+(plan.productionTime.batchSeconds/60).toFixed(2)+' min. ':'Tiempo de producción: NO CONFIGURADO. ')+
    '<b>NO CNC / NO ACEPTACIÓN DE FABRICACIÓN.</b></p>'+
+   '<fieldset class="ed-production-time"><legend>TIEMPOS DE PRODUCCIÓN · DATOS MEDIDOS EN TU TALLER</legend><div class="ed-production-time-grid">'+
+   [['cycleSecondsPerBend','Ciclo máquina por pliegue (s)',0,3600],['handlingSecondsPerBend','Manipulación por pliegue (s)',0,3600],['toolChangeSeconds','Cambio de útiles (s)',0,7200],['toolChangesPerBatch','Cambios de útiles por lote',0,1000],['setupSecondsPerBatch','Preparación del lote (s)',0,86400],['quantity','Unidades del lote',1,1000000]].map(([key,label,min,max])=>'<label>'+label+'<input type="number" min="'+min+'" max="'+max+'" step="any" data-ed-production-time="'+key+'" value="'+(plan.productionTimeModel[key]??'')+'" placeholder="Sin medir"></label>').join('')+
+   '</div><small>Sin los seis valores no se calcula el tiempo. Introduce promedios medidos; el resultado es una estimación de taller, no un tiempo CNC.</small></fieldset>'+
    '<button id="ed-export-workplan" type="button">↓ Exportar hoja de secuencia CSV</button>';
  }
  function field(v){let x=String(v??'');if(/^[\s]*[=+@-]/.test(x)&&typeof v==='string')x="'"+x;return '"'+x.replace(/"/g,'""')+'"';}

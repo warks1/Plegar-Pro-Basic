@@ -135,3 +135,16 @@ test('el ensamblaje completo conserva la banda Z al iniciar la extrusión desde 
   assert.ok(Math.max(...zs)<=1320+margin+1e-8,group+' termina fuera de banda Z');
  }
 });
+
+test('las envolventes genéricas también respetan el datum Z desplazado',()=>{
+ const shifted=scene(profile,1,.7);
+ shifted.machineSetup={...shifted.machineSetup,machineId:'generic-press',
+  sheetZOriginMm:1000,sheetAxialRangeZmm:{minMm:1000,maxMm:1320,sheetZOriginMm:1000},
+  dieHeight:100,tableLeft:120,tableRight:120,ramWidth:2040,ramBottomOffset:155};
+ const measuredSheet=build(shifted,100);
+ const parts=require('../tooling3d.js').prisms(measuredSheet,shifted);
+ for(const part of parts.filter(item=>['table','ram'].includes(item.group))){
+  assert.equal(part.z0,970);
+  assert.equal(part.z1,1350);
+ }
+});

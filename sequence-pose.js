@@ -58,13 +58,27 @@
     status:completed.has(bend)?'realizado':'pendiente',length:profile.segments[bend]});
    hinges.push({bend,point:mapped[bend],status:completed.has(bend)?'realizado':'pendiente'});
   }
+  // Auditoría de conservación de longitudes: los tramos no adyacentes al
+  // pliegue activo deben permanecer rígidos bajo giro y traslación. Los dos
+  // tramos que llegan al arco activo se separan porque incorporan tangencia.
+  const segmentIntegrity=profile.segments.map((expectedMm,index)=>{
+   const actualMm=Math.hypot(mapped[index+1].x-mapped[index].x,mapped[index+1].y-mapped[index].y);
+   const activeAdjacent=index===activeBend-1||index===activeBend;
+   const errorMm=actualMm-expectedMm;
+   return {segment:index+1,expectedMm,actualMm:Math.round(actualMm*1e6)/1e6,
+    errorMm:Math.round(errorMm*1e6)/1e6,activeAdjacent,
+    status:activeAdjacent?'TRANSICION_AL_PLIEGUE_ACTIVO':
+     Math.abs(errorMm)<=1e-5?'LONGITUD_CONSERVADA':'LONGITUD_ALTERADA'};
+  });
+  const rigidSegments=segmentIntegrity.filter(item=>!item.activeAdjacent);
+  const rigidLengthIntegrity=rigidSegments.length===0||rigidSegments.every(item=>item.status==='LONGITUD_CONSERVADA');
   const curve=scene.centerline.map(p=>rotate(p,scene.center,mounting));
   curve[0]=point(scene.wingLeft.x,scene.wingLeft.y);
   curve[curve.length-1]=point(scene.wingRight.x,scene.wingRight.y);
   const contour=[...left.slice().reverse().map(item=>item.to),...curve,...right.map(item=>item.to)];
   return {left:{items:left,hinges:left.map(x=>({bend:x.throughBend,point:x.from,status:x.status})),end:mapped[0]},
    right:{items:right,hinges:right.map(x=>({bend:x.throughBend,point:x.from,status:x.status})),end:mapped.at(-1)},
-   contour,hinges,completed:[...completed],pending:profile.angles.length-completed.size-1,
+   contour,hinges,completed:[...completed],pending:profile.angles.length-completed.size-1,\n   segmentIntegrity,rigidLengthIntegrity,
    mountingAngleDeg:mounting*180/Math.PI,physicallyRepositioned:false,
    note:'Pieza completa reconstruida con giros nominales y bisagras previas agudas. El montaje del B activo se orienta para el dibujo; no anima ni valida la recolocación física.'};
  }

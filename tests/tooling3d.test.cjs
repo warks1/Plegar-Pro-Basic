@@ -98,3 +98,21 @@ test('la extrusión recortada del V85 conserva coordenadas al orientar la chapa 
  assert.equal(gauge.z0,1160-gaugeDepth/2);
  assert.equal(gauge.z1,1160+gaugeDepth/2);
 });
+
+test('el conjunto ensamblado V85 mantiene todos los sólidos visibles en la misma banda Z desplazada',()=>{
+ const V=require('../machine-v85');
+ const measuredProfile={...profile,setup:{...profile.setup,machineId:V.id}};
+ const shifted=scene(measuredProfile,1,.7);
+ shifted.machineSetup={...shifted.machineSetup,sheetZOriginMm:1000,
+  sheetAxialRangeZmm:{minMm:1000,maxMm:1320,sheetZOriginMm:1000}};
+ const measuredSheet=build(shifted,100);
+ const model=assemble(measuredSheet,shifted);
+ const margin=Math.max(8,Math.min(30,measuredSheet.width*.12));
+ for(const group of ['punch','die','gauge','table','ram']){
+  const ids=new Set(model.faces.filter(face=>face.group===group).flatMap(face=>face.ids));
+  const zs=[...ids].map(id=>model.vertices[id].z);
+  assert.ok(zs.length>0,group+' sin geometría visible');
+  assert.ok(Math.min(...zs)>=1000-margin-1e-8,group+' empieza fuera de banda Z');
+  assert.ok(Math.max(...zs)<=1320+margin+1e-8,group+' termina fuera de banda Z');
+ }
+});

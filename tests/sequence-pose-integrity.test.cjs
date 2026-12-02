@@ -42,3 +42,15 @@ test('la auditoría no declara validez física ni aprobación CNC',()=>{
  assert.equal(pose.rigidLengthIntegrity,true);
  assert.match(pose.note,/no anima ni valida la recolocación física/);
 });
+
+test('la pose rechaza índices, progreso y perfiles inconsistentes antes de construir geometría',()=>{
+ const scene=G.scene(part,0,.5);
+ assert.throws(()=>Pose.assemble(part,-1,.5,scene),/Paso de secuencia/);
+ assert.throws(()=>Pose.assemble(part,4,.5,scene),/Paso de secuencia/);
+ assert.throws(()=>Pose.assemble(part,0,-.01,scene),/Progreso/);
+ assert.throws(()=>Pose.assemble(part,0,1.01,scene),/Progreso/);
+ assert.throws(()=>Pose.assemble({...part,sequence:[1,1,4,3]},0,.5,scene),/una sola vez/);
+ assert.throws(()=>Pose.assemble({...part,segments:[60,85]},0,.5,scene),/Perfil incompleto/);
+ assert.throws(()=>Pose.assemble({...part,segments:[60,85,0,85,60]},0,.5,scene),/longitudes/);
+ assert.throws(()=>Pose.assemble(part,0,.5,{...scene,center:{x:NaN,y:0}}),/Escena incompleta/);
+});

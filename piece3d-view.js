@@ -113,7 +113,7 @@
    'Referencia de lado de apoyo no disponible.';
   const gaugeSeatText=gauge?.mode==='support'?
    (gauge.supportSeat2d?.evaluated?
-    (gauge.supportSeat2d.seated?'Support 2D: repisa y contrahuella en contacto nominal.':
+    (gauge.supportSeat2d.seated?'Sección Support 2D: repisa y contrahuella en contacto; aún no vinculado al segmento seleccionado.':
      'Support 2D: NO se confirma asiento completo en repisa y contrahuella.') :
     'Support 2D: asiento no evaluado.') :
    'Stop 1: se utiliza cara frontal; no aplica asiento en repisa.';

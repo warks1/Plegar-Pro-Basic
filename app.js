@@ -166,7 +166,7 @@ function renderModule(name){
     '<div id="tool-dxf-panel" aria-label="Importar perfiles reales DXF de utillaje"></div>'+
     
     '<details class="mfg-internal" open><summary>Utillaje WILA–TRUMPF, AMADA–PROMECAM y adaptadores · catálogo</summary>'+
-    '<p>Incluye las cotas legibles de las páginas MECOS WILA–TRUMPF 45–55, AMADA–PROMECAM 13–41 y adaptadores 4/82 fotografiadas. Selecciona un punzón o matriz para cargarlo en el programa y verlo en Simulación 2D/3D. Los útiles con geometría insuficientemente acotada quedan como ficha documental. Las siluetas reconstruidas no son CAD del fabricante ni validación de colisiones.</p>'+
+    '<p>Incluye las cotas legibles de las páginas MECOS WILA–TRUMPF 45–55, AMADA–PROMECAM 13–41 y adaptadores 4/82 fotografiadas. Selecciona un punzón o matriz para cargarlo en el programa y verlo en Simulación 2D/3D. Los útiles con geometría insuficientemente acotada quedan como ficha documental. Las siluetas reconstruidas no son CAD del fabricante ni validación de colisiones. Para la TRUMPF V85, la compatibilidad de amarre, altura de montaje, longitud útil, tonelaje y adaptadores de cada referencia sigue SIN EVALUAR; elegir una herramienta aquí solo carga su geometría nominal.</p>'+
     '<label class="catalog-search">Buscar referencia, V, altura o fabricante<input type="search" data-catalog-search placeholder="Ejemplo: 22.312, V16, H74…"></label><p data-catalog-count role="status"></p><div class="module-tiles">'+[...lib.PUNCHES,...lib.DIES,...(lib.ACCESSORIES||[])].map(tool=>
      '<div class="module-tile" data-catalog-tool="'+escapeHtml(tool.id)+'">'+window.PlegarCatalogToolView.cardArt(tool)+'<strong>'+escapeHtml(tool.name)+'</strong><p>'+escapeHtml(lib.details(tool))+
      '</p>'+(tool.kind==='punch'||tool.kind==='die'?'<button type="button" class="catalog-view3d-action" data-tool3d-open="'+escapeHtml(tool.id)+'">Girar / voltear 3D · '+escapeHtml(tool.code||tool.id)+'</button><button type="button" class="catalog-export-cad" data-tool-cad-open="'+escapeHtml(tool.id)+'">Plano acotado · DXF / SVG / JSON</button><button type="button" data-tool-set="'+tool.kind+':'+tool.id+'">Cargar '+(tool.kind==='die'?'matriz':'punzón')+' en el programa</button>':'<small>Referencia de catálogo · cotas/contorno insuficientes para simular</small>')+'</div>').join('')+'</div></details><details><summary>Otras familias documentales · esquemas genéricos</summary><div id="manufacturer-catalog" aria-label="Familias documentales"></div></details>';
@@ -333,7 +333,7 @@ document.addEventListener('click',event=>{
    const done=kind==='die'?window.PlegarEditor2D.setDie(id):window.PlegarEditor2D.setPunch(id);
    if(!done)throw Error('No fue posible actualizar el programa.');
    switchScreen('Programación 2D');
-   toast('Herramienta paramétrica '+tool.name+' aplicada; verificación física pendiente.');
+   toast('Referencia nominal '+tool.name+' cargada. Compatibilidad de amarre y montaje con la TRUMPF V85: SIN EVALUAR. No usar como autorización CNC.');
   }catch(error){toast(error.message);}
   return;
  }

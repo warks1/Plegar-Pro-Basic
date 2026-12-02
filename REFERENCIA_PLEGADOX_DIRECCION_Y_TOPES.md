@@ -35,6 +35,9 @@ Commits:
 - `8e95d2f3050caf579064dc2b617517ae1858b1b5` — API de caras de contacto.
 - `4a9162d08beaeecfee7c6fd70345941bd54ce7a6` — pruebas geométricas.
 
+## Regresión de dirección añadida
+En `tests/sequence-pose-integrity.test.cjs` se ha añadido una comparación de direcciones de alas, no solo de longitudes. Recorre L, U, Z y Omega (incluidos órdenes mixtos), en cinco fases de cada golpe, y compara cada giro local de la pose completa con el ángulo firmado del plano y el signo de montaje de la escena. Esta prueba debe pasar en CI antes de dar por buena la corrección de orientación.
+
 ## Criterios pendientes antes de cerrar
 - CI de motor y navegador en el SHA actual.
 - Verificar que la misma geometría llega a sección, prisma 3D y colisión, y que no hay regresión de la mesa/trancha.

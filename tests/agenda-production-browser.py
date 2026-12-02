@@ -28,6 +28,7 @@ with sync_playwright() as p:
     page.locator("[data-new]").click()
 
     form.locator("[name=title]").fill("Trabajo Beta")
+    form.locator("[name=date]").fill("2028-05-10")
     form.locator("[name=time]").fill("09:00")
     form.locator("[name=operator]").fill("Ana")
     form.locator("button[type=submit]").click()
@@ -35,6 +36,7 @@ with sync_playwright() as p:
     page.locator("[data-new]").click()
 
     form.locator("[name=title]").fill("Trabajo sin asignar")
+    form.locator("[name=date]").fill("2028-05-10")
     form.locator("[name=time]").fill("08:30")
     form.locator("[name=operator]").fill("")
     form.locator("button[type=submit]").click()

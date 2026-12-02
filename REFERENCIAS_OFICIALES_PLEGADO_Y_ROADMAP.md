@@ -110,3 +110,20 @@ Cada mejora de geometría debe incorporar una prueba de regresión reproducible,
 - La vista de ciclo 2D muestra el estado de cada operación para que el operario distinga lo detectado nominalmente de lo que sigue sin calcular.
 - La lista es un diagnóstico de trabajo pendiente; no simula agarres, trayectorias, giro, apoyo ni recolocación. No modifica `physicallyValidated=false` ni `cncApproved=false`.
 - Pruebas de regresión: `tests/fold-kinematics.test.cjs` comprueba tanto los disparadores nominales como el caso sin disparadores, donde las maniobras permanecen indeterminadas.
+
+
+### Benchmark ampliado: utilidades y flujo de taller
+
+Documentación oficial consultada:
+- Cybelec VisiTouch 2D/MX: programación con interfaz similar al CNC, secuencia manual/automática, selección de útiles, simulación y comprobación de colisiones; MX añade importación/desplegado 3D, posicionamiento de dedos por ejes, cálculo automático de retracción, tiempo de producción y comprobación de viabilidad. Referencias: https://cybelec.ch/es/visitouch-sin-conexion/ y https://cybelec.ch/es/visitouch-mx-sin-conexion/
+- TRUMPF TecZone Bend: propuesta automática desde datos 2D/3D, recomendación de pinza, edición sencilla de secuencia, comprobación de colisiones en tiempo real y optimización de preparación de útiles. Referencia: https://www.trumpf.com/es_ES/productos/software/software-de-programacion/teczone-bend/
+- LVD CADMAN-B: desplegado basado en interfaz de plegado y datos de utillaje, secuencias, herramientas y topes automáticos, predoblez, engargolado, optimización por pieza/lote y simulación 3D. Referencia: https://www.lvdgroup.com/es/software/cadman-b
+- Bystronic BySoft CAM: configuración y comprobación de secuencias, rotación independiente de pieza y útiles, planes de preparación, optimización y verificación de topes, ayudas contextuales y cálculo de tiempo. Manual oficial: https://bystronic-mediacenter.picturepark.com/v/a7szE377/
+
+#### Estimación de tiempo basada en mediciones del taller
+
+`bend-workplan.js` incorpora `estimateProductionTime` y admite `productionTimeModel` en el perfil. Los parámetros son tiempo de ciclo por pliegue, manipulación por pliegue, cambio de útil, número de cambios por lote, preparación del lote y cantidad.
+- Si falta un parámetro, el tiempo queda como `NO CONFIGURADO`; no se inventan velocidades ni tiempos de máquina.
+- Si están todos los parámetros, se informa tiempo estimado por pieza y por lote, separando conformado/manipulación, cambios y preparación.
+- La fuente se identifica como medición introducida por el taller. No equivale al cálculo de tiempo CNC del fabricante ni está validada contra la máquina.
+- El CSV incluye el estado y los segundos estimados para que puedan revisarse y compararse con tiempos reales.

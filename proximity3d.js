@@ -73,7 +73,7 @@
   const strips=completedPrisms(sheet),tools=T.prisms(sheet,scene),pairs=[];
   for(const strip of strips)for(const tool of tools){
    const mm=volumeGap(strip,tool);
-   pairs.push({segment:strip.segment,tool:tool.group,mm,status:mm<=EPS?'solapamiento nominal':mm<nearMm?'proximidad nominal':'separado en modelo'});
+   pairs.push({segment:strip.segment,tool:tool.group,fingerId:tool.fingerId||null,mm,status:mm<=EPS?'solapamiento nominal':mm<nearMm?'proximidad nominal':'separado en modelo'});
   }
   pairs.sort((a,b)=>a.mm-b.mm);
   const minimum=pairs[0]||null;

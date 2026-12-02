@@ -34,7 +34,9 @@
   return {name,radius,thickness,angle,kFactor,lead,tail,opening,width,direction,mode,hits,pitchLimit,
    material:String(input.material||'Sin especificar').slice(0,100),punch:String(input.punch||'').slice(0,100),die:String(input.die||'').slice(0,100),
    neutralRadius,arcLength,flatLength:lead+arcLength+tail,pitch,increment:sign*increment,rows,warnings,
-   note:'Plan geométrico de marcas y giros. La recuperación elástica, la penetración Y y la recolocación del tope requieren ajuste de máquina.'};
+   model:'POLIGONAL_IDEALIZADO',physicallyValidated:false,cncApproved:false,
+   limitations:['No simula deformación plástica ni recuperación elástica del material.','No predice el radio final real, penetración Y, fuerza, apoyo ni recolocación del tope.','Las posiciones son marcas geométricas sobre el desarrollo; no son cotas X ni órdenes CNC.'],
+   note:'Modelo poligonal idealizado de marcas y giros. No simula deformación plástica ni certifica el radio final; recuperación elástica, penetración Y y recolocación del tope requieren ajuste y prueba de máquina.'};
  }
  function inputOf(plan){return Object.fromEntries(['name','radius','thickness','angle','kFactor','lead','tail','opening','width','direction','mode','hits','pitchLimit','material','punch','die'].map(k=>[k,plan[k]]));}
  function points(plan,progress=plan.hits){

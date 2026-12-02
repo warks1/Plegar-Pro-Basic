@@ -46,3 +46,13 @@ test('Planos: rechaza identificadores desmesurados en manifiestos ZIP',async()=>
  const bytes=new Uint8Array(await zip.arrayBuffer());
  assert.throws(()=>C.readPlanBackup(bytes),/Estructura de copia Plegar Pro no válida/);
 });
+
+test('Planos: copia admite hasta 150 carpetas aunque solo contenga un plano',async()=>{
+ const manifest={type:'plegar-pro-planos-backup',version:1,archiveId:'backup-folders',
+  folders:Array.from({length:150},(_,i)=>({id:'f'+i,name:'Cliente '+i})),
+  documents:[{id:'p',folderId:'f0',name:'P.pdf',originalName:'P.dxf',pdfFile:'PDF_p.bin',originalFile:'ORIGINAL_p.bin'}]};
+ const zip=await C.makeZip([{name:'PDF_p.bin',data:new Blob(['%PDF-1.4'])},
+  {name:'ORIGINAL_p.bin',data:new Blob(['dxf'])},{name:'PlegarPro-Backup.json',data:new Blob([JSON.stringify(manifest)])}]);
+ const backup=C.readPlanBackup(new Uint8Array(await zip.arrayBuffer()));
+ assert.equal(backup.folders.length,150);
+});

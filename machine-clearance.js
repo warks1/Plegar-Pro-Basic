@@ -86,7 +86,7 @@
    return {dieHeight:scene.dieHeight??null,tableGap:null,possibleTableContact:false,
     possibleRamContact:false,hits:[],unknown:[],rects:[],details:[],
     alerts:['Chapa no presentada durante el traslado X: colisiones de chapa no evaluables en esta fase.'],
-    evaluated:false,sheetPresented:false,physicallyValidated:false,cncApproved:false,geometryVerified:false};
+    evaluated:false,evaluationScope:'NOT_EVALUATED_SHEET_REMOVED',sheetPresented:false,physicallyValidated:false,cncApproved:false,geometryVerified:false};
   }
   const V=typeof module==='object'&&module.exports?require('./machine-v85.js'):window.PlegarMachineV85;
   if(V.selected(scene.machineSetup)){
@@ -103,7 +103,7 @@
    return {evaluated:true,dieHeight:scene.dieHeight,tableGap:null,possibleTableContact:hits.some(h=>h.id==='mesa'),
     possibleRamContact:hits.some(h=>h.id==='estructura-superior'),hits,unknown,rects:[],details:scan.checked,
     alerts:[...constraints,...hits.map(h=>h.component+': posible interferencia de sección'),...unknown],
-    physicallyValidated:false,cncApproved:false,geometryVerified:false,machineId:V.id};
+    evaluationScope:'2D_SECTION_PROJECTION',physicallyValidated:false,cncApproved:false,geometryVerified:false,machineId:V.id};
   }
   const env=envelope(profile,scene),pieces=segments(scene),alerts=[],hits=[];
   let possibleTableContact=false,possibleRamContact=false,tableGap=null;
@@ -139,16 +139,18 @@
   alerts.push('Sin CAD de fabricante, inversión/recolocación, deformación elástica, sólidos de amarre o trayectoria continua verificada.');
   return {evaluated:true,dieHeight:env.config.dieHeight,tableGap,possibleTableContact,possibleRamContact,
    hits:hits.slice(0,24),unknown:env.unknown,rects:env.rects,alerts:[...new Set(alerts)],details:[],
-   physicallyValidated:false,cncApproved:false,geometryVerified:false};
+   evaluationScope:'2D_NOMINAL_ENVELOPE',physicallyValidated:false,cncApproved:false,geometryVerified:false};
  }
  function sweep(profile,orderIndex,{intervals=4}={}){
   if(!Number.isInteger(intervals)||intervals<2||intervals>20)throw Error('Muestreo de máquina fuera de rango.');
   const K=typeof module==='object'&&module.exports?require('./fold-kinematics.js'):window.PlegarFoldKinematics;
-  const events=[],allAlerts=[],unknown=new Set();
-  let table=false,ram=false,minimumGap=null,nonEvaluatedFrames=0;
+  const events=[],allAlerts=[],unknown=new Set(),scopeCounts={};
+  let table=false,ram=false,minimumGap=null,nonEvaluatedFrames=0,incompleteGeometryFrames=0;
   for(let i=0;i<=intervals;i++){
    const t=i/intervals,scene=K.frame(profile,orderIndex,t).scene,scan=inspect(profile,scene);
    if(scan.evaluated===false){nonEvaluatedFrames++;continue;}
+   scopeCounts[scan.evaluationScope||'SCOPE_UNSPECIFIED']=(scopeCounts[scan.evaluationScope||'SCOPE_UNSPECIFIED']||0)+1;
+   if(scan.geometryVerified!==true)incompleteGeometryFrames++;
    table ||= scan.possibleTableContact;
    ram ||= scan.possibleRamContact;
    if(scan.tableGap!==null)minimumGap=minimumGap===null?scan.tableGap:Math.min(minimumGap,scan.tableGap);
@@ -157,6 +159,7 @@
    scan.alerts.forEach(x=>{if(!allAlerts.includes(x))allAlerts.push(x)});
   }
   return {frames:intervals+1,evaluatedFrames:intervals+1-nonEvaluatedFrames,nonEvaluatedFrames,
+   incompleteGeometryFrames,evaluationScope:'DISCRETE_2D_NOMINAL',scopeCounts,geometryVerified:false,
    possibleTableContact:table,possibleRamContact:ram,
    tableGap:minimumGap,events,unknown:[...unknown],alerts:allAlerts,
    physicallyValidated:false,cncApproved:false,continuousSweep:false,

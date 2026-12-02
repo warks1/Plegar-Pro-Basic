@@ -38,3 +38,11 @@ test('Planos: rechaza rutas peligrosas y archivos PDF ausentes en copias ZIP',as
 });
 
 test('Planos: ZIP admite 301 entradas para respaldar 150 planos y su manifiesto',async()=>{const files=Array.from({length:301},(_,i)=>({name:'file-'+i+'.bin',data:new Blob(['x'])}));const zip=await C.makeZip(files);const parsed=C.readStoredZip(new Uint8Array(await zip.arrayBuffer()));assert.equal(parsed.size,301);});
+
+test('Planos: rechaza identificadores desmesurados en manifiestos ZIP',async()=>{
+ const manifest={type:'plegar-pro-planos-backup',version:1,archiveId:'x'.repeat(129),
+  folders:[{id:'f',name:'Cliente'}],documents:[{id:'p',folderId:'f',name:'P.pdf',originalName:'P.dxf',pdfFile:'PDF_p.bin',originalFile:'ORIGINAL_p.bin'}]};
+ const zip=await C.makeZip([{name:'PlegarPro-Backup.json',data:new Blob([JSON.stringify(manifest)])}]);
+ const bytes=new Uint8Array(await zip.arrayBuffer());
+ assert.throws(()=>C.readPlanBackup(bytes),/Estructura de copia Plegar Pro no válida/);
+});

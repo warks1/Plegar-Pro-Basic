@@ -93,3 +93,12 @@ Este documento recoge funciones publicadas por los fabricantes como referencia f
 ## Criterio de aceptación para futuras mejoras
 
 Cada mejora de geometría debe incorporar una prueba de regresión reproducible, conservar los datos de entrada, identificar las dimensiones desconocidas y mantener `physicallyValidated=false` y `cncApproved=false` mientras no exista una validación real de máquina, útiles, ejes y proceso. Una advertencia aceptada por el operario debe seguir visible en el historial.
+
+### Trazabilidad del alcance del cribado de máquina
+
+- `machine-clearance.js` separa tres conceptos: que una inspección se haya ejecutado (`evaluated`), el alcance geométrico inspeccionado (`evaluationScope`) y que la geometría completa esté verificada (`geometryVerified`). No son estados equivalentes.
+- En la TRUMPF V85, `evaluationScope:'2D_SECTION_PROJECTION'` indica que se ha ejecutado la inspección de la sección proyectada 2D; no significa que estén modelados los rebajes de amarre, el bastidor, los dedos en Z ni la trayectoria de chapa.
+- En configuraciones genéricas, `evaluationScope:'2D_NOMINAL_ENVELOPE'` indica que se han comparado alas con las envolventes rectangulares nominales construidas a partir de cotas introducidas.
+- Si la chapa está retirada, `evaluated:false` y `evaluationScope:'NOT_EVALUATED_SHEET_REMOVED'` dejan claro que no se ha ejecutado la inspección de chapa en esa fase.
+- `machine-clearance.sweep()` agrega `scopeCounts`, `incompleteGeometryFrames` y `evaluationScope:'DISCRETE_2D_NOMINAL'`. El número de fotogramas inspeccionados no debe confundirse con fotogramas de geometría completa ni con un barrido continuo.
+- Todas estas salidas mantienen `geometryVerified:false`, `physicallyValidated:false` y `cncApproved:false`. Las nuevas pruebas comprueban alcance, recuento y persistencia de los límites.

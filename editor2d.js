@@ -112,7 +112,8 @@ function renderDimensionTable(){
    '<td data-label="Tope X B'+bend+'">'+(hasBend?'<input data-ed-bend-gauge="'+i+'" type="number" min="1" max="10000" step="0.1" inputmode="decimal" placeholder="Según ala contigua" value="'+(state.setup.backgaugeByBend?.[i]??'')+'" aria-label="Tope X B'+bend+'; vacío usa modo automático o X manual">':'—')+'</td>'+
    '<td data-label="Tope Z B'+bend+'">'+(hasBend?'<input data-ed-bend-gauge-z="'+i+'" type="number" min="-10000" max="10000" step="0.1" inputmode="decimal" placeholder="Sin definir" value="'+(state.setup.backgaugeZByBend?.[i]??'')+'" aria-label="Tope Z B'+bend+' en mm; coordenada axial nominal">':'—')+'</td>'+
     '<td data-label="Dedo de tope B'+bend+'">'+(hasBend?'<select data-ed-bend-stop="'+i+'" aria-label="Tipo de tope del pliegue B'+bend+'"><option value=""'+(state.setup.backgaugeModeByBend?.[i]==null?' selected':'')+'>General</option><option value="stop"'+(state.setup.backgaugeModeByBend?.[i]==='stop'?' selected':'')+'>Tope 1 · Stop</option><option value="support"'+(state.setup.backgaugeModeByBend?.[i]==='support'?' selected':'')+'>Tope 2 · Support</option></select>':'—')+'</td>'+
-    '<td data-label="Orden">'+(hasBend?'<select data-ed-program-position="'+bend+'" aria-label="Orden del pliegue '+bend+'">'+state.sequence.map((id,j)=>'<option value="'+(j+1)+'"'+(id===bend?' selected':'')+'>Paso '+(j+1)+'</option>').join('')+'</select>':'—')+'</td>'+
+    '<td data-label="Dedos asignados B'+bend+'">'+(hasBend?(Array.isArray(state.setup.backgaugeFingers)&&state.setup.backgaugeFingers.length?'<select multiple size="2" data-ed-bend-fingers="'+i+'" aria-label="Dedos asignados al pliegue B'+bend+'">'+state.setup.backgaugeFingers.map(f=>'<option value="'+esc(f.id)+'"'+(state.setup.backgaugeFingerIdsByBend?.[i]?.includes(f.id)?' selected':'')+'>'+esc(f.id)+'</option>').join('')+'</select>':'Configura dedos individuales'):'—')+'</td>'+
+   '<td data-label="Orden">'+(hasBend?'<select data-ed-program-position="'+bend+'" aria-label="Orden del pliegue '+bend+'">'+state.sequence.map((id,j)=>'<option value="'+(j+1)+'"'+(id===bend?' selected':'')+'>Paso '+(j+1)+'</option>').join('')+'</select>':'—')+'</td>'+
    '<td class="ed-dim-sum" data-label="Posición nominal">'+fmt(accumulated)+' mm</td></tr>';
  }).join('');
  const total=$('#ed-dimensions-total');
@@ -267,7 +268,7 @@ function layout(){return `<section class="editor2d" aria-label="Editor de progra
  <div class="ed-dimensions-heading"><strong>MEDIDAS DE LA PIEZA · EDITAR TRAMOS Y PLIEGUES</strong><span id="ed-dimensions-total"></span></div><div class="ed-new-piece-top"><button type="button" id="ed-create-piece">＋ Crear nueva pieza · configurar medidas y pliegues</button></div><div class="ed-library-buttons"><button type="button" id="ed-edit-piece">✎ Editar pieza actual</button><button type="button" id="ed-my-pieces">▤ Mis piezas</button><button type="button" id="ed-save-library">Guardar en Mis piezas</button></div>
  <p>Introduce los grados SIN teclear el signo negativo: selecciona ↑ Arriba (+) o ↓ Abajo (−). Toca los pliegues en el orden deseado. El sentido y la secuencia se comparten con 2D/3D. El volteo físico de la chapa aún no se representa.</p>
  <div class="ed-dimensions-scroll" role="region" tabindex="0" aria-label="Tabla editable de medidas de plegado; desplazamiento horizontal en móvil">
- <table class="ed-dimensions-table"><thead><tr><th>Tramo</th><th>Longitud (mm)</th><th>Pliegue</th><th>Grados y sentido (↑/↓)</th><th>Ri local (mm)</th><th>K local</th><th>Tope X B (mm)</th><th>Tope Z B (mm)</th><th>Tipo tope B</th><th>Orden</th><th>Posición acumulada*</th></tr></thead><tbody id="ed-dimensions-body"></tbody></table></div>
+ <table class="ed-dimensions-table"><thead><tr><th>Tramo</th><th>Longitud (mm)</th><th>Pliegue</th><th>Grados y sentido (↑/↓)</th><th>Ri local (mm)</th><th>K local</th><th>Tope X B (mm)</th><th>Tope Z B (mm)</th><th>Tipo tope B</th><th>Dedos asignados B</th><th>Orden</th><th>Posición acumulada*</th></tr></thead><tbody id="ed-dimensions-body"></tbody></table></div>
  <p class="ed-dimensions-foot">Ri/K, X, Z y tipo Stop/Support por B: deja vacío o General para heredar el valor general. Z exige indicar su origen en los parámetros del tope. Se asocian al B, nunca al número de paso. Debes verificar el radio con una probeta. *Posición acumulada: suma de tramos introducidos, no medida real del desarrollo. Ángulo positivo/negativo indica el sentido nominal; la reorientación de la chapa no está validada.</p>
  <div class="ed-dimensions-actions"><button type="button" id="ed-dim-add">＋ Añadir tramo / pliegue</button><button type="button" id="ed-dim-remove">− Quitar último tramo</button><button type="button" id="ed-dim-view">Ver pliegues en el dibujo ↓</button></div>
  </section>
@@ -346,6 +347,17 @@ if(el.id==='ed-table-left'){if(el.value.trim()===''){edit(d=>{d.setup.tableLeft=
   return;
  }
  if(el.id==='ed-thickness'){const v=readNumber(el,.1,100);if(v!==null)edit(d=>{d.thickness=v;});return;}
+ if(el.matches('[data-ed-bend-fingers]')){
+  const i=Number(el.dataset.edBendFingers);
+  if(!Number.isInteger(i)||i<0||i>=state.angles.length)return;
+  const ids=Array.from(el.selectedOptions).map(option=>option.value);
+  edit(d=>{
+   if(!d.setup.backgaugeFingerIdsByBend)d.setup.backgaugeFingerIdsByBend=d.angles.map(()=>null);
+   d.setup.backgaugeFingerIdsByBend[i]=ids.length?ids:null;
+  });
+  inform('B'+(i+1)+': dedos '+(ids.join(', ')||'sin asignar')+'. Asignación nominal: no demuestra apoyo, contacto ni retracción.');
+  return;
+ }
  if(el.matches('[data-ed-bend-stop]')){
   const i=Number(el.dataset.edBendStop);
   if(!Number.isInteger(i)||i<0||i>=state.angles.length)return;
@@ -467,8 +479,8 @@ function actions(event){
  case 'ed-plan-sim2d':if(planConfiguredId===planReference?.id)window.PlegarApp?.switchScreen('Simulación 2D');return;
  case 'ed-plan-sim3d':if(planConfiguredId===planReference?.id)window.PlegarApp?.switchScreen('Simulación 3D');return;
  case 'ed-dim-view':$('#ed-svg')?.scrollIntoView({behavior:'smooth',block:'center'});return;
- case 'ed-dim-add':case 'ed-add': if(state.segments.length>=G.MAX_SEGMENTS){inform('Máximo 24 tramos.');return;}edit(d=>{d.segments.push(60);d.angles.push(90);d.sequence.push(d.sequence.length+1);if(d.bendOverrides)d.bendOverrides.push({radius:null,kFactor:null});if(d.setup.backgaugeByBend)d.setup.backgaugeByBend.push(null);if(d.setup.backgaugeZByBend)d.setup.backgaugeZByBend.push(null);if(d.setup.backgaugeModeByBend)d.setup.backgaugeModeByBend.push(null);});break;
- case 'ed-dim-remove':case 'ed-remove': if(state.segments.length<=2)return;edit(d=>{d.segments.pop();d.angles.pop();d.sequence=d.sequence.filter(id=>id<=d.angles.length);if(d.bendOverrides)d.bendOverrides.pop();if(d.setup.backgaugeByBend)d.setup.backgaugeByBend.pop();if(d.setup.backgaugeZByBend)d.setup.backgaugeZByBend.pop();if(d.setup.backgaugeModeByBend)d.setup.backgaugeModeByBend.pop();});break;
+ case 'ed-dim-add':case 'ed-add': if(state.segments.length>=G.MAX_SEGMENTS){inform('Máximo 24 tramos.');return;}edit(d=>{d.segments.push(60);d.angles.push(90);d.sequence.push(d.sequence.length+1);if(d.bendOverrides)d.bendOverrides.push({radius:null,kFactor:null});if(d.setup.backgaugeByBend)d.setup.backgaugeByBend.push(null);if(d.setup.backgaugeZByBend)d.setup.backgaugeZByBend.push(null);if(d.setup.backgaugeModeByBend)d.setup.backgaugeModeByBend.push(null);if(d.setup.backgaugeFingerIdsByBend)d.setup.backgaugeFingerIdsByBend.push(null);});break;
+ case 'ed-dim-remove':case 'ed-remove': if(state.segments.length<=2)return;edit(d=>{d.segments.pop();d.angles.pop();d.sequence=d.sequence.filter(id=>id<=d.angles.length);if(d.bendOverrides)d.bendOverrides.pop();if(d.setup.backgaugeByBend)d.setup.backgaugeByBend.pop();if(d.setup.backgaugeZByBend)d.setup.backgaugeZByBend.pop();if(d.setup.backgaugeModeByBend)d.setup.backgaugeModeByBend.pop();if(d.setup.backgaugeFingerIdsByBend)d.setup.backgaugeFingerIdsByBend.pop();});break;
  case 'ed-undo':history('undo');break;
  case 'ed-redo':history('redo');break;
  case 'ed-up':case 'ed-down':{

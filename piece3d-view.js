@@ -106,8 +106,19 @@
    }
   }
   const min=audit?.minimum;
+  const gauge=s.interferences?.backgaugeAssessment||null;
+  const gaugeRef=gauge?.supportReference;
+  const gaugeReferenceText=gaugeRef?
+   `Referencia nominal B${gaugeRef.bend}: ${gaugeRef.label}; ${gaugeRef.freeEdge?'canto libre':'tramo interior, apoyo no presumido'}.`:
+   'Referencia de lado de apoyo no disponible.';
+  const gaugeSeatText=gauge?.mode==='support'?
+   (gauge.supportSeat2d?.evaluated?
+    (gauge.supportSeat2d.seated?'Support 2D: repisa y contrahuella en contacto nominal.':
+     'Support 2D: NO se confirma asiento completo en repisa y contrahuella.') :
+    'Support 2D: asiento no evaluado.') :
+   'Stop 1: se utiliza cara frontal; no aplica asiento en repisa.';
   const transferPendingText='NO EVALUADO: el pliegue negativo requiere retirada, volteo/recolocación y apoyo que todavía no están modelados. No se emite un resultado de colisión contra el tope ni contra la máquina.';
-  c.host.querySelector('.p3-clearance').textContent=negativeTransferPending?transferPendingText:`${audit.status}. Alas previas representadas: ${audit.priorBends.length} pliegues; tramos ilustrativos realizados ${audit.counts.completed}, pendientes ${audit.counts.pending}. ${min?`Separación plana mínima estimada: ${min.gap.toFixed(2)} mm frente a ${min.component} (${min.side}).`:'Sin medición de alas previas para este paso.'} Alertas geométricas: ${audit.warningCount}. NO valida colisiones 3D.`;
+  c.host.querySelector('.p3-clearance').textContent=negativeTransferPending?`${transferPendingText} ${gaugeReferenceText} ${gaugeSeatText}`:`${audit.status}. Alas previas representadas: ${audit.priorBends.length} pliegues; tramos ilustrativos realizados ${audit.counts.completed}, pendientes ${audit.counts.pending}. ${min?`Separación plana mínima estimada: ${min.gap.toFixed(2)} mm frente a ${min.component} (${min.side}).`:'Sin medición de alas previas para este paso.'} ${gaugeReferenceText} ${gaugeSeatText} Alertas geométricas: ${audit.warningCount}. NO valida colisiones 3D.`;
   const proximityText=spatial?.minimum?`Mínimo estimado: ${spatial.minimum.mm.toFixed(2)} mm (${spatial.minimum.tool}, segmento ${spatial.minimum.segment}).`:'Sin evaluación espacial aplicable.';
   c.host.querySelector('.p3-proximity3d').textContent=negativeTransferPending?transferPendingText:`CRIBADO DE PRISMAS 3D NOMINALES (${p.setup.punch} / ${p.setup.die}) · ${spatial.verdict}. Tramos anteriores: ${spatial.evaluatedSegments}; pares evaluados: ${spatial.checkedPairs}. ${proximityText} NO acredita ausencia de colisiones ni sustituye datos CAD de herramientas.`;
   const sweep=c.scan;

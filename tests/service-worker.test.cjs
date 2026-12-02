@@ -64,7 +64,7 @@ function harness() {
 test('installs an offline page and cache version v132', async () => {
   const h = harness();
   await h.trigger('install');
-  assert.ok(h.stores.has('plegar-pro-visual-v132-approved-splash'));
+  assert.ok(h.stores.has('plegar-pro-visual-v133-industrial-ui'));
   assert.ok(await h.caches.match(home));
   assert.ok(await h.caches.match(scope+'machine-references.js'),'Ficha de máquina disponible sin conexión');
   assert.ok(await h.caches.match(scope+'production-view.js'),'Producción local disponible sin conexión');

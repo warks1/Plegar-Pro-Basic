@@ -68,8 +68,19 @@
   const turnoverRequired=scene.turn<0;
   const nominalTriggerDetected=hasTravel||turnoverRequired;
   const physicalAxis=turnoverRequired?'Requiere volteo o recolocación de chapa no calculada':'Orientación de chapa nominal ilustrativa';
+  // Desglosar la maniobra en operaciones físicas independientes. El estado
+  // nominal sólo detecta disparadores; ninguna operación manual se da por hecha.
+  const trigger=nominalTriggerDetected?true:null;
+  const transferOperations=[
+   {id:'retirada',label:'Retirada de chapa',required:trigger,evaluated:false,status:trigger===true?'REQUERIDA_NOMINAL_NO_SIMULADA':'NO_DETERMINADA',reason:'No se calcula cómo se libera la chapa de los útiles.'},
+   {id:'agarre',label:'Agarre y sujeción',required:null,evaluated:false,status:'NO_EVALUADA',reason:'No hay modelo de manos, pinza ni puntos de agarre.'},
+   {id:'trayectoria',label:'Trayectoria libre',required:null,evaluated:false,status:'NO_EVALUADA',reason:'No se calcula un recorrido 3D ni sus holguras.'},
+   {id:'volteo',label:'Volteo de chapa',required:turnoverRequired?true:null,evaluated:false,status:turnoverRequired?'REQUERIDO_NOMINAL_NO_SIMULADO':'NO_DETERMINADO',reason:turnoverRequired?'El signo del pliegue activa un posible volteo; el giro físico no está simulado.':'No se deduce que no haga falta girar la pieza.'},
+   {id:'recolocacion',label:'Recolocación y orientación',required:trigger,evaluated:false,status:trigger===true?'REQUERIDA_NOMINAL_NO_SIMULADA':'NO_DETERMINADA',reason:'La nueva pose, orientación y datum de apoyo no están verificados.'},
+   {id:'apoyo',label:'Apoyo y posicionamiento',required:null,evaluated:false,status:'NO_EVALUADO',reason:'No se comprueban puntos reales de apoyo ni estabilidad de la pieza.'}
+  ];
   const sheetTransferAssessment={
-   evaluated:false,required:nominalTriggerDetected?true:null,nominalTriggerDetected,
+   evaluated:false,required:nominalTriggerDetected?true:null,nominalTriggerDetected,operations:transferOperations,
    phase:moving?'retirada nominal antes del cambio X':turnoverRequired?'volteo/recolocación pendiente':'transferencia física no evaluada',
    xRepositionRequired:hasTravel,turnoverRequired,
    sheetRemovedNominally:moving,sheetPresentedNominally:!moving,

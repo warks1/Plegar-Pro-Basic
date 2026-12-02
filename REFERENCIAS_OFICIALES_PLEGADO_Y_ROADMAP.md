@@ -160,3 +160,8 @@ Inspirado en la edición de secuencia automática/manual de Cybelec VisiTouch, T
 - Las operaciones físicas sin evaluar se muestran como pendientes, sin convertir `required:null` en «no necesario».
 - La ayuda no certifica el apoyo, la retirada, el agarre, el volteo, la recolocación ni la seguridad CNC. Se mantienen `physicallyValidated=false` y `cncApproved=false`.
 - Pruebas: `tests/sequence-guidance.test.cjs`.
+
+
+#### Inventario de medidas individuales de dedos de tope
+
+La auditoría desglosa por cada dedo si constan las cotas Z, anchura axial, profundidad X, centro X y recorrido máximo de retracción. Devuelve los campos pendientes y cuántos dedos tienen el inventario dimensional completo. Esto es una auditoría de datos, no una evaluación del apoyo: incluso con todas las cotas registradas, el contacto de la pieza con la superficie real del dedo y la necesidad de retracción siguen sin calcularse hasta disponer de la pieza en Z, su pose y una geometría de apoyo verificada. La capacidad máxima de retracción registrada no se confunde con el recorrido requerido.

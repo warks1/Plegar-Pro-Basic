@@ -74,7 +74,7 @@ Cada golpe debe tener una sola aproximación/descenso, mantener contacto durante
 3. **Contacto frontal:** falta diferenciar en el diagnóstico de Plegar Pro Plus entre contacto nominal, falta de contacto, holgura por espesor y penetración de la sección del dedo.
 4. **Rutas X/R:** el movimiento de X actual no debe darse por trayectoria física. Falta comparar rutas por eje cuando exista geometría y referencia suficientes; no imponer una diagonal ni un orden fijo sin cribado.
 5. **Transferencia negativa:** sigue pendiente la secuencia física de retirar, agarrar, elevar, voltear, recolocar y recuperar el apoyo. La orientación nominal actual no demuestra cómo se manipula la chapa.
-6. **Prueba integral de ciclo:** reforzar pruebas de un solo descenso/retorno, contacto mantenido durante sujeción, apoyo correcto y sincronización de chapa, útiles y dedos para los cuatro golpes Omega.
+6. **Fase de sujeción:** el ciclo actual de Plegar Pro Plus pasa de aproximación a plegado sin una fase HOLD independiente. PlegadoX separa el primer contacto/sujeción del inicio de deformación. Falta introducir una pausa de sujeción explícita y configurable/medible en la cinemática visual, sin un segundo pisado ni movimiento del punzón durante la pausa.\n7. **Prueba integral de ciclo:** reforzar pruebas de un solo descenso, sujeción, plegado y retorno, apoyo correcto y sincronización de chapa, útiles y dedos para los cuatro golpes Omega.
 
 ## Criterios de aceptación para la siguiente implementación
 

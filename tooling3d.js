@@ -71,13 +71,18 @@
   if(!scene?.toolProfiles?.punch?.outline||!scene?.toolProfiles?.die?.outline||!scene?.stop)throw new Error('Escena geométrica y utillaje requeridos.');
   const margin=Math.max(8,Math.min(30,sheet.width*.12));
   const zOrigin=Number.isFinite(sheet.zOriginMm)?sheet.zOriginMm:0;
+  const workZMin=finite(sheet.zMinMm)?sheet.zMinMm:zOrigin;
+  const workZMax=finite(sheet.zMaxMm)?sheet.zMaxMm:zOrigin+sheet.width;
+  if(workZMax<=workZMin||workZMax-workZMin>5000)throw new Error('Banda axial Z de chapa inválida para el utillaje.');
+  const toolZ0=workZMin-margin,toolZ1=workZMax+margin;
+  const gaugeCenterZ=(workZMin+workZMax)/2;
   const g=scene.stop;
   if(![g.x,g.top,g.bottom,g.width].every(finite)||g.width<=0||g.bottom<=g.top)throw new Error('Tope nominal inválido.');
   const gaugeDepth=Math.max(8,Math.min(26,sheet.width*.16));
   const bodies=[
-   {group:'punch',outline:scene.toolProfiles.punch.outline,z0:zOrigin-margin,z1:zOrigin+sheet.width+margin},
-   {group:'die',outline:scene.toolProfiles.die.outline,z0:zOrigin-margin,z1:zOrigin+sheet.width+margin},
-   {group:'gauge',outline:[{x:g.x,y:g.top},{x:g.x+g.width,y:g.top},{x:g.x+g.width,y:g.bottom},{x:g.x,y:g.bottom}],z0:zOrigin+(sheet.width-gaugeDepth)/2,z1:zOrigin+(sheet.width+gaugeDepth)/2}
+   {group:'punch',outline:scene.toolProfiles.punch.outline,z0:toolZ0,z1:toolZ1},
+   {group:'die',outline:scene.toolProfiles.die.outline,z0:toolZ0,z1:toolZ1},
+   {group:'gauge',outline:[{x:g.x,y:g.top},{x:g.x+g.width,y:g.top},{x:g.x+g.width,y:g.bottom},{x:g.x,y:g.bottom}],z0:gaugeCenterZ-gaugeDepth/2,z1:gaugeCenterZ+gaugeDepth/2}
   ];
   const V=typeof module==='object'&&module.exports?require('./machine-v85.js'):window.PlegarMachineV85;
   const vg=V.geometry(scene);
@@ -98,9 +103,7 @@
       measuredDepthXmm:finger.depthXmm,outline,z0:finger.zMm-half,z1:finger.zMm+half});
     }
    }else bodies[2].outline=vg.finger;
-   const workZMin=Number.isFinite(sheet.zMinMm)?sheet.zMinMm:zOrigin;
-   const workZMax=Number.isFinite(sheet.zMaxMm)?sheet.zMaxMm:zOrigin+sheet.width;
-   const renderZ0=workZMin-margin,renderZ1=workZMax+margin;
+   const renderZ0=toolZ0,renderZ1=toolZ1;
    bodies.push({group:'ram',outline:vg.ram,renderOutline:vg.ramDisplay,z0:vg.z0,z1:vg.z1,renderZ0,renderZ1});
    bodies.push({group:'table',outline:vg.table,renderOutline:vg.tableDisplay,z0:vg.z0,z1:vg.z1,renderZ0,renderZ1});
    bodies.push({group:'ram',outline:vg.upperHolder,z0:vg.z0,z1:vg.z1});

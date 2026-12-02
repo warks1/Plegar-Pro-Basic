@@ -531,8 +531,7 @@ function linkProjectPlan(i,profile,width){
   const setup=window.PlegarBendCalc.validateSetup(profile.setup);
   const next={...projects[i],profile:{...geometry,setup},width};
   const updated=projects.slice();updated[i]=next;
-  localStorage.setItem('plegarpro-demo-projects',JSON.stringify(updated));
-  projects=updated;renderProjects();
+  persistProjects(updated);
   return true;
  }catch(error){toast('No se pudo vincular el plano al proyecto: '+error.message);return false;}
 }

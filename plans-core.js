@@ -116,13 +116,13 @@ function readPlanBackup(input){
  if(!raw)throw Error('El ZIP no contiene una copia de seguridad Plegar Pro.');
  let manifest;try{manifest=JSON.parse(new TextDecoder().decode(raw));}catch{throw Error('Manifiesto de copia Plegar Pro ilegible.');}
  if(manifest?.type!=='plegar-pro-planos-backup'||manifest.version!==1||
-  typeof manifest.archiveId!=='string'||!manifest.archiveId.trim()||
+  typeof manifest.archiveId!=='string'||!manifest.archiveId.trim()||manifest.archiveId.length>128||
   !Array.isArray(manifest.folders)||manifest.folders.length>80||
   !Array.isArray(manifest.documents)||manifest.documents.length<1||manifest.documents.length>150)
   throw Error('Estructura de copia Plegar Pro no válida.');
  const folderIds=new Set(),folderNames=new Set(),folders=[];
  for(const folder of manifest.folders){
-  if(!folder||typeof folder.id!=='string'||!folder.id.trim()||typeof folder.name!=='string'||
+  if(!folder||typeof folder.id!=='string'||!folder.id.trim()||folder.id.length>100||typeof folder.name!=='string'||
    !folder.name.trim()||folder.name.trim()!==folder.name||folder.name.length>60||
    folderIds.has(folder.id)||folderNames.has(folder.name.toLocaleLowerCase('es')))
    throw Error('Carpeta duplicada o nombre no válido en la copia.');
@@ -130,7 +130,7 @@ function readPlanBackup(input){
  }
  const ids=new Set(),documents=[];
  for(const doc of manifest.documents){
-  if(!doc||typeof doc.id!=='string'||!doc.id.trim()||ids.has(doc.id)||
+  if(!doc||typeof doc.id!=='string'||!doc.id.trim()||doc.id.length>100||ids.has(doc.id)||
    typeof doc.folderId!=='string'||!folderIds.has(doc.folderId)||
    typeof doc.name!=='string'||!doc.name.trim()||doc.name.length>240||
    typeof doc.originalName!=='string'||!doc.originalName.trim()||doc.originalName.length>240||

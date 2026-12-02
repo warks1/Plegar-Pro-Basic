@@ -81,7 +81,17 @@
   const V=typeof module==='object'&&module.exports?require('./machine-v85.js'):window.PlegarMachineV85;
   const vg=V.geometry(scene);
   if(vg){
-   bodies[2].outline=vg.finger;
+   const individual=scene.machineSetup?.backgaugeFingers;
+   if(Array.isArray(individual)&&individual.length){
+    // Sustituye el dedo genérico centrado por los dedos medidos en coordenadas
+    // Z de máquina. La anchura axial procede de cada ficha individual.
+    bodies.splice(2,1);
+    for(const finger of individual){
+     const half=finger.widthZmm/2;
+     bodies.push({group:'gauge',fingerId:finger.id,outline:vg.finger,
+      z0:finger.zMm-half,z1:finger.zMm+half});
+    }
+   }else bodies[2].outline=vg.finger;
    bodies.push({group:'ram',outline:vg.ram,renderOutline:vg.ramDisplay,z0:vg.z0,z1:vg.z1,renderZ0:-margin,renderZ1:sheet.width+margin});
    bodies.push({group:'table',outline:vg.table,renderOutline:vg.tableDisplay,z0:vg.z0,z1:vg.z1,renderZ0:-margin,renderZ1:sheet.width+margin});
    bodies.push({group:'ram',outline:vg.upperHolder,z0:-margin,z1:sheet.width+margin});

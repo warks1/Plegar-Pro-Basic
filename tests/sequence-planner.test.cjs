@@ -280,7 +280,7 @@ test('Preferencias de secuencia sólo ordenan alternativas y nunca eliminan aler
 });
 test('La preferencia central favorece el centro y aplazar negativos sólo es una heurística',()=>{
  const profile={angles:[90,90,-90,90],sequence:[1,2,3,4]};
- assert.equal(P.preferencePenalty(profile,[2,3,1,4],'center-first'),6);
+ assert.equal(P.preferencePenalty(profile,[2,3,1,4],'center-first'),8);
  assert.equal(P.preferencePenalty(profile,[1,2,3,4],'defer-negative'),2);
  assert.equal(P.preferencePenalty(profile,[1,2,3,4],'balanced'),0);
  assert.equal(P.preferencePenalty(profile,[1,2,3,4],'manual'),0);

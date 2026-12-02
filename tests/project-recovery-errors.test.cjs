@@ -20,7 +20,7 @@ test('la actualización del service worker no usa capturas vacías',()=>{
 });
 
 test('Vincular programa actual usa la ruta validada y conserva el ancho del editor',()=>{
-  const attach=app.match(/const attach=event\.target\.closest\('\[data-attach-project\]'\)[\s\S]*?return;\s*\}/)?.[0]||'';
+  const attach=app.match(/const attach=event\.target\.closest\('\[data-attach-project\]'\);if\(attach\)\{([\s\S]*?)\n \}/)?.[1]||'';
   assert.match(attach,/getWidth\?\.\(\)/);
   assert.match(attach,/linkProjectPlan\(i,data,width\)/);
   assert.doesNotMatch(attach,/projects\[i\]\.profile=/);

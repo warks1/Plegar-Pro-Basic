@@ -78,7 +78,7 @@
    }
   }
   // Compatibilidad con escenas antiguas que aún no incluyen la pose completa.
-  if(!Array.isArray(model.assembly?.left?.items)||!Array.isArray(model.assembly?.right?.items)){
+  if(priorSegments.length===0){
    for(const path of model.previous?.paths||[])priorSegments.push(path);
   }
   const toolPolys=[['Punzón',model.toolProfiles.punch.outline],['Matriz',model.toolProfiles.die.outline],

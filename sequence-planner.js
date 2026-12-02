@@ -17,6 +17,8 @@
   const n=profile.angles.length,sequence=[...chosen,id,...Array.from({length:n},(_,i)=>i+1).filter(v=>v!==id&&!chosen.includes(v))];
   const candidate={...profile,sequence},idx=chosen.length;
   const scene=F.scene(candidate,idx,1),scan=Clearance.sweep(candidate,idx,{intervals:n<=6?4:2});
+  const sectionAudit=Section.inspect(scene);
+  const projectedProximities=sectionAudit.hits.filter(hit=>!hit.expectedContact).map(hit=>hit.component);
   const transferAssessment=Kinematics.frame(candidate,idx,1).sheetTransferAssessment;
   const die=C.DIES.find(d=>d.id===candidate.setup.die),angle=Math.abs(candidate.angles[id-1]),interior=180-angle;
   const left=candidate.segments[id-1],right=candidate.segments[id],v=die.opening;
@@ -31,6 +33,7 @@
   if(scan.possibleRamContact){cost+=200;risk('RAM','Posible choque con TRANCHA durante ciclo nominal.');}
   if(scene.interferences?.problems?.some(p=>p.code==='PRIOR_FLANGE_NEAR_TOOL')){cost+=60;risk('PRIOR_FLANGE','Posible choque con punzón, matriz o ala plegada.');}
   if(scene.interferences?.problems?.some(p=>p.code==='BACKGAUGE_OVERLAP')){cost+=120;risk('GAUGE','Posible solape con el tope.');}
+  if(projectedProximities.length){cost+=160;risk('SECTION_PROXIMITY','Cruce proyectado en sección 2D con '+[...new Set(projectedProximities)].join(', ')+'. Geometría ilustrativa sin CAD verificado.');}
   // No confundir la ausencia de una geometría aportada con holgura verificada.
   if(scan.unknown.length)issues.push('Envolvente de máquina incompleta: '+scan.unknown.join(', ')+'.');
   // Un perfil con retorno se cierra prematuramente si ejecuta primero los bordes.
@@ -42,7 +45,7 @@
   }
   // Prefiere estados que todavía permiten acceder a las líneas centrales.
   if(chosen.length===0&&n>2)cost+=Math.abs(id-(n+1)/2)*.2;
-  return {bend:id,score:cost,issues,riskCodes,possibleCollision:riskCodes.length>0,scan,transferAssessment};
+  return {bend:id,score:cost,issues,riskCodes,possibleCollision:riskCodes.length>0,scan,transferAssessment,projectedProximities:[...new Set(projectedProximities)]};
  }
  function evaluate(profile,sequence){
   let score=0;const rows=[],issues=[],riskCodes=[],unknown=new Set(),projected=new Set();let unresolvedPhysicalOperations=0;

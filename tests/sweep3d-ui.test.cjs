@@ -11,3 +11,10 @@ test('el visor 3D muestra los límites exactos de fase del barrido',()=>{
  assert.match(source,/boundaryMinimum/);
  assert.match(source,/NO constituye barrido continuo/);
 });
+
+test('el visor distingue el ancho de proyecto del rango axial Z medido',()=>{
+ assert.match(source,/Ancho Z de pieza/);
+ assert.match(source,/widthSource/);
+ assert.match(source,/widthInput\.disabled=sheet\.axialRangeUsed===true/);
+ assert.match(source,/Ancho Z '\+sheet\.width/);
+});

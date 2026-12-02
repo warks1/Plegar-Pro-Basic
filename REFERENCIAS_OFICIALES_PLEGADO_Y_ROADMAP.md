@@ -173,3 +173,12 @@ La auditoría desglosa por cada dedo si constan las cotas Z, anchura axial, prof
 - Distingue dedos no configurados, cotas incompletas por identificador, contacto/apoyo axial sin evaluar, huella de apoyo pendiente, eje Z sin evaluar y retracción no calculada.
 - La capacidad máxima registrada de un dedo (incluido 0 mm) no se interpreta como retracción necesaria. El requisito sigue siendo desconocido mientras no se calcule la trayectoria física y los obstáculos.
 - La función es una ayuda de diagnóstico reutilizable; no se presenta como validación física ni como aprobación CNC. La integración visual en el panel de auditoría queda pendiente de una prueba de interfaz específica.
+
+
+### Integración de la guía de topes en la auditoría por pliegue · 02/12/2026
+
+- Cada fila evaluada por `sequence-planner.js` conserva el objeto `backgaugeAssessment` generado por la escena del mismo paso. No se recalculan posiciones ni se fabrican datos de contacto.
+- La auditoría 2D invoca `PlegarSequenceGuidance.forBackgaugeAssessment()` junto a la ayuda general de riesgos y muestra las mediciones faltantes, apoyo Z pendiente, huella de apoyo no evaluada y retracción no calculada.
+- La integración es informativa: no mueve dedos, no ordena retracciones, no modifica la secuencia ni habilita CNC.
+- Se añaden pruebas de motor para el diagnóstico por paso y pruebas estáticas de interfaz para confirmar que la guía se presenta en la auditoría.
+- Alcance pendiente: evaluación de apoyo y contacto mediante geometría axial 3D real, trayectoria de la chapa, obstáculos y cinemática de ejes.

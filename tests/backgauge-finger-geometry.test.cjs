@@ -30,6 +30,7 @@ test('Rechaza identificadores duplicados, cotas incompletas y origen ausente',()
  assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'Medición manual',sheetZOriginMm:0,backgaugeFingers:Array(17).fill(fingers[0]).map((x,i)=>({...x,id:'F'+i}))}),/1 y 16/);
  assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'x'.repeat(121),sheetZOriginMm:0,backgaugeFingers:fingers}),/120 caracteres/);
  assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:{source:'manual'},sheetZOriginMm:0,backgaugeFingers:fingers}),/debe ser texto/);
+ assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'Medición manual',sheetZOriginMm:0,backgaugeFingers:[{...fingers[0],xCenterMm:10001}]}),/xCenterMm debe estar entre/);
 });
 
 test('Registrar dedos no equivale a validar apoyo ni retracción 3D',()=>{
@@ -82,4 +83,11 @@ test('Diferencia capacidad de retracción desconocida de capacidad medida cero',
  assert.equal(a.perFinger[0].requiredMm,null);
  assert.equal(a.perFinger[1].requiredMm,null);
  assert.equal(a.evaluated,false);
+});
+
+test('Conserva compatibilidad de programas antiguos sin datum X y valida el nuevo datum',()=>{
+ const old=C.validateSetup({...base,backgaugeFingers:fingers,fingerLayoutSource:'Medición manual',sheetZOriginMm:0});
+ assert.equal(Object.hasOwn(old.backgaugeFingers[0],'xCenterMm'),false);
+ const measured=C.validateSetup({...base,backgaugeFingers:[{...fingers[0],xCenterMm:350}],fingerLayoutSource:'Medición manual',sheetZOriginMm:0});
+ assert.equal(measured.backgaugeFingers[0].xCenterMm,350);
 });

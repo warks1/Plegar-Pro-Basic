@@ -325,3 +325,11 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 
 
 - Se extiende la misma referencia axial absoluta a las envolventes genéricas de mesa y trancha cuando se usan parámetros de prensa distintos de la V85. Las pruebas cubren también ese caso para evitar que vuelva a dibujarse el utillaje en Z=0 mientras la chapa está desplazada.
+
+
+### Corrección de banda axial en el cribado volumétrico 3D — 02/12/2026
+
+- Se detectó un error de orientación: cuando la chapa se extruía desde el datum del borde Z máximo hacia el mínimo, `completedPrisms` calculaba el extremo final como `zOriginMm + width`. Eso extendía ficticiamente la chapa en Z y podía falsear las distancias respecto a punzón, matriz y dedos.
+- Ahora los prismas de alas completadas utilizan los límites absolutos `zMinMm` y `zMaxMm`; si no están disponibles, recuperan el intervalo real de los vértices de la malla.
+- Se rechazan bandas no finitas, degeneradas o superiores a 5000 mm.
+- Se añaden pruebas para extrusión inversa, recuperación por vértices y banda degenerada. Esto corrige la referencia axial del cribado volumétrico; no convierte el muestreo temporal en barrido continuo ni certifica colisiones físicas.

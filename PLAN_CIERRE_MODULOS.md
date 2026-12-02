@@ -25,7 +25,7 @@ Este documento organiza el cierre funcional por los módulos reales que declara 
 | 4 | Proyectos | EN REVISIÓN | Corregido el vínculo del programa actual para guardar también el ancho real del editor. Si la copia local está dañada, se bloquean escrituras y se permite exportar el JSON original recuperable. Pendiente prueba de navegador específica de recuperación y cierre de todos los flujos. |
 | 5 | Planos | PENDIENTE | Biblioteca local, clientes, importación, PDF/DXF, exportación y trazabilidad; no fingir conversión CAD no soportada. |
 | 6 | Programación 2D | PENDIENTE | Edición, medidas, signos, orden, topes, guardado, desarrollo y coherencia de datos. |
-| 7 | Programación 3D | PENDIENTE · REVISIÓN DE DIRECCIÓN | Comparación con PlegadoX documentada. Alineación de pose completa con el ala activa modificada; prueba de dirección firmada pendiente en Actions del SHA actual. |
+| 7 | Programación 3D | PENDIENTE · DIRECCIÓN NOMINAL VALIDADA | Comparación con PlegadoX documentada. Alineación por vectores ala-tangencia; dirección firmada y Omega 1-2-4-3 pasan en motor CI 640/640. Pendiente orientación/volteo físico, integración de máquina y validación de programa completo. |
 | 8 | Simulación 2D | PENDIENTE | Secuencia y orientaciones, límites del contacto y diagnóstico de colisiones nominales. |
 | 9 | Simulación 3D | PENDIENTE · APOYO EN DESARROLLO | Asiento Support 2D, referencia nominal por B y HOLD. Motor CI 640/640; regresión focalizada 63/63. Pendiente edición visual, orientar/espejar la pieza según lado de apoyo, contacto del tramo elegido, huella Z/dos dedos, transferencia física y barridos volumétricos 3D. |
 | 10 | Utillaje | PENDIENTE | Catálogos, referencias, geometría, adaptadores, alturas y trazabilidad de cotas. |

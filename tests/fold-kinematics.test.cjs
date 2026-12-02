@@ -85,7 +85,10 @@ test('Omega 1→2→4→3 desplaza X con chapa retirada de la vista de máquina'
   eps(start.angle,0);eps(mid.angle,0);
   assert.deepEqual(build(start.scene).vertices,build(mid.scene).vertices);
   assert.equal(mid.backgaugeMotion.axisValidated,false);
-  assert.equal(mid.scene.interferences.backgaugeGap,Math.round((mid.scene.stop.x-mid.scene.interferences.backgaugeRearX)*1000)/1000);
+  assert.equal(mid.scene.interferences.evaluated,false);
+  assert.equal(mid.scene.interferences.sheetPresented,false);
+  assert.equal(mid.scene.interferences.backgaugeGap,null);
+  assert.deepEqual(mid.scene.interferences.problems,[]);
   assert.notDeepEqual(groupVertices(start,'gauge'),groupVertices(end,'gauge'));
   assert.deepEqual(groupVertices(start,'die'),groupVertices(end,'die'));
  }

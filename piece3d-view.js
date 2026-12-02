@@ -254,12 +254,16 @@
    }
    if(e.target.matches('.p3-speed')){
     active.speed=Number(e.target.value);
-    try{window.PlegarSettings?.set?.('speed',String(active.speed));}catch{}
+    try{window.PlegarSettings?.set?.('speed',String(active.speed));}catch(error){
+     active.host.querySelector('.p3-state').textContent='La velocidad se ha aplicado en esta sesión, pero no se pudo guardar la preferencia en este dispositivo: '+error.message;
+    }
     return;
    }
    if(e.target.matches('.p3-loop')){
     active.loop=!!e.target.checked;
-    try{window.PlegarSettings?.set?.('repeat',active.loop);}catch{}
+    try{window.PlegarSettings?.set?.('repeat',active.loop);}catch(error){
+     active.host.querySelector('.p3-state').textContent='La repetición se ha aplicado en esta sesión, pero no se pudo guardar la preferencia en este dispositivo: '+error.message;
+    }
     if(!active.loop&&active.holdUntil!==null){pause();render();}
     return;
    }

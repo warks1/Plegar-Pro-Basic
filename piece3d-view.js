@@ -9,6 +9,11 @@
  function render(){
   const c=active;if(!c||!c.host.isConnected)return;
   const p=c.getData(),f=K.frame(p,c.step,c.cycle),s=f.scene,sheet=M.build(s,c.width);
+  const poseAuditText=s.assembly?.rigidLengthIntegrity===true?
+   'Longitudes de tramos no activos conservadas en la pose nominal.':
+   s.assembly?.rigidLengthIntegrity===false?
+   'ADVERTENCIA: la pose altera longitudes de tramos no activos; revisar geometría.':
+   'Integridad de longitudes no disponible.';
   const signedVisible=s.turn<0&&s.sheetPresented!==false&&!c.negativeMachineView;
   const combined=T.assemble(sheet,s,c.visible),audit=A.inspect(s,sheet),spatial=P.inspect(sheet,s);
   // Precompute sampled cycle once per step/setup/width; not on each animation frame.
@@ -119,8 +124,8 @@
    'PREPARACIÓN X · CHAPA RETIRADA DEL ÁREA DE PLEGADO · TOPE X '+s.stop.x.toFixed(2)+' mm → '+s.stop.targetX.toFixed(2)+' mm. Contacto y colisiones con la chapa NO EVALUABLES en esta fase. Retirada y recolocación sin animar. NO CNC.':
    signedVisible?`PIEZA FIRMADA 3D · B${s.bend} ${s.turn}° · sin colocación ni trayectoria física de la chapa. Los informes de colisiones solo aplican a la hipótesis nominal del golpe en V.`:`Pliegue ${s.bend} · fase ${f.phase} · avance de conformado ${Math.round(f.formingProgress*100)} % · espesor ${s.thickness} mm · V${s.dieOpening} · punzón ${p.setup.punch} (${s.punchAngle}°) · matriz ${p.setup.die} · tope X ${s.stop.x} mm · ${combined.faces.length} caras ilustrativas`;
   c.host.querySelector('.p3-kinematics').textContent=s.sheetPresented===false&&!signedVisible?
-   'REPOSICIONAMIENTO DEL TOPE X SIN CHAPA PRESENTADA · '+f.sheetTransferAssessment.reason+' NO CNC.':
-   signedVisible?`PLANO 3D FIRMADO · B${s.bend} ${(s.turn*f.formingProgress).toFixed(1)}° de ${s.turn}° ABAJO · orientación nominal de la pieza, no movimiento físico de la plegadora ni colisiones verificadas. ${f.sheetTransferAssessment.reason} NO CNC.`:`FASE: ${f.phase.toUpperCase()} · Punzón Y nominal ${f.punchY.toFixed(2)} mm · holgura de retirada ${f.punchLift.toFixed(2)} mm · ángulo representado ${f.angle.toFixed(1)}° · matriz fija · ${f.backgaugeMotion.active?'TOPE X '+f.backgaugeMotion.fromX.toFixed(1)+' → '+f.backgaugeMotion.toX.toFixed(1)+' mm; posición '+s.stop.x.toFixed(1)+' mm':'tope X nominal fijo durante el plegado'}. REPRODUCCIÓN SEGUIDA · desplazamiento X ilustrativo, sin velocidades ni recolocación física de la chapa. ${f.notice}. ${f.sheetTransferAssessment.reason} NO CNC / SIN VERIFICAR.`;
+   'REPOSICIONAMIENTO DEL TOPE X SIN CHAPA PRESENTADA · '+f.sheetTransferAssessment.reason+' '+poseAuditText+' NO CNC.':
+   signedVisible?`PLANO 3D FIRMADO · B${s.bend} ${(s.turn*f.formingProgress).toFixed(1)}° de ${s.turn}° ABAJO · orientación nominal de la pieza, no movimiento físico de la plegadora ni colisiones verificadas. ${f.sheetTransferAssessment.reason} ${poseAuditText} NO CNC.`:`FASE: ${f.phase.toUpperCase()} · Punzón Y nominal ${f.punchY.toFixed(2)} mm · holgura de retirada ${f.punchLift.toFixed(2)} mm · ángulo representado ${f.angle.toFixed(1)}° · matriz fija · ${f.backgaugeMotion.active?'TOPE X '+f.backgaugeMotion.fromX.toFixed(1)+' → '+f.backgaugeMotion.toX.toFixed(1)+' mm; posición '+s.stop.x.toFixed(1)+' mm':'tope X nominal fijo durante el plegado'}. REPRODUCCIÓN SEGUIDA · desplazamiento X ilustrativo, sin velocidades ni recolocación física de la chapa. ${f.notice}. ${f.sheetTransferAssessment.reason} ${poseAuditText} La conservación geométrica no demuestra apoyo, orientación ni recolocación física. NO CNC / SIN VERIFICAR.`;
   c.host.querySelector('.p3-width').value=String(c.width);
   c.host.querySelector('.p3-progress').value=String(Math.round(c.cycle*100));
   c.host.querySelector('.p3-step').textContent=`Paso ${s.step} / ${s.steps}`;

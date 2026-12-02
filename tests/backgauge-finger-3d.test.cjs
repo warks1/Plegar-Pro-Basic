@@ -24,6 +24,9 @@ test('Cada dedo medido se representa como un prisma separado en su posición Z',
  assert.equal(gauges.length,2);
  assert.deepEqual(gauges.map(p=>p.fingerId),['F1','F2']);
  assert.deepEqual(gauges.map(p=>[p.z0,p.z1]),[[280,320],[870,930]]);
+ const assessment=scene.interferences.backgaugeAssessment.retractionAssessment;
+ assert.equal(assessment.evaluated,false);
+ assert.deepEqual(assessment.perFinger.map(f=>[f.id,f.maximumAvailableMm,f.capacityKnown,f.requiredMm]),[['F1',20,true,null],['F2',null,false,null]]);
  assert.ok(gauges.every(p=>p.outline===undefined||Array.isArray(p.outline)));
  const punch=prisms.find(p=>p.group==='punch'),die=prisms.find(p=>p.group==='die');
  assert.deepEqual([punch.z0,punch.z1],[238,362]);

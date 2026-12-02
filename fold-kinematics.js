@@ -65,7 +65,22 @@
    outline:scene.toolProfiles.punch.outline.map(p=>({x:p.x,y:p.y-lift}))}};
   scene.punchContact={gapMm:rounded(Math.max(0,scene.center.y-scene.thickness/2-punchTipY)),
    state:lift>0.05?'separado':'contacto geométrico nominal',verified:false};
-  const physicalAxis=scene.turn<0?'Requiere volteo o recolocación de chapa no calculada':'Orientación de chapa nominal ilustrativa';
+  const turnoverRequired=scene.turn<0;
+  const transferRequired=hasTravel||turnoverRequired;
+  const physicalAxis=turnoverRequired?'Requiere volteo o recolocación de chapa no calculada':'Orientación de chapa nominal ilustrativa';
+  const sheetTransferAssessment={
+   evaluated:false,required:transferRequired,
+   phase:moving?'retirada nominal antes del cambio X':turnoverRequired?'volteo/recolocación pendiente':'sin transferencia geométrica requerida por X',
+   xRepositionRequired:hasTravel,turnoverRequired,
+   sheetRemovedNominally:moving,sheetPresentedNominally:!moving,
+   physicalPathSimulated:false,orientationVerified:false,placementVerified:false,
+   reason:turnoverRequired?
+    'El pliegue tiene signo negativo y requiere voltear o recolocar la chapa. Se muestra la orientación nominal del pliegue, pero no se calcula el agarre, la trayectoria, la nueva pose ni las colisiones durante el volteo.':
+    hasTravel?
+    'La chapa se oculta durante el cambio X y reaparece nominalmente al finalizar. No se calcula extracción, agarre, trayectoria ni apoyo posterior; la recolocación no está verificada.':
+    'No se ha solicitado cambio X ni volteo por el signo del pliegue. La pose de chapa continúa siendo nominal, no una colocación física validada.'
+  };
+  scene.sheetTransferAssessment=sheetTransferAssessment;
   const backgaugeMotion={fromX:xPrevious,toX:xTarget,x,progress:hasTravel?ratio:1,
    active:moving,required:hasTravel,axisValidated:false,completed:!moving,
    sheetPresented:!moving,physicalSheetTransferSimulated:false,
@@ -75,7 +90,7 @@
   return {cycle:t,phase,formingProgress,angle:scene.currentAngle,
    punchY:punchTipY,dieY:0,punchLift:lift,approachGap:gap,
    partMoved:formingProgress>0,partFormed:formingProgress>=1,
-   scene,backgaugeMotion,notice:physicalAxis,
+   scene,backgaugeMotion,sheetTransferAssessment,notice:physicalAxis,
    warning:'CINEMÁTICA ILUSTRATIVA: la chapa se oculta de la zona de máquina durante el traslado X, sin simular agarre ni recorrido físico de retirada. El movimiento real de retirada, volteo y recolocación entre golpes aún no está modelado. Sin servo real, fuerzas, recorrido verificado, seguridad CNC ni colisiones certificadas.'};
  }
  return {frame,phases:{backgaugeEnd:PREP_END,approachEnd:APPROACH,formingEnd:FORM_END}};

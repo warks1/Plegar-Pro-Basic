@@ -399,23 +399,63 @@ document.addEventListener('click',event=>{
   switchScreen(calc.dataset.calc==='Curva perfecta'?'Curva perfecta':calc.dataset.calc==='Fuerza'?'Fuerza de plegado':'Calculadora de plegado');
   return;
  }
+ if(event.target.closest('#export-projects')){
+  const raw=projectWriteBlocked?projectRawBackup:ProjectCore.exportJSON(projects);
+  if(raw===null){toast('No hay una copia original legible para exportar. Importa una copia válida.');return;}
+  const blob=new Blob([raw],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=projectWriteBlocked?'Plegar-Pro-Proyectos-original.json':'Plegar-Pro-Proyectos.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);toast(projectWriteBlocked?'Copia original exportada sin modificar.':'Copia de proyectos exportada.');return;
+ }
  if(event.target.closest('#export-project-backup')){
   if(projectRawBackup===null){toast('No hay una copia original legible para exportar. No se han modificado los datos.');return;}
   const blob=new Blob([projectRawBackup],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='Plegar-Pro-Proyectos-original.json';document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Copia original exportada sin modificar. Guárdala fuera del navegador.');return;
  }
+ if(event.target.closest('#project-import-trigger')){document.querySelector('#project-import-file')?.click();return;}
  if(event.target.closest('#new-project')){
-  if(projectWriteBlocked){toast('No se puede crear: exporta primero la copia original de proyectos para proteger los datos anteriores.');return;}
-  showDialog('Nuevo proyecto de demostración','<p>Este formulario crea únicamente un registro local, no un proyecto CAD.</p><label>Nombre del proyecto<input type="text" id="new-project-name" maxlength="55" placeholder="Ej. Soporte plegado"/></label><button type="button" class="dialog-btn" id="confirm-project">Crear proyecto</button>');return;
+  if(projectWriteBlocked){toast('No se puede crear: importa primero una copia válida para proteger los datos anteriores.');return;}
+  showDialog('Nuevo proyecto','<p>Registra el proyecto y su cliente. Los planos y programas se vinculan después.</p><label>Nombre del proyecto<input type="text" id="new-project-name" maxlength="55" placeholder="Ej. Soporte plegado"/></label><label>Cliente<input type="text" id="new-project-client" maxlength="80" placeholder="Empresa o cliente"/></label><label>Descripción<textarea id="new-project-detail" maxlength="200" rows="3" placeholder="Material, espesor, referencia u observaciones"></textarea></label><button type="button" class="dialog-btn" id="confirm-project">Crear proyecto</button>');return;
  }
  if(event.target.closest('#confirm-project')){
-  if(projectWriteBlocked){toast('No se puede guardar: primero exporta la copia original de proyectos para proteger los datos anteriores.');return;}
-  const value=$('#new-project-name')?.value.trim();if(!value){toast('Introduce un nombre de proyecto.');return;}
-  const next=[{name:value,detail:'BORRADOR geométrico · cotas por introducir',time:new Date().toISOString(),profile:null},...projects];
-  try{localStorage.setItem('plegarpro-demo-projects',JSON.stringify(next));}
-  catch{toast('No se ha guardado: almacenamiento del navegador no disponible o lleno. Conserva el nombre e inténtalo después.');return;}
-  projects=next;$('#dialog').close();renderProjects();renderModule('Proyectos');toast('Proyecto de muestra guardado en este navegador.');return;
+  if(projectWriteBlocked){toast('No se puede guardar: importa primero una copia válida para proteger los datos anteriores.');return;}
+  const name=$('#new-project-name')?.value.trim();
+  if(!name){toast('Introduce un nombre de proyecto.');return;}
+  const record=ProjectCore.validateProject({id:newProjectId(),name,client:$('#new-project-client')?.value||'',detail:$('#new-project-detail')?.value||'BORRADOR · cotas por confirmar',time:new Date().toISOString(),kind:'project',profile:null,width:null});
+  try{persistProjects([record,...projects]);}
+  catch(error){toast('No se ha guardado: '+error.message);return;}
+  $('#dialog').close();renderModule('Proyectos');toast('Proyecto guardado en este dispositivo.');return;
+ }
+ const editProject=event.target.closest('[data-project-edit]');
+ if(editProject){
+  if(projectWriteBlocked){toast('Edición bloqueada para proteger la copia original.');return;}
+  const i=Number(editProject.dataset.projectEdit),p=projects[i];if(!p)return;
+  showDialog('Editar proyecto','<label>Nombre<input id="edit-project-name" maxlength="55" value="'+escapeHtml(p.name)+'"/></label><label>Cliente<input id="edit-project-client" maxlength="80" value="'+escapeHtml(p.client||'')+'"/></label><label>Descripción<textarea id="edit-project-detail" maxlength="200" rows="3">'+escapeHtml(p.detail||'')+'</textarea></label><button type="button" class="dialog-btn" data-project-edit-confirm="'+i+'">Guardar cambios</button>');return;
+ }
+ const saveEdit=event.target.closest('[data-project-edit-confirm]');
+ if(saveEdit){
+  if(projectWriteBlocked){toast('Edición bloqueada para proteger la copia original.');return;}
+  const i=Number(saveEdit.dataset.projectEditConfirm),p=projects[i];if(!p)return;
+  try{
+   const next=projects.slice();next[i]=ProjectCore.validateProject({...p,name:$('#edit-project-name')?.value||'',client:$('#edit-project-client')?.value||'',detail:$('#edit-project-detail')?.value||'',updatedAt:new Date().toISOString()});
+   persistProjects(next);
+  }catch(error){toast('No se pudieron guardar los cambios: '+error.message);return;}
+  $('#dialog').close();renderModule('Proyectos');toast('Proyecto actualizado.');return;
+ }
+ const deleteProject=event.target.closest('[data-project-delete]');
+ if(deleteProject){
+  if(projectWriteBlocked){toast('Eliminación bloqueada para proteger la copia original.');return;}
+  const i=Number(deleteProject.dataset.projectDelete),p=projects[i];if(!p)return;
+  if(p.kind==='example'){toast('Los proyectos de ejemplo no se eliminan; puedes editarlos o dejarlos sin vincular.');return;}
+  showDialog('Eliminar proyecto','<p>¿Eliminar el proyecto <strong>'+escapeHtml(p.name)+'</strong>? Esta acción no se puede deshacer desde la aplicación.</p><button type="button" class="dialog-btn danger" data-project-delete-confirm="'+i+'">Eliminar proyecto</button>');return;
+ }
+ const confirmDelete=event.target.closest('[data-project-delete-confirm]');
+ if(confirmDelete){
+  if(projectWriteBlocked){toast('Eliminación bloqueada para proteger la copia original.');return;}
+  const i=Number(confirmDelete.dataset.projectDeleteConfirm);if(!projects[i])return;
+  try{persistProjects(projects.filter((_,index)=>index!==i));}
+  catch(error){toast('No se pudo eliminar: '+error.message);return;}
+  $('#dialog').close();renderModule('Proyectos');toast('Proyecto eliminado.');return;
  }
 });
 $('#brand-home').addEventListener('click',()=>switchScreen('Inicio'));

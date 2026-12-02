@@ -1,6 +1,6 @@
 """Regresión de Inicio: tres pestañas y alta local de proyectos; PC y smartphone."""
 from pathlib import Path
-import re, shutil
+import json, re, shutil
 from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]

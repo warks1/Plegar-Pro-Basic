@@ -12,14 +12,18 @@
  function optimize(jobs,{currentSetup=null,measuredToolChangeSeconds=null}={}){
   if(!Array.isArray(jobs)||!jobs.length)throw Error('Introduce al menos un trabajo.');
   const normalized=jobs.map((job,index)=>{
-   if(!job||typeof job!=='object')throw Error('Trabajo inválido en posición '+(index+1)+'.');
+   if(!job||typeof job!=='object'||Array.isArray(job))throw Error('Trabajo inválido en posición '+(index+1)+'.');
    const punch=text(job.setup?.punch),die=text(job.setup?.die);
    if(!punch||!die)throw Error('El trabajo '+(job.name||job.id||index+1)+' necesita punzón y matriz identificados.');
    const quantity=job.quantity===undefined?1:job.quantity;
-   if(!Number.isInteger(quantity)||quantity<1)throw Error('La cantidad debe ser un entero positivo.');
+   if(!Number.isSafeInteger(quantity)||quantity<1)throw Error('La cantidad debe ser un entero positivo y seguro.');
    return {id:text(job.id)||String(index+1),name:text(job.name)||('Trabajo '+(index+1)),quantity,
     setup:{punch,die},key:keyOf({punch,die}),sourceIndex:index};
   });
+  if(new Set(normalized.map(job=>job.id)).size!==normalized.length)
+   throw Error('Hay identificadores de trabajo duplicados; cada orden debe ser única.');
+  if(!Number.isSafeInteger(normalized.reduce((n,job)=>n+job.quantity,0)))
+   throw Error('La cantidad total supera el rango numérico seguro.');
   const groups=[];
   for(const job of normalized){
    let group=groups.find(g=>g.key===job.key);

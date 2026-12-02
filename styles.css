@@ -53,6 +53,7 @@
 .project-work-buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .project-work-buttons button{font:inherit;font-size:11px;border:1px solid #376f91;color:#ebf8ff;background:#123654;padding:8px;border-radius:6px;min-height:37px;flex:1 1 116px;white-space:normal}
 .project-work-buttons button:hover{background:#165e86}
+.project-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:12px;background:#0a1f32;border:1px solid #31516b;border-radius:9px}.project-toolbar button{font:inherit;font-size:12px;border:1px solid #2872a8;color:#f0f8ff;background:#075e9c;padding:9px 13px;border-radius:6px;min-height:40px}.project-card{min-width:0;overflow:hidden}.project-card .project-work-buttons button:disabled,.project-toolbar button:disabled{opacity:.45;cursor:not-allowed}.project-recovery-warning{border-color:#b67a34!important;background:#302512!important}.project-card .home-project-big-thumb{min-height:100px;max-height:180px;overflow:hidden}.project-card .home-project-big-thumb svg{max-width:100%;height:auto}.dialog-body textarea{width:100%;display:block;background:#102b44;border:1px solid #426584;padding:10px;color:white;border-radius:5px;margin:10px 0;resize:vertical;min-height:70px}.project-card p{overflow-wrap:anywhere}
 .project-plan-dialog{max-width:100%;overflow:hidden}
 .project-plan-dialog .sample-plan-pair{height:auto;min-height:220px}
 .project-plan-dialog .sample-plan-view,.project-plan-dialog .sample-part-view{aspect-ratio:900/600}

@@ -56,7 +56,7 @@ function bindPlanViewer(){const frame=$('#ed-plan-viewer');if(!frame)return;let 
 
 let selected=1, undoStack=[], redoStack=[], isInitialized=false, orderPick=0, orderUsed=new Set();
 let projectWidth=100;
-try{const width=Number(localStorage.getItem('plegarpro-program-width-v1'));if(Number.isFinite(width)&&width>=1&&width<=5000)projectWidth=width;}catch{}
+try{const width=Number(localStorage.getItem('plegarpro-program-width-v1'));if(Number.isFinite(width)&&width>=1&&width<=5000)projectWidth=width;}catch(error){inform('No se pudo recuperar el ancho guardado del proyecto; se usa el valor predeterminado.');}
 function clone(value){return JSON.parse(JSON.stringify(value));}
 function inform(message){const el=$('#editor-status');if(el){el.textContent=message;el.setAttribute('role','status');}}
 function persist(){try{localStorage.setItem(STORAGE,JSON.stringify(state));return true;}catch(e){inform('El navegador no pudo guardar los datos locales. Exporta un archivo JSON.');return false;}}
@@ -532,7 +532,7 @@ function loadProfile(profile,{width=null}={}){
  planVision={zoom:1,dx:0,dy:0,marking:false,pending:null,marks:[]};
  persist();if(document.querySelector('#ed-svg'))render();return clone(state);
 }
-function loadLocal(){try{const raw=localStorage.getItem(STORAGE);return raw?migrateDefaultOmega(JSON.parse(raw)):null;}catch{return null;}}
+function loadLocal(){try{const raw=localStorage.getItem(STORAGE);return raw?migrateDefaultOmega(JSON.parse(raw)):null;}catch(error){inform('No se pudo recuperar el proyecto guardado: los datos están dañados o no son accesibles.');return null;}}
 function setSequence(next){orderPick=0;orderUsed.clear();return edit(d=>{d.sequence=[...next];});}
  function setBendAngle(id,signedAngle){
   if(!Number.isInteger(id)||id<1||id>state.angles.length||!Number.isFinite(signedAngle)||Math.abs(signedAngle)>179)throw Error('Pliegue o giro fuera de rango.');

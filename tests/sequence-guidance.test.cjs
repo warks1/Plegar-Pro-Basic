@@ -69,3 +69,12 @@ test('La guía alerta de dedos asignados que no figuran en la geometría',()=>{
  assert.match(warning.title,/F9/);
  assert.match(warning.action,/no existe/);
 });
+
+
+test('La guía contextualiza asignaciones duplicadas de dedos',()=>{
+ const rows=H.forBackgaugeAssessment({individualFingerLayout:{configured:true,assignedFingerIds:['F1','F1'],assignmentIntegrity:{configured:true,complete:false,unknownFingerIds:[],duplicateFingerIds:['F1'],invalidFingerIds:[],reason:'Hay IDs de dedos repetidos en la asignación.'}},retractionAssessment:{evaluated:false},z:{evaluated:false}});
+ const warning=rows.find(x=>x.level==='ASIGNACIÓN INCONSISTENTE');
+ assert.ok(warning);
+ assert.match(warning.title,/duplicado: F1/);
+ assert.match(warning.action,/repetidos/);
+});

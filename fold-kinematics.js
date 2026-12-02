@@ -12,7 +12,9 @@
  const I=typeof require==='function'?require('./interference2d.js'):window.PlegarInterference2D;
  const Pose=typeof require==='function'?require('./sequence-pose.js'):window.PlegarSequencePose;
  const clamp=n=>Math.max(0,Math.min(1,n));
- const smooth=n=>{const x=clamp(n);return x*x*(3-2*x);};
+ // Smootherstep quintic: posición, velocidad y aceleración continuas en ambos extremos.
+ // Es una ley de interpolación visual normalizada, no un perfil servo calibrado.
+ const smooth=n=>{const x=clamp(n);return x*x*x*(x*(x*6-15)+10);};
  const PREP_END=.12,APPROACH=.22,FORM_END=.78;
  const rounded=n=>Math.round(n*1000000)/1000000;
  function frame(profile,step,t=0){
@@ -104,6 +106,6 @@
    scene,backgaugeMotion,sheetTransferAssessment,notice:physicalAxis,
    warning:'CINEMÁTICA ILUSTRATIVA: la chapa se oculta de la zona de máquina durante el traslado X, sin simular agarre ni recorrido físico de retirada. El movimiento real de retirada, volteo y recolocación entre golpes aún no está modelado. Sin servo real, fuerzas, recorrido verificado, seguridad CNC ni colisiones certificadas.'};
  }
- return {frame,phases:{backgaugeEnd:PREP_END,approachEnd:APPROACH,formingEnd:FORM_END}};
+ return {frame,easing:smooth,phases:{backgaugeEnd:PREP_END,approachEnd:APPROACH,formingEnd:FORM_END},motionModel:{name:'smootherstep-quintic',calibratedToMachine:false,velocityUnits:'normalized',accelerationUnits:'normalized'}};
 });
 

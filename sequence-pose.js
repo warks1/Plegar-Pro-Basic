@@ -99,7 +99,8 @@
   });
   const rigidSegments=segmentIntegrity.filter(item=>!item.activeAdjacent);
   const rigidLengthIntegrity=rigidSegments.length===0||rigidSegments.every(item=>item.status==='LONGITUD_CONSERVADA');
-  // La curva activa ya está en coordenadas de máquina; no volver a rotarla.\n  const curve=scene.centerline.map(p=>point(p.x,p.y));
+  // La curva activa ya está en coordenadas de máquina; no volver a rotarla.
+  const curve=scene.centerline.map(p=>point(p.x,p.y));
   curve[0]=point(scene.wingLeft.x,scene.wingLeft.y);
   curve[curve.length-1]=point(scene.wingRight.x,scene.wingRight.y);
   const contour=[...left.slice().reverse().map(item=>item.to),...curve,...right.map(item=>item.to)];

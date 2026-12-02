@@ -106,3 +106,13 @@ test('el cribado volumétrico da la misma separación para datums Z en bordes op
  assert.deepEqual(b.pairs.map(x=>({segment:x.segment,tool:x.tool,fingerId:x.fingerId,mm:x.mm})),
   a.pairs.map(x=>({segment:x.segment,tool:x.tool,fingerId:x.fingerId,mm:x.mm})));
 });
+
+test('una banda Z declarada distinta de los vértices se rechaza',()=>{
+ const mesh={width:320,thickness:2,zOriginMm:1320,zEndMm:1000,
+  zMinMm:0,zMaxMm:320,segmentStatuses:['completed'],
+  vertices:[
+   {x:0,y:0,z:1320},{x:0,y:2,z:1320},{x:0,y:0,z:1000},{x:0,y:2,z:1000},
+   {x:10,y:0,z:1320},{x:10,y:2,z:1320},{x:10,y:0,z:1000},{x:10,y:2,z:1000}
+  ]};
+ assert.throws(()=>P.completedPrisms(mesh),/no coincide con los vértices/);
+});

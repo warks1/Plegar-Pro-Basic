@@ -233,6 +233,11 @@ function render(){
  ctl.host.querySelector('.f2-cycle-state').textContent=ctl.showFinal?'FIN DEL PROGRAMA · Pieza objetivo desde el plano. No representa la última posición de la prensa ni verifica colisiones.':motion
   ? `FASE: ${motion.phase.toUpperCase()} · ${motion.backgaugeMotion.active?'TOPE X '+as2(motion.backgaugeMotion.fromX)+' → '+as2(motion.backgaugeMotion.toX)+' mm · posición '+as2(m.stop.x)+' mm · ':''}Punzón Y nominal ${as2(motion.punchY)} mm · retirada ${as2(motion.punchLift)} mm. ${motion.notice}. ${motion.backgaugeMotion.active?'CHAPA FUERA DE LA V (retirada física no animada).':''} Movimiento de ejes y recolocación reales NO calculados. NO CNC.`
   : 'MODO CONFORMADO · avance angular sin aproximación ni retirada. Activa Ciclo completo para ver las tres fases.';
+ if(motion?.sheetTransferAssessment){
+  const transfer=motion.sheetTransferAssessment;
+  ctl.host.querySelector('.f2-cycle-state').textContent+=' · TRANSFERENCIA: '+transfer.reason+
+   (transfer.evaluated?'':' · NO EVALUADA; NO SE AUTORIZA COMO MANIOBRA FÍSICA.');
+ }
  if(m.requiresTurnover)ctl.host.querySelector('.f2-cycle-state').textContent+=' · B'+m.bend+' '+m.turn+'° exige VOLTEO PREVIO: retirada, giro y recolocación no simulados.'+
    (signedVisible?' SENTIDO FIRMADO ABAJO, NO CONTACTO EN LA V.':' GOLPE NOMINAL CON CHAPA PREVIAMENTE VOLTEADA.');
  ctl.host.querySelector('[data-f2-action="previous"]').disabled=ctl.currentStep===0;

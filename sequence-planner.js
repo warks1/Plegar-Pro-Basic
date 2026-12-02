@@ -83,13 +83,28 @@
     unresolvedPhysicalOperations?'TRANSFERENCIA FÍSICA NO EVALUADA · NO APLICABLE':'CRIBADO NOMINAL · NO VERIFICADO',
    physicallyValidated:false,cncApproved:false};
  }
- function suggest(source,{beamWidth=18,limit=4}={}){
+ function preferencePenalty(profile,sequence,mode){
+  if(mode==='balanced'||mode==='manual')return 0;
+  const n=sequence.length;
+  if(mode==='center-first'){
+   // Preferir pliegues interiores antes que extremos; sólo criterio de orden geométrico.
+   return sequence.reduce((sum,id,pos)=>sum+Math.abs(id-(n+1)/2)*(n-pos),0);
+  }
+  if(mode==='defer-negative'){
+   // Aplazar ángulos negativos como preferencia de estudio; no afirma que exista volteo.
+   return sequence.reduce((sum,id,pos)=>sum+(profile.angles[id-1]<0?(n-pos):0),0);
+  }
+  return 0;
+ }
+ function suggest(source,{beamWidth=18,limit=4,preference='balanced'}={}){
   const profile={...G.validate(source),setup:C.validateSetup(source.setup)},n=profile.angles.length;
   if(!Number.isInteger(beamWidth)||beamWidth<1||beamWidth>60||!Number.isInteger(limit)||limit<1||limit>10)throw Error('Límites de búsqueda inválidos.');
+  if(!['balanced','center-first','defer-negative','manual'].includes(preference))throw Error('Preferencia de secuencia no reconocida.');
   const current=evaluate(profile,profile.sequence);
   // Orden de estudio solicitado: se evalúa, no se certifica su seguridad.
   const preferredOmega=hasOmega(profile)&&n===4?evaluate(profile,[1,2,4,3]):null;
-  if(n>12)return {current,best:null,recommended:null,preferredOmega,alternatives:[],searched:0,note:'Más de 12 pliegues: cálculo acotado no ejecutado. Revisar secuencia manualmente. NO CNC.'};
+  if(preference==='manual')return {current,best:current,recommended:null,preferredOmega,alternatives:[current],searched:0,preference,preferenceScore:0,note:'Modo manual: se conserva exactamente el orden actual. No se genera ni aplica una secuencia automática. '+current.status+'. NO CNC.'};
+  if(n>12)return {current,best:null,recommended:null,preferredOmega,alternatives:[],searched:0,preference,note:'Más de 12 pliegues: cálculo acotado no ejecutado. Revisar secuencia manualmente. NO CNC.'};
   let beam=[{sequence:[],score:0}],searched=0;
   for(let depth=0;depth<n;depth++){
    const next=[];
@@ -101,7 +116,7 @@
     searched++;
    }
    // Minimizar primero alertas de interferencia; sólo después, preferencias geométricas.
-   next.sort((a,b)=>a.riskCount-b.riskCount||a.score-b.score||a.sequence.join(',').localeCompare(b.sequence.join(',')));
+   next.sort((a,b)=>a.riskCount-b.riskCount||preferencePenalty(profile,a.sequence,preference)-preferencePenalty(profile,b.sequence,preference)||a.score-b.score||a.sequence.join(',').localeCompare(b.sequence.join(',')));
    beam=next.slice(0,beamWidth);
   }
   const alternatives=beam.slice(0,limit).map(item=>evaluate(profile,item.sequence));
@@ -112,8 +127,9 @@
   const recommended=alternatives.find(candidate=>candidate.riskCount===0&&
    candidate.missingDimensions.length===0&&candidate.projectedComponents.length===0&&
    candidate.unresolvedPhysicalOperations===0)||null;
-  return {current,best:alternatives[0]||null,preferredOmega,recommended,alternatives,searched,
+  return {current,best:alternatives[0]||null,preferredOmega,recommended,alternatives,searched,preference,
+   preferenceScore:alternatives[0]?preferencePenalty(profile,alternatives[0].sequence,preference):null,
    note:'Órdenes candidatos por cribado discreto y zonas modeladas de la sección 2D. El bloqueo automático contempla cruces proyectados, cotas desconocidas y operaciones de transferencia/volteo cuya trayectoria física no se ha evaluado. Un candidato sin alerta de colisión tampoco queda recomendado mientras la recolocación de chapa no esté verificada. Faltan CAD de útiles y máquina, topes calibrados y barridos continuos. NINGÚN orden está validado para CNC.'};
  }
- return {step,evaluate,suggest};
+ return {step,evaluate,suggest,preferencePenalty};
 });

@@ -83,6 +83,8 @@ with sync_playwright() as pw:
   page.locator('#new-project').click()
   assert page.locator('#dialog').is_visible()
   page.locator('#new-project-name').fill('Soporte nuevo v130')
+  page.locator('#new-project-client').fill('A. Molina')
+  page.locator('#new-project-detail').fill('Soporte tendedero · inox 2 mm')
 
   # Simular cuota llena / acceso restringido al almacenamiento del navegador.
   page.evaluate("""() => {
@@ -111,6 +113,29 @@ with sync_playwright() as pw:
   assert re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z',result['p']['time']),result
   assert result['stored'][0]['time']==result['p']['time']
   assert result['parse']>0
+  assert result['p']['client']=='A. Molina'
+  assert result['p']['detail']=='Soporte tendedero · inox 2 mm'
+  assert result['p']['id'].startswith('prj-')
+
+  with page.expect_download() as project_download:
+   page.locator('#export-projects').click()
+  project_backup=json.loads(Path(project_download.value.path()).read_text(encoding='utf-8'))
+  assert project_backup['format']=='plegar-projects' and project_backup['version']==1
+  assert project_backup['projects'][0]['client']=='A. Molina'
+
+  page.locator('[data-project-edit="0"]').click()
+  page.locator('#edit-project-name').fill('Soporte renombrado')
+  page.locator('#edit-project-client').fill('Cliente actualizado')
+  page.locator('[data-project-edit-confirm="0"]').click()
+  edited=page.evaluate("PlegarApp.getProjects()[0]")
+  assert edited['name']=='Soporte renombrado' and edited['client']=='Cliente actualizado'
+  page.locator('[data-project-delete="0"]').click()
+  page.locator('[data-project-delete-confirm="0"]').click()
+  assert page.evaluate('PlegarApp.getProjects().length')==count_before
+  page.locator('#project-import-file').set_input_files({'name':'proyectos-respaldo.json','mimeType':'application/json','buffer':json.dumps(project_backup).encode()})
+  page.wait_for_function("document.querySelector('#toast').textContent.includes('Copia de proyectos importada y validada')")
+  restored=page.evaluate("PlegarApp.getProjects()[0]")
+  assert restored['name']=='Soporte nuevo v130' and restored['client']=='A. Molina'
 
   # Proyectos: vincular el programa actual debe persistir también el ancho 3D del editor.
   page.evaluate("PlegarEditor2D.loadProfile(PlegarExamples3D.get('u').profile,{width:750})")

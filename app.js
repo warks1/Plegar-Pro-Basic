@@ -36,9 +36,12 @@ const descriptions = {
  'Ajustes':'Preferencias funcionales, accesibilidad, simulación, navegación y copias locales.',
  'Acerca de':'Plegar Pro — nueva base de interfaz para AMS Engineering.'
 };
-let projects;
-try { projects = JSON.parse(localStorage.getItem('plegarpro-demo-projects') || 'null') || initialProjects.slice(); }
-catch { projects=initialProjects.slice(); }
+let projects, projectLoadWarning=false;
+try {
+ const storedProjects=localStorage.getItem('plegarpro-demo-projects');
+ projects=storedProjects?JSON.parse(storedProjects):initialProjects.slice();
+ if(!Array.isArray(projects)){projects=initialProjects.slice();projectLoadWarning=Boolean(storedProjects);}
+}catch(error){projects=initialProjects.slice();projectLoadWarning=true;}
 // Agregar piezas de muestra nuevas sin reemplazar ni eliminar los proyectos locales del usuario.
 if(!Array.isArray(projects))projects=initialProjects.slice();
 for(const example of initialProjects){if(!projects.some(p=>p.sampleId===example.sampleId||p.name===example.name))projects.push(example);}
@@ -383,10 +386,11 @@ document.addEventListener('keydown',e=>{
 $('#dialog-close').addEventListener('click',()=>$('#dialog').close());
 $('#dialog').addEventListener('click',event=>{if(event.target===$('#dialog'))$('#dialog').close();});
 buildNav();renderProjects();renderMaterials();renderSteps();
+ if(projectLoadWarning)toast('No se pudieron recuperar los proyectos guardados. Se muestran ejemplos; no sobrescribas la copia de seguridad anterior.');
  switchScreen(window.PlegarSettings?.get()?.startupScreen||'Inicio');
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})
-    .then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+    .then(reg=>reg.update().catch(error=>console.warn('No se pudo comprobar la actualización de Plegar Pro:',error))).catch(error=>console.warn('No se pudo registrar el modo sin conexión de Plegar Pro:',error));
 }
 
 function linkProjectPlan(i,profile,width){
@@ -400,7 +404,7 @@ function linkProjectPlan(i,profile,width){
   localStorage.setItem('plegarpro-demo-projects',JSON.stringify(updated));
   projects=updated;renderProjects();
   return true;
- }catch{return false;}
+ }catch(error){toast('No se pudo vincular el plano al proyecto: '+error.message);return false;}
 }
 window.PlegarApp={switchScreen,linkProjectPlan,getProjects:()=>projects.map(p=>({...p}))};
 

@@ -32,6 +32,11 @@ with sync_playwright() as pw:
   print('AUDITORÍA VISOR 2D',w,json.dumps({'editor':editor,'sim':simulation,'errors':errors[-10:]},ensure_ascii=False),flush=True)
   assert editor['visible'] and editor['polyline']>=2 and editor['markup']>100, 'Editor sin dibujo'
   assert simulation['svg'] and simulation['width']>50 and simulation['height']>50 and simulation['datum'], 'Simulación 2D en blanco'
+  page.locator('[data-f2-action="analyze-sequence"]').click()
+  audit=page.locator('.f2-sequence-analysis')
+  assert audit.is_visible() and 'AUDITORÍA DE SECUENCIA' in audit.inner_text(), 'No aparece la auditoría de secuencia'
+  assert 'NO EVALUADA' in audit.inner_text(), 'La auditoría oculta las transferencias físicas pendientes'
+  assert 'No usar para CNC' in audit.inner_text(), 'La auditoría no advierte el límite de uso'
   # El punzón elegido cambia tanto el perfil físico dibujado como el programa guardado.
   assert page.locator('[data-f2-punch] option').count()>=50
   # La orientación negativa se abre ahora como giro firmado ABAJO.

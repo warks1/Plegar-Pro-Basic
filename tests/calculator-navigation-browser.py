@@ -162,7 +162,11 @@ with sync_playwright() as pw:
   page.wait_for_function("document.querySelector('.workshop-status')?.textContent.includes('Curva validada. Pulsa Guardar para restaurar')")
   page.locator('[data-save]').click()
   assert 'Curva restaurada desde la copia de seguridad' in page.locator('.workshop-status').inner_text()
-  assert page.evaluate("JSON.parse(localStorage.getItem('plegar-curve-v1')).input.name")=='Curva recuperada'
+  saved_curve=page.evaluate("JSON.parse(localStorage.getItem('plegar-curve-v1'))")
+  assert saved_curve["input"]["name"]=="Curva recuperada"
+  assert saved_curve["model"]=="POLIGONAL_IDEALIZADO"
+  assert saved_curve["physicallyValidated"] is False and saved_curve["cncApproved"] is False
+  assert len(saved_curve["limitations"])>=3
 
   assert not errors,errors[-5:]
   print(f'Calculadora, Proyectos, Agenda, Producción, lotes de útiles y Curva: OK {w}x{h}',flush=True)

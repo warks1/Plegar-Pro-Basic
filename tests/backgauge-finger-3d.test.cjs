@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const F=require('../fold-kinematics'),Part=require('../piece3d'),Tools=require('../tooling3d'),Proximity=require('../proximity3d');
+const F=require('../fold-kinematics'),Part=require('../piece3d'),Tools=require('../tooling3d'),Proximity=require('../proximity3d'),Sweep=require('../sweep3d');
 
 const fingers=[
  {id:'F1',zMm:300,widthZmm:40,depthXmm:80,retractTravelMm:20},
@@ -50,4 +50,13 @@ test('Las alas previas y las herramientas comparten coordenadas Z de máquina',(
  assert.ok(fingerPairs.length>0);
  assert.ok(fingerPairs.every(p=>['F1','F2'].includes(p.fingerId)));
  assert.equal(report.note.includes('NO acredita'),true);
+});
+
+test('El barrido discreto conserva el ID del dedo más próximo sin aprobar CNC',()=>{
+ const report=Sweep.sample(profile,2,100,{intervals:4});
+ assert.equal(report.frames,5);
+ assert.equal(report.continuousSweep,false);
+ assert.equal(report.cncApproved,false);
+ for(const row of report.rows)if(row.minimum?.tool==='gauge')
+  assert.ok(['F1','F2'].includes(row.minimum.fingerId));
 });

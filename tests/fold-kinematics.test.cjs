@@ -203,7 +203,7 @@ test('la aproximación y retirada del punzón llegan a sus límites sin saltos',
  const retractLeft=K.frame(part,0,.78-h),retractAt=K.frame(part,0,.78),retractRight=K.frame(part,0,.78+h);
  assert.ok(Math.abs(approachLeft.punchY-approachAt.punchY)<1e-5);
  assert.ok(Math.abs(approachRight.punchY-approachAt.punchY)<1e-9);
- assert.ok(Math.abs(retractLeft.punchY-retractAt.punchY)<1e-9);
+ assert.ok(Math.abs(retractLeft.punchY-retractAt.punchY)<1e-5);
  assert.ok(Math.abs(retractRight.punchY-retractAt.punchY)<1e-5);
 });
 

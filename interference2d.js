@@ -46,6 +46,21 @@
     'Geometría individual registrada, pero falta la anchura Z de la pieza y su pose 3D para comprobar qué dedos apoyan realmente.':
     'No se han aportado número de dedos, separación ni posiciones Z individuales; no se puede atribuir el contacto a un dedo concreto.'};
  }
+ function retractionAssessment(model){
+  const fingers=model.machineSetup?.backgaugeFingers;
+  const configured=Array.isArray(fingers)&&fingers.length>0;
+  const perFinger=configured?fingers.map(f=>({
+   id:f.id,
+   maximumAvailableMm:Number.isFinite(f.retractTravelMm)?f.retractTravelMm:null,
+   capacityKnown:Number.isFinite(f.retractTravelMm),
+   requiredMm:null,
+   state:Number.isFinite(f.retractTravelMm)?'capacidad registrada · necesidad sin calcular':'capacidad desconocida · necesidad sin calcular'
+  })):[];
+  return {evaluated:false,required:null,amountMm:null,perFinger,
+   reason:configured?
+    'Se informa el recorrido máximo registrado por dedo. La retracción necesaria sigue sin calcularse: faltan la trayectoria física de la chapa, el datum X del dedo y la geometría verificada de apoyo/obstáculos.':
+    'Sin geometría individual de dedos y movimiento físico de la pieza no se puede decidir si hace falta retracción ni cuánto recorrido.'};
+ }
  function inspect(model){
   // Durante la retirada nominal de la chapa no hay pieza en la zona de
   // trabajo: no evaluar matriz, tope ni alas previas como si siguiera montada.
@@ -54,7 +69,7 @@
    return {evaluated:false,sheetPresented:false,status:'no evaluable · chapa retirada',
     problems:[],flangeClearances:[],priorBendsEvaluated:[],
     backgaugeState:'no evaluable · chapa retirada',backgaugeGap:null,
-    backgaugeRearX:null,backgaugeAssessment:{evaluated:false,state:'sheet-not-present',xMm:null,rearEdgeXmm:null,gapMm:null,contactHeightMm:null,individualFingerLayout:fingerLayout(model),retractionAssessment:{evaluated:false,required:null,amountMm:null,reason:'Sin geometría individual de dedos, posiciones Z y volumen de la pieza durante la maniobra, no se puede decidir si hace falta retracción ni cuánto recorrido.'},z:{evaluated:false,reason:'La posición Z y la anchura real de apoyo del dedo no están modeladas.'}},maxDiePenetration:null,dieOverlapSegments:[],
+    backgaugeRearX:null,backgaugeAssessment:{evaluated:false,state:'sheet-not-present',xMm:null,rearEdgeXmm:null,gapMm:null,contactHeightMm:null,individualFingerLayout:fingerLayout(model),retractionAssessment:retractionAssessment(model),z:{evaluated:false,reason:'La posición Z y la anchura real de apoyo del dedo no están modeladas.'}},maxDiePenetration:null,dieOverlapSegments:[],
     backgaugeOverlapSegments:[],contactTolerance:Math.min(EPS,(model.thickness||0)/4),
     disclosure:'Chapa no presentada durante el traslado X: no se evalúan interferencias de chapa con matriz, tope ni alas previas en esta fase.'};
   }

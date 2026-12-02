@@ -34,3 +34,12 @@ test('Durante retirada no se presenta una posición de tope como evaluada',()=>{
  assert.equal(scan.backgaugeAssessment.xMm,null);
  assert.equal(scan.backgaugeAssessment.z.evaluated,false);
 });
+test('El diagnóstico distingue sección X/Y del dedo de apoyo físico y Z',()=>{
+ const m=F.frame(profile,0,.22).scene;
+ const a=m.interferences.backgaugeAssessment;
+ assert.equal(a.fingerSection2dEvaluated,true);
+ assert.equal(a.fingerSection2dSource,'Pantallas Cybelec del propietario · 29/10/2026');
+ assert.equal(a.supportFootprint.evaluated,false);
+ assert.match(a.supportFootprint.reason,/superficie real de apoyo/);
+ assert.equal(a.z.evaluated,false);
+});

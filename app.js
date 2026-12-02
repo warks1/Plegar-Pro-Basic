@@ -253,6 +253,11 @@ document.addEventListener('click',event=>{
   row.querySelectorAll('input:not([data-finger-id])').forEach(input=>input.value='');
   host.append(row);return;
  }
+ if(event.target.closest('[data-finger-remove]')){
+  const row=event.target.closest('[data-finger-row]'),host=document.querySelector('[data-finger-rows]');
+  if(row&&host){row.remove();if(!host.querySelector('[data-finger-row]'))toast('Sin filas: guarda la ficha para borrar la configuración de dedos.');}
+  return;
+ }
  if(event.target.closest('[data-finger-save]')){
   const rows=[...document.querySelectorAll('[data-finger-row]')];
   const number=input=>input.value.trim()===''?null:Number(input.value);
@@ -263,9 +268,9 @@ document.addEventListener('click',event=>{
    depthXmm:number(row.querySelector('[data-finger-depth]')),
    retractTravelMm:number(row.querySelector('[data-finger-retract]'))
   }));
-  const fingerLayoutSource=document.querySelector('[data-finger-source]')?.value.trim()||'';
+  const fingerLayoutSource=rows.length?(document.querySelector('[data-finger-source]')?.value.trim()||''):null;
   try{
-   if(!window.PlegarEditor2D?.setMachineEnvelope({backgaugeFingers:fingers,fingerLayoutSource}))
+   if(!window.PlegarEditor2D?.setMachineEnvelope({backgaugeFingers:rows.length?fingers:null,fingerLayoutSource}))
     throw Error('No se pudo guardar la geometría.');
    renderModule('Máquinas');
    toast('Geometría individual guardada en el programa. El contacto y la retracción 3D siguen sin validar.');

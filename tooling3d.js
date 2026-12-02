@@ -106,7 +106,7 @@
    const renderZ0=toolZ0,renderZ1=toolZ1;
    bodies.push({group:'ram',outline:vg.ram,renderOutline:vg.ramDisplay,z0:vg.z0,z1:vg.z1,renderZ0,renderZ1});
    bodies.push({group:'table',outline:vg.table,renderOutline:vg.tableDisplay,z0:vg.z0,z1:vg.z1,renderZ0,renderZ1});
-   bodies.push({group:'ram',outline:vg.upperHolder,z0:vg.z0,z1:vg.z1});
+   bodies.push({group:'ram',outline:vg.upperHolder,z0:vg.z0,z1:vg.z1,renderZ0,renderZ1});
    return bodies;
   }
   const cfg=scene.machineSetup||{},outer=Math.max(...scene.toolProfiles.die.outline.map(p=>Math.abs(p.x)));

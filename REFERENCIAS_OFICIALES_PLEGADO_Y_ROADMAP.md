@@ -127,3 +127,5 @@ Documentación oficial consultada:
 - Si están todos los parámetros, se informa tiempo estimado por pieza y por lote, separando conformado/manipulación, cambios y preparación.
 - La fuente se identifica como medición introducida por el taller. No equivale al cálculo de tiempo CNC del fabricante ni está validada contra la máquina.
 - El CSV incluye el estado y los segundos estimados para que puedan revisarse y compararse con tiempos reales.
+
+- La hoja de plegado del editor 2D incorpora seis campos editables para registrar estos tiempos. Los valores se guardan en el perfil local y se conservan al reordenar pliegues; la estimación y el CSV se actualizan con esos datos. Los campos vacíos mantienen el resultado como no configurado.

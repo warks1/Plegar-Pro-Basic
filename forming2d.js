@@ -102,7 +102,7 @@
    punchCatalogTool:punch,dieCatalogTool:die,
    // 'depth' is nominal centreline descent from its START position, not CNC Y.
    depth:round(cy+t/2),punchTipY:round(cy-t/2),shoulderY,
-   stop:{x:gauge.x,z:gauge.z,zReference:gauge.zReference,zSource:gauge.zSource,bend,mode:backgaugeMode,modeSource:setup.backgaugeModeByBend?.[bend-1]!=null?'por-pliegue':'general',
+   stop:{x:gauge.x,z:gauge.z,zReference:gauge.zReference,zSource:gauge.zSource,fingerIds:gauge.fingerIds,bend,mode:backgaugeMode,modeSource:setup.backgaugeModeByBend?.[bend-1]!=null?'por-pliegue':'general',
     source:gauge.source,
     y:round(-t/2),width:Math.max(2,t),top:round(-t/2-12),bottom:round(-t/2+4)},warnings,
    note:'El signo (+/−) corresponde al PLANO final. Sobre la V se representa el golpe de prensa con punzón superior y alas elevándose; para -90° se supone un VOLTEO ANTERIOR que NO se ha simulado. No se conocen agarres, cambios de apoyo o trayectoria real. NO CNC ni colisiones verificadas.'

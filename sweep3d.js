@@ -45,7 +45,7 @@
   }
   // Comprobar expresamente los límites de fase, aunque no coincidan con
   // la cuadrícula uniforme. No sustituye el barrido continuo entre muestras.
-  const phaseBoundaryTimes=[0,.12,.22,.78,1];
+  const phaseBoundaryTimes=[0,.12,.22,.28,.78,1];
   const phaseBoundaryRows=phaseBoundaryTimes.map(time=>{
    const f=K.frame(profile,step,time);
    if(f.scene.sheetPresented===false)return {t:time,phase:f.phase,sheetPresented:false,

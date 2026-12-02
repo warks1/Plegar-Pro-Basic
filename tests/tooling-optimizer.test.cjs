@@ -36,6 +36,7 @@ test('Rechaza identificadores incompletos, cantidades incorrectas y opciones inv
  assert.throws(()=>O.optimize([{setup:{punch:'P1',die:'V16'},quantity:1.5}]),/entero positivo/);
  assert.throws(()=>O.optimize(jobs,{currentSetup:{punch:'P1'}}),/útil inicial/);
 });
+test('Rechaza tiempos medidos inválidos en vez de ocultarlos como no configurados',()=>{for(const value of [-1,NaN,Infinity,'35'])assert.throws(()=>O.optimize(jobs,{measuredToolChangeSeconds:value}),/tiempo medido por cambio/);assert.equal(O.optimize(jobs,{measuredToolChangeSeconds:0}).estimatedChangeSeconds,0);});
 test('HTML identifica claramente el alcance y conserva nombres escapados',()=>{
  const r=O.optimize([{name:'<pieza>',setup:{punch:'P1',die:'V16'}}]);
  const html=O.html(r);

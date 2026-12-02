@@ -114,3 +114,21 @@ test('los límites durante retirada nominal de chapa siguen declarados no evalua
  assert.match(start.status,/no evaluada/);
  assert.equal(scan.cncApproved,false);
 });
+
+test('el informe de barrido utiliza el ancho axial medido y conserva el ancho solicitado',()=>{
+ const measured={...part,setup:{...part.setup,machineId:'trumpf-v85',
+  backgaugeFingers:[{id:'F1',zMm:0,widthZmm:30,depthXmm:40,xCenterMm:120,retractTravelMm:0}],
+  fingerLayoutSource:'medición manual',sheetZOriginMm:0,
+  sheetAxialRangeZmm:{minMm:0,maxMm:320,sheetZOriginMm:0}}};
+ const scan=S.sample(measured,0,100,{intervals:4});
+ assert.equal(scan.requestedWidth,100);
+ assert.equal(scan.width,320);
+ assert.equal(scan.widthSource,'medición axial Z introducida');
+ assert.equal(scan.axialRangeUsed,true);
+ assert.equal(scan.zMinMm,0);
+ assert.equal(scan.zMaxMm,320);
+ const report=JSON.parse(S.exportReport(scan));
+ assert.equal(report.width,320);
+ assert.equal(report.requestedWidth,100);
+ assert.equal(report.axialRangeUsed,true);
+});

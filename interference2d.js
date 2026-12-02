@@ -123,7 +123,7 @@
   const shelfMax=Math.max(feature.from.x,feature.to.x);
   let best={overlapMm:0,maxOffsetMm:Infinity,segment:null};
   const wallX=wall.from.x,wallMinY=Math.min(wall.from.y,wall.to.y),
-   wallMaxY=Math.max(wall.from.y,wall.to.y),edgeCenterX=wallX-t/2;
+   wallMaxY=Math.max(wall.from.y,wall.to.y),edgeCenterX=wallX;
   let frontContact=false,frontPoint=null;
   for(let i=0;i<line.length-1;i++){
    const a=line[i],b=line[i+1];

@@ -394,11 +394,12 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
 }
 
 function linkProjectPlan(i,profile,width){
- if(!projects[i]||!profile)return false;
+ if(!projects[i]){toast('No se pudo vincular el plano: el proyecto seleccionado ya no existe.');return false;}
+ if(!profile){toast('No se pudo vincular el plano: no hay un perfil 2D válido seleccionado.');return false;}
+ if(!Number.isFinite(width)||width<1||width>5000){toast('No se pudo vincular el plano: el ancho debe estar entre 1 y 5000 mm.');return false;}
  try{
   const geometry=window.PlegarGeometry2D.validate(profile);
   const setup=window.PlegarBendCalc.validateSetup(profile.setup);
-  if(!Number.isFinite(width)||width<1||width>5000)return false;
   const next={...projects[i],profile:{...geometry,setup},width};
   const updated=projects.slice();updated[i]=next;
   localStorage.setItem('plegarpro-demo-projects',JSON.stringify(updated));

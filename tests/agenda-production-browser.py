@@ -23,7 +23,8 @@ with sync_playwright() as p:
     form.locator("[name=project]").fill("Proyecto A")
     form.locator("[name=operator]").fill("Ana")
     form.locator("button[type=submit]").click()
-    assert page.locator("[data-tasks] .workshop-task").count()==1
+    count=page.locator("[data-tasks] .workshop-task").count()
+    assert count==1, f"Alta inicial fallida: count={count}; status={page.locator('.workshop-status').inner_text()}; errors={errors}; values={form.locator('input').evaluate_all('els=>els.map(e=>[e.name,e.value,e.validity.valid])')}"
     page.locator("[data-new]").click()
 
     form.locator("[name=title]").fill("Trabajo Beta")

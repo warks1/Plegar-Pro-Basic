@@ -98,6 +98,9 @@ test('el barrido comprueba explícitamente los límites exactos de cada fase',()
  assert.equal(scan.phaseBoundaryRows[4].phase,'retirada');
  assert.ok(Number.isInteger(scan.boundaryCheckedPairs));
  assert.ok(scan.boundaryCheckedPairs>=0);
+ assert.equal(scan.phaseBoundaryTransferEvaluated,false);
+ assert.ok(scan.phaseBoundaryRows.every(row=>row.transferEvaluated===false));
+ assert.ok(scan.phaseBoundaryRows.filter(row=>row.sheetPresented).every(row=>row.status.includes('recolocación física NO evaluada')));
  assert.equal(scan.continuousSweep,false);
  assert.equal(scan.cncApproved,false);
 });

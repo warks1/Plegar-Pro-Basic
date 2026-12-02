@@ -17,3 +17,8 @@ test('la ruta secundaria de selección de matrices muestra la misma advertencia 
  assert.match(app,/data-dev-die/);
  assert.match(app,/Matriz nominal aplicada\. Compatibilidad de amarre y montaje con la TRUMPF V85: SIN EVALUAR\. No usar como autorización CNC/);
 });
+
+test('el selector directo de herramientas también muestra el estado SIN EVALUAR',()=>{
+ assert.match(app, /\$\('#tool-select'\)\.addEventListener\('change'/);
+ assert.match(app, /Herramienta nominal '\+item\.name\+' aplicada\. Compatibilidad de amarre y montaje con la TRUMPF V85: SIN EVALUAR\. No usar como autorización CNC/);
+});

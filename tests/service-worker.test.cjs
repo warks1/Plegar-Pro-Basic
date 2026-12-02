@@ -120,7 +120,7 @@ test('JS y CSS obtienen versión online y mantienen respaldo offline', async () 
   for (const file of ['forming2d-view.js', 'editor2d.js', 'splash.js']) {
     const url = scope + file;
     const result = await h.trigger('fetch', { url, method: 'GET', mode: 'same-origin' });
-    assert.equal(result.content, 'network:' + url, 'Debe permitir uso offline');
+    assert.equal(result.content, 'precache:./' + file, 'Debe recuperar la copia precargada sin conexión');
   }
 });
 test('Las imágenes siguen precargadas y los PDF de clientes no se almacenan', async () => {

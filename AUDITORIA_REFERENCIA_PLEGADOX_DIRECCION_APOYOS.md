@@ -124,7 +124,7 @@ La regresión focalizada de CI se ha ampliado para ejecutar también `backgauge-
 
 - Nuevo `backgauge-reference.js`: elige el canto libre del extremo en B1/último pliegue; cuando no hay canto libre, propone el ala adyacente más corta sin declararla apoyo válido. La selección manual `before/after`, segmento y distancia prevalece.
 - `bendcalc.validateSetup` valida y conserva `backgaugeSideByBend`, `backgaugeSegmentByBend` y `backgaugePointByBend`, separadas de `backgaugeModeByBend` (Stop/Support).
-- `fold-kinematics.js` adjunta la referencia al tope del pliegue B activo; `interference2d.js` la conserva en el diagnóstico.
+- `fold-kinematics.js` adjunta la referencia al tope del pliegue B activo; `interference2d.js` la conserva en el diagnóstico; `piece3d-view.js` muestra lado, segmento, condición de canto libre y estado de asiento Support. El texto aclara que el asiento 2D todavía no está vinculado al segmento seleccionado.
 - `tests/backgauge-reference.test.cjs` cubre Omega, cantos libres, alas interiores, preferencias manuales, distancias inválidas e integración con la cinemática.
 
 **Límite actual de esta ampliación:** la referencia ya se calcula y se conserva, pero todavía no existe un control visual para que el operario edite lado/segmento/distancia. Tampoco se ha conectado aún esa referencia elegida con un evaluador que compruebe exclusivamente ese tramo de chapa contra el dedo individual. Por tanto, es una selección nominal por B, no una confirmación de apoyo físico.

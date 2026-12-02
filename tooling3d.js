@@ -1,4 +1,4 @@
-/* Plegar Pro Plus v0.9 — generic 3D tooling envelopes (illustrative only).
+/* Plegar Pro Plus v0.10 — generic 3D tooling envelopes (illustrative only).
  * One coordinate system with sheet: x along profile, y downward, z across width.
  * NOT manufacturer tool geometry or swept-volume collision checking.
  */

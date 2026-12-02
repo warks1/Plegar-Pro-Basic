@@ -404,7 +404,7 @@ $('#tool-select').addEventListener('change',event=>{
   try{
    const done=kind==='die'?window.PlegarEditor2D.setDie(id):window.PlegarEditor2D.setPunch(id);
    if(!done)throw Error('No se pudo guardar.');
-   updateToolCard(kind,id);toast('Herramienta nominal '+item.name+' aplicada al programa.');
+   updateToolCard(kind,id);toast('Herramienta nominal '+item.name+' aplicada. Compatibilidad de amarre y montaje con la TRUMPF V85: SIN EVALUAR. No usar como autorización CNC.');
   }catch(e){toast(e.message);}
  });
 $('#open-menu').setAttribute('aria-expanded','false');

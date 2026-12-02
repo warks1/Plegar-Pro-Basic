@@ -103,3 +103,19 @@ test('editor permite configurar tiempos medidos desde la hoja de plegado',()=>{
  assert.match(editor,/data-ed-production-time/);
  assert.match(editor,/productionTimeModel\[key\]=value/);
 });
+
+
+test('Hoja y CSV conservan Z nominal y su origen por identificador B',()=>{
+ const sample=Samples.get('perfil-omega'),p={...sample.profile,sequence:[1,2,4,3],
+  setup:{...sample.profile.setup,backgaugeZByBend:[-35,null,42,18],
+   backgaugeZReference:'Origen Z medido en puesta a punto'}};
+ const w=Work.build(p,{width:140}),html=Work.html(w),csv=Work.csv(w);
+ assert.deepEqual(w.rows.map(r=>r.backgaugeZ),[-35,null,18,42]);
+ assert.deepEqual(w.rows.map(r=>r.backgaugeZSource),['por-pliegue','no definido','por-pliegue','por-pliegue']);
+ assert.ok(html.includes('Tope Z nominal (mm)'));
+ assert.ok(html.includes('-35 mm'));
+ assert.ok(csv.includes('Tope Z nominal (mm)'));
+ assert.ok(csv.includes('Origen Z medido en puesta a punto'));
+ assert.ok(csv.includes('"-35"'));
+ assert.ok(csv.includes('"SIN DEFINIR"'));
+});

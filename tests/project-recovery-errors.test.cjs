@@ -11,6 +11,14 @@ test('el fallo al recuperar proyectos guardados se comunica y no borra el respal
   assert.match(app,/Se muestran ejemplos; no sobrescribas la copia de seguridad anterior/);
 });
 
+test('los datos de proyectos dañados bloquean escrituras y permiten exportar el original recuperable',()=>{
+  assert.match(app,/projectWriteBlocked=true/);
+  assert.match(app,/projectRawBackup=storedProjects/);
+  assert.match(app,/id="export-project-backup"/);
+  assert.match(app,/Plegar-Pro-Proyectos-original\.json/);
+  assert.match(app,/if\(projectWriteBlocked\)\{toast\('Guardado bloqueado/);
+  assert.match(app,/if\(projectWriteBlocked\)\{toast\('No se puede guardar/);
+});
 test('la vinculación de un plano informa de errores de validación o almacenamiento',()=>{
   assert.match(app,/function linkProjectPlan\(i,profile,width\)[\s\S]*?catch\(error\)\{toast\('No se pudo vincular el plano al proyecto: '\+error\.message\);return false;\}/);
 });

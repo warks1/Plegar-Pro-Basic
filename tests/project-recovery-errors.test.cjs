@@ -19,6 +19,12 @@ test('la actualización del service worker no usa capturas vacías',()=>{
   assert.doesNotMatch(app,/catch\s*(?:\([^)]*\))?\s*\{\s*\}/);
 });
 
+test('Vincular programa actual usa la ruta validada y conserva el ancho del editor',()=>{
+  const attach=app.match(/const attach=event\.target\.closest\('\[data-attach-project\]'\)[\s\S]*?return;\s*\}/)?.[0]||'';
+  assert.match(attach,/getWidth\?\.\(\)/);
+  assert.match(attach,/linkProjectPlan\(i,data,width\)/);
+  assert.doesNotMatch(attach,/projects\[i\]\.profile=/);
+});
 test('la vinculación rechaza proyectos, perfiles y anchos inválidos con avisos visibles',()=>{
   assert.match(app,/if\(!projects\[i\]\)\{toast\('No se pudo vincular el plano: el proyecto seleccionado ya no existe\.'/);
   assert.match(app,/if\(!profile\)\{toast\('No se pudo vincular el plano: no hay un perfil 2D válido seleccionado\.'/);

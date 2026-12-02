@@ -149,9 +149,11 @@
   const setup=validateSetup(setupInput);
   if(!Number.isInteger(bendId)||bendId<1||bendId>=profile.segments.length)throw Error('Pliegue fuera de rango para posicionar el tope.');
   const override=setup.backgaugeByBend?.[bendId-1];
-  if(override!=null)return {x:override,source:'por-pliegue'};
-  if(setup.backgaugePositionMode==='wing')return {x:profile.segments[bendId],source:'ala contigua'};
-  return {x:setup.backgaugeX,source:'general'};
+  const x=override!=null?override:setup.backgaugePositionMode==='wing'?profile.segments[bendId]:setup.backgaugeX;
+  const z=setup.backgaugeZByBend?.[bendId-1]??null;
+  return {x,z,zReference:z===null?null:setup.backgaugeZReference,
+   source:override!=null?'por-pliegue':setup.backgaugePositionMode==='wing'?'ala contigua':'general',
+   zSource:z===null?'no definido':'por-pliegue'};
  }
  function estimate(profile,setupInput){
   const setup=validateSetup(setupInput);

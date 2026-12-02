@@ -39,7 +39,7 @@
    return {evaluated:false,sheetPresented:false,status:'no evaluable · chapa retirada',
     problems:[],flangeClearances:[],priorBendsEvaluated:[],
     backgaugeState:'no evaluable · chapa retirada',backgaugeGap:null,
-    backgaugeRearX:null,maxDiePenetration:null,dieOverlapSegments:[],
+    backgaugeRearX:null,backgaugeAssessment:{evaluated:false,state:'sheet-not-present',xMm:null,rearEdgeXmm:null,gapMm:null,contactHeightMm:null,z:{evaluated:false,reason:'La posición Z y la anchura real de apoyo del dedo no están modeladas.'}},maxDiePenetration:null,dieOverlapSegments:[],
     backgaugeOverlapSegments:[],contactTolerance:Math.min(EPS,(model.thickness||0)/4),
     disclosure:'Chapa no presentada durante el traslado X: no se evalúan interferencias de chapa con matriz, tope ni alas previas en esta fase.'};
   }
@@ -100,6 +100,7 @@
   const result={status:problems.length?'revisar':'sin alertas geométricas',problems,flangeClearances,priorBendsEvaluated:priorSegments.flatMap(p=>p.bends)||[],
 
    backgaugeState,backgaugeGap:tipGap===null?null:Math.round(tipGap*1000)/1000,backgaugeRearX:rear,
+   backgaugeAssessment:{evaluated:rear!==null,state:backgaugeState,xMm:Number.isFinite(stop.x)?stop.x:null,rearEdgeXmm:rear,gapMm:tipGap===null?null:Math.round(tipGap*1000)/1000,contactHeightMm:{top:stop.top,bottom:stop.bottom},mode:stop.mode||'unknown',source:stop.source||'unknown',z:{evaluated:false,reason:'La posición Z y la anchura real de apoyo del dedo no están modeladas.'}},
    maxDiePenetration:null,dieOverlapSegments:dieHits,backgaugeOverlapSegments:gaugeHits,contactTolerance:Math.min(EPS,t/4),
    disclosure:'Cruces de franjas de espesor con los contornos representados, tolerancia máxima 0,05 mm. Sin resolución de uniones entre franjas ni profundidad exacta de penetración. Cribado NO certificado. Alas previas solo como bisagras planas idealizadas: no se modelan reposicionamiento, colisiones barridas, radios reales anteriores, deformación, sólidos CAD, ejes CNC ni el entorno 3D. La ausencia de alertas NO demuestra seguridad.'};
   return result;

@@ -60,3 +60,14 @@ test('El editor asigna dedos individuales a cada pliegue sin inferir apoyo físi
  assert.match(editor,/backgaugeFingerIdsByBend\.push\(null\)/);
  assert.match(editor,/backgaugeFingerIdsByBend\.pop\(\)/);
 });
+
+
+test('La configuración de dedos individuales se puede editar desde Programación 2D',()=>{
+ const editor=fs.readFileSync(require.resolve('../editor2d.js'),'utf8');
+ assert.match(editor,/ed-finger-layout-json/);
+ assert.match(editor,/ed-save-finger-layout/);
+ assert.match(editor,/JSON\.parse\(raw\)/);
+ assert.match(editor,/setMachineEnvelope\(\{machineId:'trumpf-v85'/);
+ assert.match(editor,/sheetZOriginMm:parsed\.sheetZOriginMm/);
+ assert.match(editor,/backgaugeFingers:parsed\.fingers/);
+});

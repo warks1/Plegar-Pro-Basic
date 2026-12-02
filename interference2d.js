@@ -37,6 +37,8 @@
   return {evaluated:false,configured,count:configured?fingers.length:null,
    positionsZmm:configured?fingers.map(f=>f.zMm):null,
    fingers:configured?fingers.map(f=>({...f})):null,
+   xDatumEvaluatedCount:configured?fingers.filter(f=>Number.isFinite(f.xCenterMm)).length:0,
+   xDatumMissingIds:configured?fingers.filter(f=>!Number.isFinite(f.xCenterMm)).map(f=>f.id):[],
    source:configured?(model.machineSetup.fingerLayoutSource||null):null,
    sheetZOriginMm:configured?(model.machineSetup.sheetZOriginMm??null):null,
    zEvaluated:false,

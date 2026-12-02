@@ -35,8 +35,10 @@ Commits:
 - `8e95d2f3050caf579064dc2b617517ae1858b1b5` — API de caras de contacto.
 - `4a9162d08beaeecfee7c6fd70345941bd54ce7a6` — pruebas geométricas.
 
-## Regresión de dirección añadida
-En `tests/sequence-pose-integrity.test.cjs` se ha añadido una comparación de direcciones de alas, no solo de longitudes. Recorre L, U, Z y Omega (incluidos órdenes mixtos), en cinco fases de cada golpe, y compara cada giro local de la pose completa con el ángulo firmado del plano y el signo de montaje de la escena. Esta prueba debe pasar en CI antes de dar por buena la corrección de orientación.
+## Regresión de dirección y corrección de pose
+En `tests/sequence-pose-integrity.test.cjs` se añadió una comparación de direcciones de alas, no solo de longitudes. Recorre L, U, Z y Omega (incluidos órdenes mixtos), en cinco fases de cada golpe, y compara cada giro local de la pose completa con el ángulo firmado del plano y el signo de montaje.
+
+La primera ejecución encontró un fallo real: al montar B2 después de B1 en el perfil Z, la pose mostraba B1 a +90° cuando debía estar a −90°. Se corrigió `sequence-pose.js`: si el golpe activo es negativo, los pliegues ya realizados se reflejan en la cara nominal de montaje y el golpe activo se mantiene positivo sobre la V. Se expone `sheetFaceMirroredForMachine` y se conserva `physicallyRepositioned=false`. Esto corrige la orientación nominal de las alas previas; NO simula extracción, agarre, giro físico ni recolocación.
 
 ## Criterios pendientes antes de cerrar
 - CI de motor y navegador en el SHA actual.

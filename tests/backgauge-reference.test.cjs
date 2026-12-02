@@ -6,6 +6,7 @@ const C=require('../bendcalc.js');
 const F=require('../fold-kinematics.js');
 
 const profile={
+ name:'Omega referencia apoyo',
  segments:[60,85,120,85,60],
  angles:[-90,90,90,-90],
  sequence:[1,2,4,3],

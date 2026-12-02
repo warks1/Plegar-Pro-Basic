@@ -32,6 +32,13 @@ test('Asignación de dedos traseros se conserva por identidad B y valida IDs rea
  assert.equal(integrity.complete,false);
  assert.deepEqual(integrity.unknownFingerIds,['F9']);
  assert.match(integrity.reason,/no existen/);
+ const duplicated=I.inspect({...scene,stop:{...scene.stop,fingerIds:['F1','F1']}}).backgaugeAssessment.individualFingerLayout.assignmentIntegrity;
+ assert.equal(duplicated.complete,false);
+ assert.deepEqual(duplicated.duplicateFingerIds,['F1']);
+ assert.match(duplicated.reason,/repetidos/);
+ const invalid=I.inspect({...scene,stop:{...scene.stop,fingerIds:['']}}).backgaugeAssessment.individualFingerLayout.assignmentIntegrity;
+ assert.equal(invalid.complete,false);
+ assert.deepEqual(invalid.invalidFingerIds,['']);
 });
 
 test('Altura de matriz es opcional y no se presupone en útiles sin cota',()=>{

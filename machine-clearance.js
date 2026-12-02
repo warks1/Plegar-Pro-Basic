@@ -79,6 +79,15 @@
   return true;
  }
  function inspect(profile,scene){
+  // Durante la reposición del eje X la cinemática declara la chapa fuera
+  // de la máquina. No evaluar sus alas hipotéticas contra mesa/trancha:
+  // hacerlo generaba falsos positivos en el planificador y en el muestreo.
+  if(scene?.sheetPresented===false){
+   return {dieHeight:scene.dieHeight??null,tableGap:null,possibleTableContact:false,
+    possibleRamContact:false,hits:[],unknown:[],rects:[],details:[],
+    alerts:['Chapa no presentada durante el traslado X: colisiones de chapa no evaluables en esta fase.'],
+    evaluated:false,sheetPresented:false,physicallyValidated:false,cncApproved:false,geometryVerified:false};
+  }
   const V=typeof module==='object'&&module.exports?require('./machine-v85.js'):window.PlegarMachineV85;
   if(V.selected(scene.machineSetup)){
    const Section=typeof module==='object'&&module.exports?require('./machine-section2d.js'):window.PlegarMachineSection2D;
@@ -133,9 +142,10 @@
   if(!Number.isInteger(intervals)||intervals<2||intervals>20)throw Error('Muestreo de máquina fuera de rango.');
   const K=typeof module==='object'&&module.exports?require('./fold-kinematics.js'):window.PlegarFoldKinematics;
   const events=[],allAlerts=[],unknown=new Set();
-  let table=false,ram=false,minimumGap=null;
+  let table=false,ram=false,minimumGap=null,nonEvaluatedFrames=0;
   for(let i=0;i<=intervals;i++){
    const t=i/intervals,scene=K.frame(profile,orderIndex,t).scene,scan=inspect(profile,scene);
+   if(scan.evaluated===false){nonEvaluatedFrames++;continue;}
    table ||= scan.possibleTableContact;
    ram ||= scan.possibleRamContact;
    if(scan.tableGap!==null)minimumGap=minimumGap===null?scan.tableGap:Math.min(minimumGap,scan.tableGap);
@@ -143,10 +153,11 @@
    scan.unknown.forEach(x=>unknown.add(x));
    scan.alerts.forEach(x=>{if(!allAlerts.includes(x))allAlerts.push(x)});
   }
-  return {frames:intervals+1,possibleTableContact:table,possibleRamContact:ram,
+  return {frames:intervals+1,evaluatedFrames:intervals+1-nonEvaluatedFrames,nonEvaluatedFrames,
+   possibleTableContact:table,possibleRamContact:ram,
    tableGap:minimumGap,events,unknown:[...unknown],alerts:allAlerts,
    physicallyValidated:false,cncApproved:false,continuousSweep:false,
-   note:'Muestreo geométrico 2D NOMINAL. Entre muestras, reorientaciones y maniobras fuera de modelo. NO CNC.'};
+   note:'Muestreo geométrico 2D NOMINAL. Los fotogramas con chapa retirada durante el traslado X no se evalúan. Entre muestras, reorientaciones y maniobras fuera de modelo. NO CNC.'};
  }
  return {config,dieHeight,omegaPocket,envelope,segments,overlapsSegmentRect,inspect,sweep};
 });

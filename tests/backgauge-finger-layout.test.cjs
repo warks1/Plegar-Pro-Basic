@@ -11,6 +11,9 @@ test('No inventa número ni posición Z de dedos sin medidas individuales',()=>{
  assert.equal(a.individualFingerLayout.evaluated,false);
  assert.equal(a.individualFingerLayout.count,null);
  assert.equal(a.individualFingerLayout.positionsZmm,null);
+ assert.equal(a.retractionAssessment.evaluated,false);
+ assert.equal(a.retractionAssessment.required,null);
+ assert.equal(a.retractionAssessment.amountMm,null);
  assert.match(a.individualFingerLayout.reason,/número de dedos, separación ni posiciones Z/);
 });
 test('El layout individual sigue sin evaluarse durante la retirada de chapa',()=>{
@@ -19,4 +22,6 @@ test('El layout individual sigue sin evaluarse durante la retirada de chapa',()=
  assert.equal(a.evaluated,false);
  assert.equal(a.individualFingerLayout.evaluated,false);
  assert.equal(a.individualFingerLayout.count,null);
+ assert.equal(a.retractionAssessment.evaluated,false);
+ assert.equal(a.retractionAssessment.required,null);
 });

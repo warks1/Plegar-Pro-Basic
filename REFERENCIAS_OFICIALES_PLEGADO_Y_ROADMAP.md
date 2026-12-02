@@ -345,3 +345,6 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 
 - Se añade una prueba geométrica para verificar que las alas rectas enlazan con pendiente tangente al arco en ambos extremos durante un pliegue de 90°.
 - La prueba comprueba continuidad de dirección de la línea central nominal, no radios de herramienta reales, deformación del material ni contacto físico.
+
+
+- El visor 3D separa ahora el número de pares comprobados en la cuadrícula temporal del número de pares comprobados en los cinco límites exactos de fase. Antes mostraba el contador de la cuadrícula junto a la mención de límites, sin hacer explícito que eran dos grupos de comprobaciones distintos.

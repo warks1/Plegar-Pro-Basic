@@ -323,3 +323,13 @@ test('Las coordenadas Z por pliegue exigen referencia y cotas válidas',()=>{
  const setup=B.validateSetup({...omega.setup,backgaugeZByBend:[null,0],backgaugeZReference:'Origen máquina medido'});
  assert.deepEqual(setup.backgaugeZByBend,[null,0]);
 });
+
+
+test('La referencia de Z se conserva antes de introducir las coordenadas individuales',()=>{
+ const setup=B.validateSetup({...omega.setup,backgaugeZReference:'Origen Z máquina medido'});
+ assert.equal(setup.backgaugeZReference,'Origen Z máquina medido');
+ assert.equal(setup.backgaugeZByBend,undefined);
+ const withZ=B.validateSetup({...setup,backgaugeZByBend:[12,null]});
+ assert.equal(withZ.backgaugeZReference,'Origen Z máquina medido');
+ assert.deepEqual(withZ.backgaugeZByBend,[12,null]);
+});

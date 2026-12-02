@@ -292,3 +292,12 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 - Esta corrección es de trazabilidad y seguridad de interfaz; no valida el utillaje ni altera parámetros geométricos o de máquina.
 
 - En una segunda revisión se localizó también el selector directo #tool-select, que aplicaba punzón/matriz desde la barra de herramientas sin el aviso explícito. Se ha unificado el mensaje y ampliado el test para cubrir las tres rutas: catálogo, selección de desarrollo y selector directo.
+
+
+### Limpieza de cachés antiguas y prueba de actualización offline — 02/12/2026
+
+- Se detectó que el service worker solo eliminaba cachés antiguas con el prefijo plegar-pro-forming2d-, por lo que versiones anteriores de la caché visual podían permanecer almacenadas.
+- La activación ahora elimina las cachés obsoletas cuyo nombre empieza por plegar-pro-, conservando la caché de la versión actual y las cachés de otras aplicaciones.
+- Se corrige el test que todavía esperaba v132, cuando la caché vigente es plegar-pro-visual-v134-v85-tool-warning.
+- Se añade una prueba de activación que comprueba la eliminación de dos cachés antiguas y la conservación de una caché ajena.
+- El cambio afecta al mantenimiento de caché del navegador; no elimina datos de usuario ni archivos de cliente.

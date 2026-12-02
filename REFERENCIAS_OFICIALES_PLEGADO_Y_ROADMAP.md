@@ -129,3 +129,12 @@ Documentación oficial consultada:
 - El CSV incluye el estado y los segundos estimados para que puedan revisarse y compararse con tiempos reales.
 
 - La hoja de plegado del editor 2D incorpora seis campos editables para registrar estos tiempos. Los valores se guardan en el perfil local y se conservan al reordenar pliegues; la estimación y el CSV se actualizan con esos datos. Los campos vacíos mantienen el resultado como no configurado.
+
+
+#### Agrupación de preparación de útiles por lote
+
+`tooling-optimizer.js` añade un optimizador nominal inspirado en las funciones de preparación/optimización de TRUMPF TecZone Bend, LVD CADMAN-B y Bystronic BySoft CAM.
+- Agrupa trabajos únicamente cuando coinciden exactamente los identificadores de punzón y matriz; conserva el orden original dentro de cada grupo y puede priorizar el conjunto que ya está montado.
+- Calcula el número de cambios entre preparaciones. Sólo estima segundos si el operario aporta un tiempo medido por cambio; si no, el tiempo queda como `NO_CONFIGURADO`.
+- No cambia el orden de plegado de las piezas ni presupone compatibilidad por familia, longitud, altura, amarre, tonelaje o disponibilidad. La propuesta requiere comprobación física y no autoriza CNC.
+- Pruebas: `tests/tooling-optimizer.test.cjs`.

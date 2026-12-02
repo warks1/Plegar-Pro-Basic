@@ -144,7 +144,8 @@ test('Un pliegue negativo declara volteo obligatorio sin afirmar que se ha ejecu
 test('Un paso sin cambio X ni volteo no inventa una transferencia necesaria',()=>{
  const same={...part,angles:[90,90,90,90],sequence:[1,2,4,3],setup:{...part.setup,backgaugeX:120,backgaugeByBend:[80,80,80,80]}};
  const f=K.frame(same,1,.5),a=f.sheetTransferAssessment;
- assert.equal(a.required,false);
+ assert.equal(a.required,null);
+ assert.equal(a.nominalTriggerDetected,false);
  assert.equal(a.xRepositionRequired,false);
  assert.equal(a.turnoverRequired,false);
  assert.equal(a.evaluated,false);

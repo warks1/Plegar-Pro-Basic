@@ -368,3 +368,22 @@ test('La referencia de Z se conserva antes de introducir las coordenadas individ
  assert.equal(withZ.backgaugeZReference,'Origen Z máquina medido');
  assert.deepEqual(withZ.backgaugeZByBend,[12,null]);
 });
+
+
+test('El cribado axial de dedos exige datum común y no declara apoyo',()=>{
+ const fingers=[{id:'F1',zMm:10,widthZmm:20,depthXmm:40},{id:'F2',zMm:80,widthZmm:20,depthXmm:40}];
+ const mismatch=I.assessFingerAxialOverlap(fingers,['F1'],{minMm:0,maxMm:30,reference:'Z0-A'},'Z0-B');
+ assert.equal(mismatch.evaluated,false);
+ assert.match(mismatch.reason,/No coincide/);
+ const result=I.assessFingerAxialOverlap(fingers,['F1','F2'],{minMm:0,maxMm:30,reference:'Z0'},'Z0');
+ assert.equal(result.evaluated,true);
+ assert.deepEqual(result.overlapFingerIds,['F1']);
+ assert.deepEqual(result.noOverlapFingerIds,['F2']);
+ assert.equal(result.results[0].overlapMm,20);
+ assert.equal(result.contactVerified,false);
+ assert.equal(result.supportVerified,false);
+ assert.match(result.reason,/No demuestra contacto superficial/);
+ const incomplete=I.assessFingerAxialOverlap([{id:'F1',zMm:10}],['F1'],{minMm:0,maxMm:30,reference:'Z0'},'Z0');
+ assert.equal(incomplete.evaluated,false);
+ assert.equal(incomplete.results[0].state,'GEOMETRIA_AXIAL_INCOMPLETA');
+});

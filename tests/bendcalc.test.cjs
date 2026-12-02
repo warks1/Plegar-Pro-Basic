@@ -47,3 +47,14 @@ test('Tope X opcional por B mantiene valor general y valida rangos sin modificar
  assert.throws(()=>C.validateSetup({...S,backgaugeByBend:[10001]}),/Tope X B1/);
  assert.throws(()=>C.validateSetup({...S,backgaugeByBend:Array(24).fill(null)}),/máximo 23/);
 });
+
+
+test('La banda axial Z de chapa exige límites válidos y origen idéntico al de dedos',()=>{
+ const base={...S,machineId:'trumpf-v85',fingerLayoutSource:'Medición manual',sheetZOriginMm:12,
+  backgaugeFingers:[{id:'F1',zMm:10,widthZmm:30,depthXmm:40}]};
+ const valid=C.validateSetup({...base,sheetAxialRangeZmm:{minMm:0,maxMm:250,sheetZOriginMm:12}});
+ assert.deepEqual(valid.sheetAxialRangeZmm,{minMm:0,maxMm:250,sheetZOriginMm:12});
+ assert.throws(()=>C.validateSetup({...base,sheetAxialRangeZmm:{minMm:20,maxMm:20,sheetZOriginMm:12}}),/maxMm mayor/);
+ assert.throws(()=>C.validateSetup({...base,sheetAxialRangeZmm:{minMm:0,maxMm:250,sheetZOriginMm:0}}),/coincidir/);
+ assert.throws(()=>C.validateSetup({...S,sheetAxialRangeZmm:{minMm:0,maxMm:250,sheetZOriginMm:0}}),/requiere geometría individual/);
+});

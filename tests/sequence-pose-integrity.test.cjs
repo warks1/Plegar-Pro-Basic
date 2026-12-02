@@ -77,7 +77,7 @@ test('la auditoría no declara validez física ni aprobación CNC',()=>{
  assert.equal(pose.rigidLengthIntegrity,true);
  assert.equal(pose.mountSign,-1);
  assert.equal(pose.sheetFaceMirroredForMachine,true);
- assert.match(pose.note,/no anima ni valida la recolocación física/);
+ assert.match(pose.note,/[Nn]o anima ni valida la recolocación física/);
 });
 
 test('la pose rechaza índices, progreso y perfiles inconsistentes antes de construir geometría',()=>{

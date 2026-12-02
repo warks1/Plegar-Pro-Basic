@@ -1,4 +1,4 @@
-/* Plegar Pro Plus v0.26 — muestreo discreto de holguras NOMINALES durante un ciclo.
+/* Plegar Pro Plus v0.27 — muestreo discreto de holguras NOMINALES durante un ciclo.
  * Evalúa únicamente alas anteriores y prismas genéricos (punch/die/gauge).
  * El pliegue activo, los contactos previstos, ejes de máquina y reorientaciones
  * entre pasos quedan FUERA del modelo; los instantes entre muestras NO se evalúan.
@@ -13,7 +13,7 @@
  const K=typeof require==='function'?require('./fold-kinematics.js'):window.PlegarFoldKinematics;
  const M=typeof require==='function'?require('./piece3d.js'):window.PlegarPiece3D;
  const P=typeof require==='function'?require('./proximity3d.js'):window.PlegarProximity3D;
- const NOTE='MUESTREO DISCRETO ILUSTRATIVO de alas anteriores frente a prismas de herramientas genéricas y dedos individuales medidos cuando están configurados. Usa Centro X/Fondo X medidos para dimensionar el perfil X; si falta el datum, conserva el perfil genérico y lo identifica como no evaluado. Informa el ID del dedo más próximo, pero NO calcula retracción necesaria ni movimiento físico del tope. Sin barrido continuo, modelo CAD verificado, pliegue activo, contacto físico, eje X/Y/Z real ni recolocación entre pliegues. Separación positiva NO demuestra ausencia de colisión. NO CNC / SIN VERIFICAR.';
+ const NOTE='MUESTREO DISCRETO ILUSTRATIVO de alas anteriores frente a prismas de herramientas genéricas y dedos individuales medidos cuando están configurados. Usa el rango axial Z medido si está definido y el datum coincide con un borde; en otro caso conserva el ancho de proyecto y lo identifica como no medido. Usa Centro X/Fondo X medidos para dimensionar el perfil X; si falta el datum, conserva el perfil genérico y lo identifica como no evaluado. Informa el ID del dedo más próximo, pero NO calcula retracción necesaria ni movimiento físico del tope. Sin barrido continuo, modelo CAD verificado, pliegue activo, contacto físico, eje X/Y/Z real ni recolocación entre pliegues. Separación positiva NO demuestra ausencia de colisión. NO CNC / SIN VERIFICAR.';
  function sample(profile,step,width=100,{intervals=24,nearMm=2}={}){
   if(!Number.isInteger(intervals)||intervals<4||intervals>64)throw new Error('Número de intervalos de muestreo entre 4 y 64.');
   if(!Number.isFinite(nearMm)||nearMm<0||nearMm>1000)throw new Error('Umbral de proximidad inválido.');

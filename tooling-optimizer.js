@@ -36,7 +36,10 @@
   const initialChangeKnown=!!initialKey;
   const initialChange=initialChangeKnown&&groups.length&&groups[0].key!==initialKey?1:0;
   const totalChanges=changesBetweenGroups+initialChange;
-  const timeValid=typeof measuredToolChangeSeconds==='number'&&Number.isFinite(measuredToolChangeSeconds)&&measuredToolChangeSeconds>=0;
+  const timeProvided=measuredToolChangeSeconds!==null&&measuredToolChangeSeconds!==undefined;
+  if(timeProvided&&(typeof measuredToolChangeSeconds!=='number'||!Number.isFinite(measuredToolChangeSeconds)||measuredToolChangeSeconds<0))
+   throw Error('El tiempo medido por cambio debe ser un número finito igual o mayor que cero.');
+  const timeValid=timeProvided;
   return {status:'AGRUPACIÓN_NOMINAL',groups:groups.map((g,index)=>({
     order:index+1,setup:g.setup,jobIds:g.jobs.map(j=>j.id),jobs:g.jobs.map(j=>({id:j.id,name:j.name,quantity:j.quantity})),
     jobCount:g.jobs.length,quantity:g.quantity

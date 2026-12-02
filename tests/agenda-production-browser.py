@@ -10,6 +10,7 @@ with sync_playwright() as p:
     errors=[]
     page.on("pageerror",lambda e: errors.append(str(e)))
     page.set_content('<main id="agenda"></main><main id="production"></main>')
+    page.evaluate("""() => {const store=new Map();Object.defineProperty(window,"localStorage",{configurable:true,value:{getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)}})}""")
     for asset in ("agenda-core.js","curve-core.js","tooling-optimizer.js","workshop-modules.js","production-view.js"):
         page.add_script_tag(path=str(ROOT/asset))
 

@@ -26,6 +26,8 @@ test('Rechaza identificadores duplicados, cotas incompletas y origen ausente',()
  assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'Medición manual',backgaugeFingers:[fingers[0],{...fingers[1],id:'F1'}]}),/duplicado/);
  assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'Medición manual',backgaugeFingers:[{id:'F1',zMm:0,widthZmm:0,depthXmm:20}]}),/widthZmm/);
  assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'Medición manual',backgaugeFingers:Array(17).fill(fingers[0]).map((x,i)=>({...x,id:'F'+i}))}),/1 y 16/);
+ assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'x'.repeat(121),backgaugeFingers:fingers}),/120 caracteres/);
+ assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:{source:'manual'},backgaugeFingers:fingers}),/debe ser texto/);
 });
 
 test('Registrar dedos no equivale a validar apoyo ni retracción 3D',()=>{

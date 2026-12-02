@@ -295,3 +295,31 @@ test('Cada paso conserva diagnóstico individual del tope para la ayuda contextu
   assert.equal(row.backgaugeAssessment.z.evaluated,false);
  }
 });
+
+
+test('Posiciones X y Z del tope ligadas al identificador B, no al orden de ejecución',()=>{
+ const setup={...omega.setup,backgaugePositionMode:'manual',backgaugeX:125,
+  backgaugeByBend:[null,210,null,240],backgaugeZByBend:[-35,null,42,18],
+  backgaugeZReference:'Origen Z máquina medido en plano de puesta a punto'};
+ const a=B.backgaugeTarget(omega,1,setup),b=B.backgaugeTarget(omega,2,setup),
+  c=B.backgaugeTarget(omega,3,setup),d=B.backgaugeTarget(omega,4,setup);
+ assert.deepEqual([a.x,a.z,a.zSource],[125,-35,'por-pliegue']);
+ assert.deepEqual([b.x,b.z,b.zSource],[210,null,'no definido']);
+ assert.deepEqual([c.x,c.z,c.zSource],[125,42,'por-pliegue']);
+ assert.deepEqual([d.x,d.z,d.zSource],[240,18,'por-pliegue']);
+ const reordered={...omega,sequence:[1,2,4,3],setup};
+ const stepForB4=F.scene(reordered,2,0);
+ assert.equal(stepForB4.bend,4);
+ assert.equal(stepForB4.stop.x,240);
+ assert.equal(stepForB4.stop.z,18);
+ assert.equal(stepForB4.stop.zReference,setup.backgaugeZReference);
+ assert.equal(stepForB4.machineSetup.backgaugeZReference,setup.backgaugeZReference);
+ assert.equal(stepForB4.interferences.physicallyValidated,false);
+});
+test('Las coordenadas Z por pliegue exigen referencia y cotas válidas',()=>{
+ assert.throws(()=>B.validateSetup({...omega.setup,backgaugeZByBend:[10],backgaugeZReference:''}),/referencia de las coordenadas Z/);
+ assert.throws(()=>B.validateSetup({...omega.setup,backgaugeZByBend:[10001],backgaugeZReference:'Origen medido'}),/Tope Z B1/);
+ assert.throws(()=>B.validateSetup({...omega.setup,backgaugeZByBend:Array(24).fill(null)}),/máximo 23/);
+ const setup=B.validateSetup({...omega.setup,backgaugeZByBend:[null,0],backgaugeZReference:'Origen máquina medido'});
+ assert.deepEqual(setup.backgaugeZByBend,[null,0]);
+});

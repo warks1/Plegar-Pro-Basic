@@ -158,6 +158,8 @@ function readPlanBackup(input){
    created:typeof doc.created==='string'&&Number.isFinite(Date.parse(doc.created))?doc.created:null,
    pdf,original,thumbnail,svg2d,svg3d,profile:doc.profile??null,width,
    sourcePlanId:typeof doc.sourcePlanId==='string'?doc.sourcePlanId:null,
+   sourceId:typeof doc.sourceId==='string'?doc.sourceId:null,
+   importFolder:typeof doc.importFolder==='string'?doc.importFolder:null,
    pdfKind:typeof doc.pdfKind==='string'?doc.pdfKind:'imported',
    note:String(doc.note||'Plano restaurado desde copia local').slice(0,300),
    bytes:Number.isSafeInteger(doc.bytes)&&doc.bytes>=0?doc.bytes:original.length,

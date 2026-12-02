@@ -97,8 +97,14 @@
   if(fingerLayoutSource&&fingerLayoutSource.length>120)throw Error('El origen de las medidas no puede superar 120 caracteres.');
   if(backgaugeFingers&&!fingerLayoutSource)
    throw Error('Indica el origen de las medidas de los dedos (por ejemplo, medición manual).');
+  const sheetZOriginMm=s.sheetZOriginMm==null||s.sheetZOriginMm===''?null:Number(s.sheetZOriginMm);
+  if(sheetZOriginMm!==null&&(!Number.isFinite(sheetZOriginMm)||sheetZOriginMm< -10000||sheetZOriginMm>10000))
+   throw Error('El origen Z de la chapa debe estar entre −10000 y 10000 mm, o quedar sin definir.');
+  if(backgaugeFingers&&sheetZOriginMm===null)
+   throw Error('Indica la posición Z del borde de chapa respecto al origen de la máquina.');
+
   return {machineId,backgaugeMode,backgaugePositionMode,radius,kFactor,punch:s.punch,die:s.die,backgaugeX,dimensionBasis,dieHeight,tableLeft,tableRight,ramWidth,ramBottomOffset,
-   ...(backgaugeByBend?{backgaugeByBend}:{}),...(backgaugeModeByBend?{backgaugeModeByBend}:{}),...(backgaugeFingers?{backgaugeFingers,fingerLayoutSource}:{})};
+   ...(backgaugeByBend?{backgaugeByBend}:{}),...(backgaugeModeByBend?{backgaugeModeByBend}:{}),...(backgaugeFingers?{backgaugeFingers,fingerLayoutSource,sheetZOriginMm}:{})};
  }
 
  // Valores orientativos de K para plegado a 90° en acero: tabla tipo DIN 6935

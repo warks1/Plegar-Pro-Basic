@@ -15,6 +15,8 @@
    'ADVERTENCIA: la pose altera longitudes de tramos no activos; revisar geometría.':
    'Integridad de longitudes no disponible.';
   const signedVisible=s.turn<0&&s.sheetPresented!==false&&!c.negativeMachineView;
+  const poseMountText=!signedVisible&&s.assembly?.sheetFaceMirroredForMachine===true?
+   'CARA DE MONTAJE NOMINAL VOLTEADA: pliegues previos reflejados para mantener el sentido del golpe sobre V; transferencia física aún no simulada.':'';
   // Un pliegue negativo exige una transferencia física que todavía no está modelada.
   // No reutilizar la pose nominal sobre la V para informar colisiones de máquina.
   const negativeTransferPending=s.turn<0&&f.sheetTransferAssessment?.evaluated!==true;
@@ -133,7 +135,7 @@
    signedVisible?`PIEZA FIRMADA 3D · B${s.bend} ${s.turn}° · sin colocación ni trayectoria física de la chapa. Colisiones y contacto: NO EVALUADOS.`:`Pliegue ${s.bend} · fase ${f.phase} · avance de conformado ${Math.round(f.formingProgress*100)} % · espesor ${s.thickness} mm · V${s.dieOpening} · punzón ${p.setup.punch} (${s.punchAngle}°) · matriz ${p.setup.die} · tope X ${s.stop.x} mm · ${combined.faces.length} caras ilustrativas`;
   c.host.querySelector('.p3-kinematics').textContent=s.sheetPresented===false&&!signedVisible?
    'REPOSICIONAMIENTO DEL TOPE X SIN CHAPA PRESENTADA · '+f.sheetTransferAssessment.reason+' '+poseAuditText+' NO CNC.':
-   signedVisible?`PLANO 3D FIRMADO · B${s.bend} ${(s.turn*f.formingProgress).toFixed(1)}° de ${s.turn}° ABAJO · orientación nominal de la pieza fuera de máquina. Retirada, volteo, recolocación y colisiones: NO EVALUADOS. ${f.sheetTransferAssessment.reason} ${poseAuditText} NO CNC.`:`FASE: ${f.phase.toUpperCase()} · Punzón Y nominal ${f.punchY.toFixed(2)} mm · holgura de retirada ${f.punchLift.toFixed(2)} mm · ángulo representado ${f.angle.toFixed(1)}° · matriz fija · ${f.backgaugeMotion.active?'TOPE X '+f.backgaugeMotion.fromX.toFixed(1)+' → '+f.backgaugeMotion.toX.toFixed(1)+' mm; posición '+s.stop.x.toFixed(1)+' mm':'tope X nominal fijo durante el plegado'}. REPRODUCCIÓN SEGUIDA · desplazamiento X ilustrativo, sin velocidades ni recolocación física de la chapa. ${f.notice}. ${f.sheetTransferAssessment.reason} ${poseAuditText} La conservación geométrica no demuestra apoyo, orientación ni recolocación física. NO CNC / SIN VERIFICAR.`;
+   signedVisible?`PLANO 3D FIRMADO · B${s.bend} ${(s.turn*f.formingProgress).toFixed(1)}° de ${s.turn}° ABAJO · orientación nominal de la pieza fuera de máquina. Retirada, volteo, recolocación y colisiones: NO EVALUADOS. ${f.sheetTransferAssessment.reason} ${poseAuditText} NO CNC.`:`FASE: ${f.phase.toUpperCase()} · Punzón Y nominal ${f.punchY.toFixed(2)} mm · holgura de retirada ${f.punchLift.toFixed(2)} mm · ángulo representado ${f.angle.toFixed(1)}° · matriz fija · ${f.backgaugeMotion.active?'TOPE X '+f.backgaugeMotion.fromX.toFixed(1)+' → '+f.backgaugeMotion.toX.toFixed(1)+' mm; posición '+s.stop.x.toFixed(1)+' mm':'tope X nominal fijo durante el plegado'}. REPRODUCCIÓN SEGUIDA · desplazamiento X ilustrativo, sin velocidades ni recolocación física de la chapa. ${f.notice}. ${f.sheetTransferAssessment.reason} ${poseAuditText} ${poseMountText} La conservación geométrica no demuestra apoyo, orientación ni recolocación física. NO CNC / SIN VERIFICAR.`;
   const widthInput=c.host.querySelector('.p3-width');
   if(widthInput){
    widthInput.value=String(sheet.width);

@@ -58,10 +58,14 @@
   // en el borde máximo. El volumen de la chapa ocupa siempre [minZ,maxZ]:
   // zOriginMm es un extremo orientado, no necesariamente el mínimo.
   const vertexZ=sheet.vertices.map(v=>v.z);
-  const z0=Number.isFinite(sheet.zMinMm)?sheet.zMinMm:Math.min(...vertexZ);
-  const z1=Number.isFinite(sheet.zMaxMm)?sheet.zMaxMm:Math.max(...vertexZ);
+  if(!vertexZ.every(Number.isFinite))throw new Error('Vértices con coordenada Z no válida.');
+  const vertexMin=Math.min(...vertexZ),vertexMax=Math.max(...vertexZ);
+  const z0=Number.isFinite(sheet.zMinMm)?sheet.zMinMm:vertexMin;
+  const z1=Number.isFinite(sheet.zMaxMm)?sheet.zMaxMm:vertexMax;
   if(!Number.isFinite(z0)||!Number.isFinite(z1)||z1<=z0||z1-z0>5000)
    throw new Error('Banda axial Z de chapa inválida para el cribado volumétrico.');
+  if(Math.abs(z0-vertexMin)>1e-6||Math.abs(z1-vertexMax)>1e-6)
+   throw new Error('Banda axial Z declarada no coincide con los vértices de la chapa.');
   for(let i=0;i<sheet.segmentStatuses.length;i++){
    if(sheet.segmentStatuses[i]!=='completed')continue;
    const a=sheet.vertices.slice(i*4,i*4+2),b=sheet.vertices.slice((i+1)*4,(i+1)*4+2);

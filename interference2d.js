@@ -64,21 +64,37 @@
   const dieHits=Clearance.sheetPolygonOverlaps(contactLine,t,model.toolProfiles.die.outline,EPS);
   if(dieHits.length)problems.push({code:'DIE_ENVELOPE',component:'Matriz',message:'El espesor del perfil de chapa invade el contorno de la matriz representada. Revisar geometría, apoyo y pliegues previos.'});
   const flangeClearances=[];
-  for(const path of model.previous?.paths||[]){
-   // Check only the EXTRA segment after each already folded hinge.
-   // No swept-volume path is checked, and these are sharp centre-lines.
-   const polyline=path.points;
-   const toolPolys=[['Punzón',model.toolProfiles.punch.outline],['Matriz',model.toolProfiles.die.outline],
-    ['Tope',gaugePolygon]];
+  // La cadena local anterior se detenía en el primer pliegue pendiente.
+  // Eso omitía pliegues ya realizados más allá de un pliegue aún pendiente
+  // (por ejemplo B1/B2 al trabajar B4 en la secuencia Omega 1-2-4-3).
+  // La pose completa contiene todos los tramos; filtrar por estado realizado.
+  const priorSegments=[];
+  for(const side of ['left','right']){
+   const items=model.assembly?.[side]?.items;
+   if(Array.isArray(items)){
+    for(const item of items)if(item.status==='realizado'&&item.from&&item.to){
+     priorSegments.push({side,points:[item.from,item.to],bends:[item.throughBend]});
+    }
+   }
+  }
+  // Compatibilidad con escenas antiguas que aún no incluyen la pose completa.
+  if(!Array.isArray(model.assembly?.left?.items)||!Array.isArray(model.assembly?.right?.items)){
+   for(const path of model.previous?.paths||[])priorSegments.push(path);
+  }
+  const toolPolys=[['Punzón',model.toolProfiles.punch.outline],['Matriz',model.toolProfiles.die.outline],
+   ['Tope',gaugePolygon]];
+  for(const path of priorSegments){
+   // Distancia del perfil previo idealizado (línea central + t/2).
+   // No es volumen barrido: todavía no calcula agarre ni recolocación 3D.
    for(const [name,polygon] of toolPolys){
-    const d=Clearance.polylinePolygon(polyline,polygon);
+    const d=Clearance.polylinePolygon(path.points,polygon);
     if(!Number.isFinite(d))continue;
     const gap=Math.max(0,d-t/2);
     flangeClearances.push({side:path.side,component:name,gap:Math.round(gap*1000)/1000});
     if(gap<=EPS)problems.push({code:'PRIOR_FLANGE_NEAR_TOOL',component:name,message:`Ala previa (${path.side==='left'?'izquierda':'derecha'}): posible solapamiento de perfil genérico en el plano. No contempla cambio de sujeción ni radio real de pliegues anteriores.`});
    }
   }
-  const result={status:problems.length?'revisar':'sin alertas geométricas',problems,flangeClearances,priorBendsEvaluated:model.previous?.paths?.flatMap(p=>p.bends)||[],
+  const result={status:problems.length?'revisar':'sin alertas geométricas',problems,flangeClearances,priorBendsEvaluated:priorSegments.flatMap(p=>p.bends)||[],
 
    backgaugeState,backgaugeGap:tipGap===null?null:Math.round(tipGap*1000)/1000,backgaugeRearX:rear,
    maxDiePenetration:null,dieOverlapSegments:dieHits,backgaugeOverlapSegments:gaugeHits,contactTolerance:Math.min(EPS,t/4),

@@ -40,8 +40,23 @@
        return {radius:read('radius',.1,500),kFactor:read('kFactor',.2,.6)};
       });
     }
+    let productionTimeModel;
+    if(source.productionTimeModel!==undefined){
+      if(!source.productionTimeModel||typeof source.productionTimeModel!=='object'||Array.isArray(source.productionTimeModel))
+       throw new Error('Modelo de tiempos de producción incorrecto.');
+      const keys=['cycleSecondsPerBend','handlingSecondsPerBend','toolChangeSeconds','toolChangesPerBatch','setupSecondsPerBatch','quantity'];
+      productionTimeModel={};
+      for(const key of keys){
+       const value=source.productionTimeModel[key]??null;
+       if(value!==null&&(!finite(value)||value<0))throw new Error('Tiempo de producción inválido: '+key+'.');
+       if(value!==null&&['toolChangesPerBatch','quantity'].includes(key)&&!Number.isInteger(value))
+        throw new Error('El parámetro '+key+' debe ser entero.');
+       if(key==='quantity'&&value!==null&&value<1)throw new Error('La cantidad del lote debe ser al menos 1.');
+       productionTimeModel[key]=value;
+      }
+    }
     if (!Array.isArray(data.sequence) || data.sequence.length !== count || new Set(data.sequence).size !== count || !data.sequence.every(v => Number.isInteger(v) && v >= 1 && v <= count)) throw new Error('La secuencia de pliegues debe incluir cada pliegue exactamente una vez.');
-    return {name:data.name, material:data.material, thickness:data.thickness, segments:[...data.segments], angles:[...data.angles], sequence:[...data.sequence],...(bendOverrides?{bendOverrides}:{})};
+    return {name:data.name, material:data.material, thickness:data.thickness, segments:[...data.segments], angles:[...data.angles], sequence:[...data.sequence],...(bendOverrides?{bendOverrides}:{}),...(productionTimeModel?{productionTimeModel}:{})};
   }
   function vertices(data) {
     const model = validate(data);

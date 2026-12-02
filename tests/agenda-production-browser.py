@@ -22,11 +22,13 @@ with sync_playwright() as p:
     form.locator("[name=operator]").fill("Ana")
     form.locator("button[type=submit]").click()
     assert page.locator("[data-tasks] .workshop-task").count()==1
+    page.locator("[data-new]").click()
 
     form.locator("[name=title]").fill("Trabajo Beta")
     form.locator("[name=time]").fill("09:00")
     form.locator("button[type=submit]").click()
     assert "Coincide en horario con: Trabajo Alfa" in page.locator(".workshop-status").inner_text()
+    page.locator("[data-new]").click()
 
     form.locator("[name=title]").fill("Trabajo sin asignar")
     form.locator("[name=time]").fill("08:30")

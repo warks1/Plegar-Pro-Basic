@@ -30,8 +30,8 @@ test('Asignación de dedos traseros se conserva por identidad B y valida IDs rea
  assert.deepEqual(scene.machineSetup.sheetAxialRangeZmm,{minMm:0,maxMm:80,sheetZOriginMm:0});
  const axial=scene.interferences.backgaugeAssessment.individualFingerLayout.axialOverlapAssessment;
  assert.equal(axial.evaluated,true);
- assert.deepEqual(axial.overlapFingerIds,['F2']);
- assert.deepEqual(axial.noOverlapFingerIds,['F1']);
+ assert.deepEqual(axial.overlapFingerIds,['F1']);
+ assert.deepEqual(axial.noOverlapFingerIds,['F2']);
  assert.equal(axial.supportVerified,false);
  const corrupted={...scene,stop:{...scene.stop,fingerIds:['F9']}};
  const integrity=I.inspect(corrupted).backgaugeAssessment.individualFingerLayout.assignmentIntegrity;

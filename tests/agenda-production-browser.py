@@ -15,6 +15,8 @@ with sync_playwright() as p:
         page.add_script_tag(path=str(ROOT/asset))
 
     page.evaluate("window.PlegarWorkshop.agenda(document.querySelector('#agenda'),[{name:'Proyecto A'}])")
+    assert page.locator("#agenda .workshop-status[role=status][aria-live=polite]").count()==1
+    assert page.locator("#agenda [data-agenda-form] input, #agenda [data-agenda-form] select, #agenda [data-agenda-form] textarea").evaluate_all("els=>els.every(el=>!!el.closest('label'))")
     form=page.locator("[data-agenda-form]")
     form.locator("[name=title]").fill("Trabajo Alfa")
     form.locator("[name=date]").fill("2028-05-10")
@@ -78,6 +80,8 @@ with sync_playwright() as p:
     backup_path.unlink()
 
     page.evaluate("window.PlegarProduction.mount(document.querySelector('#production'))")
+    assert page.locator("#production [data-production-summary][aria-live=polite]").count()==1
+    assert page.locator("#production [data-tooling-result][aria-live=polite]").count()==1
     assert page.locator("[data-production-list] .workshop-task").count()==3
     page.locator("[data-production-search]").fill("beta editado")
     assert page.locator("[data-production-list] .workshop-task").count()==1

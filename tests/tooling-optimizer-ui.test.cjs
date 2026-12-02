@@ -15,7 +15,10 @@ test('Producción lee la misma Agenda, bloquea cambios si no puede leerla y guar
 });
 test('Producción escapa los datos del trabajo antes de insertarlos en el HTML',()=>{
  const view=fs.readFileSync(require.resolve('../production-view.js'),'utf8');
- assert.match(view,/const esc=v=>String\(v\?\?' '\)/); // placeholder below replaced with robust assertion
+ assert.match(view,/const esc=v=>String\(v\?\?''\)\.replace/);
+ assert.match(view,/\[t\.title,t\.project,t\.operator,t\.notes\]/);
+ assert.match(view,/esc\(t\.title\)/);
+ assert.match(view,/esc\(t\.project\|\|'Sin vincular'\)/);
 });
 test('La vista de producción carga y presenta el agrupador de preparación de útiles',()=>{
  const index=fs.readFileSync(require.resolve('../index.html'),'utf8');

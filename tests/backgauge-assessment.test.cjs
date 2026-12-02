@@ -54,3 +54,26 @@ test('Si no hay borde a la altura del dedo, X queda como nominal y no evaluada',
  assert.equal(a.rearEdgeXmm,null);
  assert.equal(a.gapMm,null);
 });
+
+test('Support 2 comprueba asiento de la chapa sobre repisa y no solo contacto X',()=>{
+ const V=require('../machine-v85'),I=require('../interference2d');
+ const p={...profile,setup:{...profile.setup,backgaugeMode:'support'}};
+ const scene=F.frame(p,0,0).scene;
+ const a=scene.interferences.backgaugeAssessment;
+ assert.equal(a.mode,'support');
+ assert.equal(a.supportFootprint.evaluated,false,
+  'El asiento 2D no debe fingir una huella axial o reparto de carga Z');
+ assert.equal(a.supportSeat2d.evaluated,true);
+ assert.equal(a.supportSeat2d.scope,'2D_SECTION_ONLY');
+ assert.equal(a.supportSeat2d.seated,true);
+ assert.ok(Math.abs(a.supportSeat2d.maxOffsetMm)<=a.supportSeat2d.toleranceMm);
+ assert.ok(a.supportSeat2d.overlapMm>=a.supportSeat2d.requiredOverlapMm);
+ assert.equal(a.supportSeat2d.verified,false);
+ const feature=V.geometry(scene).fingerContact;
+ const displaced=I.assessSupportSeat2d(
+  [{x:feature.from.x,y:feature.from.y-8},{x:feature.to.x,y:feature.to.y-8}],
+  scene.thickness,feature);
+ assert.equal(displaced.evaluated,true);
+ assert.equal(displaced.seated,false,
+  'Una chapa separada de la repisa no debe marcarse como asentada');
+});

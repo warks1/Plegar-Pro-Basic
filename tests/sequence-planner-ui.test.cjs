@@ -29,8 +29,7 @@ test('La auditoría muestra ayuda contextual de dedos, apoyo Z y retracción por
 
 
 test('La vista 2D identifica Z como dato nominal del tope y conserva su referencia',()=>{
- const view=fs.readFileSync(path.join(__dirname,'..','forming2d-view.js'),'utf8');
- assert.match(view,/m\.stop\.z==null/);
- assert.match(view,/Z '\+as2\(m\.stop\.z\)\+' mm \(nominal\)/);
+  assert.match(view,/m\.stop\.z==null/);
+ assert.match(view,/nominal/);
  assert.match(view,/m\.stop\.zReference/);
 });

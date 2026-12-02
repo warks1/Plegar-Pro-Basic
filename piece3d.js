@@ -26,10 +26,13 @@
   });
   if(points.length<2)throw new Error('Perfil degenerado.');
   const vertices=[],offsets=Offset.normals(points,t);
+  // El borde inicial de chapa se sitúa en coordenadas Z de máquina cuando el
+  // operario ha introducido su origen. Sin ese dato se conserva el origen 0.
+  const zOrigin=Number.isFinite(scene.machineSetup?.sheetZOriginMm)?scene.machineSetup.sheetZOriginMm:0;
   for(let i=0;i<points.length;i++){
    const {x:nx,y:ny}=offsets[i],p=points[i];
-   vertices.push({x:p.x+nx,y:p.y+ny,z:0},{x:p.x-nx,y:p.y-ny,z:0},
-    {x:p.x+nx,y:p.y+ny,z:width},{x:p.x-nx,y:p.y-ny,z:width});
+   vertices.push({x:p.x+nx,y:p.y+ny,z:zOrigin},{x:p.x-nx,y:p.y-ny,z:zOrigin},
+    {x:p.x+nx,y:p.y+ny,z:zOrigin+width},{x:p.x-nx,y:p.y-ny,z:zOrigin+width});
   }
   const faces=[];
   for(let i=0;i<points.length-1;i++){
@@ -38,7 +41,7 @@
               {ids:[a,a+1,b+1,b],kind:'edge',status}, {ids:[a+2,b+2,b+3,a+3],kind:'edge',status});
   }
   faces.push({ids:[0,2,3,1],kind:'edge'},{ids:[vertices.length-4,vertices.length-3,vertices.length-1,vertices.length-2],kind:'edge'});
-  return {vertices,faces,segmentStatuses,stations:points.length,width,thickness:t,source:'Hipótesis geométrica con ancho de demostración: no representa el programa CNC.'};
+  return {vertices,faces,segmentStatuses,stations:points.length,width,thickness:t,zOriginMm:zOrigin,source:'Hipótesis geométrica con ancho de demostración: no representa el programa CNC.'};
  }
  function bounds(mesh,yaw=38,elevation=24){
   if(!mesh?.vertices?.length||![yaw,elevation].every(Number.isFinite))throw new Error('Límites 3D inválidos.');

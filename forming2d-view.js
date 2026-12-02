@@ -397,6 +397,8 @@ function mount(host,getData,getSelection=()=>1,onSelect=()=>{}){
      lines.push('Paso '+row.position+' · B'+row.bend+' · '+(row.riskCodes.join(', ')||'sin alerta nominal')+
       ' · transferencia física '+(row.physicalTransferEvaluated?'evaluada':'NO EVALUADA')+
       ' · '+(row.transferAssessment?.reason||'sin diagnóstico de transferencia'));
+     const guidance=window.PlegarSequenceGuidance?.forRow(row)||[];
+     for(const item of guidance)lines.push('   '+item.level+' · '+item.title+': '+item.action);
     }
     lines.push('Criterio: '+result.note);
     lines.push('Aviso: el cribado es discreto y parcial. No valida retirada, giro, recolocación, trayectorias continuas ni CAD real. No usar para CNC.');

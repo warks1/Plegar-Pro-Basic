@@ -50,6 +50,10 @@ test('El cribado utiliza la parte lejana que la cámara recorta',()=>{
  assert.ok(scan.hits.some(x=>x.id==='estructura-superior'&&!x.expectedContact));
  assert.equal(C.inspect(profile,s).possibleRamContact,true);
  assert.equal(C.inspect(profile,s).evaluated,true,'La sección V85 se ha inspeccionado, aunque conserve cotas pendientes');
+ const report=C.inspect(profile,s);
+ assert.equal(report.evaluationScope,'2D_SECTION_PROJECTION');
+ assert.equal(report.geometryVerified,false);
+ assert.ok(report.unknown.length>0,'La inspección de sección no elimina cotas de máquina pendientes');
 });
 test('Contacto de punta previsto se distingue de choque de un ala remota',()=>{
  const s=frame(0,.55).scene;

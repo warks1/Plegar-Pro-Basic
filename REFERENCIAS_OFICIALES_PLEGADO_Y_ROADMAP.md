@@ -251,3 +251,13 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 - Esta entrada es una mejora interna del proyecto, no una función atribuida como idéntica a un fabricante. El flujo profesional de preparación/posicionamiento se inspira en la documentación oficial ya referenciada de Cybelec VisiTouch MX, TRUMPF TecZone Bend, LVD CADMAN-B y Bystronic BySoft CAM.
 
 - La banda axial se puede introducir desde el mismo JSON de geometría de dedos en Programación 2D. El editor valida límites crecientes y obliga a que `sheetAxialRangeZmm.sheetZOriginMm` coincida con `sheetZOriginMm`; no acepta bandas sin dedos configurados. La banda es una medición aportada por el operario, no se deduce de la anchura general del perfil 2D.
+
+
+### Renovación visual y restauración de la pantalla de carga aprobada — 02/12/2026
+
+- `index.html` vuelve a cargar `splash.css` y `splash.js`. Se retira de la portada la inyección de `titanium-splash.js` y su hoja `titanium-splash.css`, que reemplazaban el arte elegido por una pantalla distinta con marca PlegadoX TITANIUM.
+- Se mantiene la composición industrial Plegar Pro de escritorio y móvil (`assets/splash-composicion-pc.webp` y `assets/splash-composicion-movil.webp`), con los efectos de las dos P y barra de progreso separada sincronizada con la aparición de la pantalla. La imagen se presenta con `object-fit: contain` para no deformar el logotipo.
+- Se crea `visual-refinement.css` como capa de presentación: jerarquía tipográfica, paneles, navegación, controles, formularios, estados de foco y adaptación móvil. No modifica cálculos, geometría, secuencias ni cinemática.
+- La referencia de distribución del panel principal es `assets/referencia-aprobada.webp`. Se usa como guía de densidad y jerarquía visual; no se copian sus datos de ejemplo ni la máquina Bystronic que aparece en la captura. La máquina de trabajo sigue siendo la TRUMPF TruBend V85.
+- `sw.js` cambia la versión de caché y precarga los nuevos estilos y script para evitar que el navegador conserve la presentación antigua. Las pruebas de navegador y service worker se actualizan para comprobar la presentación Plegar Pro Plus y la ausencia del reemplazo TITANIUM.
+- Pendiente de CI: verificar navegador 2D/3D, carga responsive, pruebas de motores y despliegue de Pages en el último commit. No declarar la nueva presentación publicada hasta que Pages termine correctamente.

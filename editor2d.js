@@ -37,7 +37,7 @@ const Trace=window.PlegarPlanTrace;
 let planVision={zoom:1,dx:0,dy:0,marking:false,pending:null,marks:[]};
 function traceKey(id){return 'plegar-pro-plan-visual-v1:'+String(id).slice(0,100);}
 function saveMarks(){if(!planReference)return;try{localStorage.setItem(traceKey(planReference.id),JSON.stringify(planVision.marks));}catch{inform('Las marcas no se pudieron guardar localmente.');}}
-function loadMarks(id){try{return Trace.restore(JSON.parse(localStorage.getItem(traceKey(id))||'[]'));}catch{return [];}}
+function loadMarks(id){try{return Trace.restore(JSON.parse(localStorage.getItem(traceKey(id))||'[]'));}catch(error){inform('Las marcas guardadas están dañadas o no se pueden leer; se inicia sin marcas.');return [];}}
 function stageTransform(){const stage=$('#ed-plan-stage');if(stage)stage.style.transform=`translate(${planVision.dx}px,${planVision.dy}px) scale(${planVision.zoom})`;const z=$('#ed-plan-zoom-label');if(z)z.textContent=Math.round(planVision.zoom*100)+' %';}
 function zoomPlan(factor){planVision.zoom=Trace.clamp(Math.round(planVision.zoom*factor*100)/100,1,5);if(planVision.zoom===1){planVision.dx=0;planVision.dy=0;}stageTransform();}
 function bindPlanViewer(){const frame=$('#ed-plan-viewer');if(!frame)return;let gesture=null;
@@ -301,11 +301,11 @@ function change(event){
  const el=event.target;
  if(el.id.startsWith('ed-quick-')){
   const field=el.id.slice(9);
-  if(field==='width'){const v=readNumber(el,1,5000);if(v!==null){projectWidth=v;try{localStorage.setItem('plegarpro-program-width-v1',String(v));}catch{}render();}return;}
+  if(field==='width'){const v=readNumber(el,1,5000);if(v!==null){projectWidth=v;try{localStorage.setItem('plegarpro-program-width-v1',String(v));}catch(error){inform('No se pudo guardar el ancho del proyecto en este dispositivo.');}render();}return;}
   const mapping={material:'ed-material',thickness:'ed-thickness',punch:'ed-punch',die:'ed-die',radius:'ed-radius',kfactor:'ed-kfactor',basis:'ed-basis',backgauge:'ed-backgauge',height:'ed-die-height','table-left':'ed-table-left','table-right':'ed-table-right','ram-width':'ed-ram-width','ram-offset':'ed-ram-offset'};
   if(mapping[field]){const original=$('#'+mapping[field]);if(original){original.value=el.value;change({target:original});}return;}
  }
- if(el.id==='ed-plan-width'){const v=readNumber(el,1,5000);if(v!==null){projectWidth=v;try{localStorage.setItem('plegarpro-program-width-v1',String(v));}catch{}render();}return;}
+ if(el.id==='ed-plan-width'){const v=readNumber(el,1,5000);if(v!==null){projectWidth=v;try{localStorage.setItem('plegarpro-program-width-v1',String(v));}catch(error){inform('No se pudo guardar el ancho del proyecto en este dispositivo.');}render();}return;}
  if(['ed-plan-length1','ed-plan-length2','ed-plan-angle','ed-plan-thickness'].includes(el.id)){
   if(planConfiguredId!==null){planConfiguredId=null;const a=$('#ed-plan-sim2d'),b=$('#ed-plan-sim3d');if(a)a.disabled=true;if(b)b.disabled=true;inform('Medidas modificadas: vuelve a pulsar Crear perfil para actualizar la simulación.');}
   return;
@@ -525,7 +525,7 @@ function mount(){
 function loadProfile(profile,{width=null}={}){
  const next=fromEditor(profile);
  window.PlegarPieceShelf?.resetActive();
- if(Number.isFinite(width)&&width>=1&&width<=5000){projectWidth=width;try{localStorage.setItem('plegarpro-program-width-v1',String(width));}catch{}}
+ if(Number.isFinite(width)&&width>=1&&width<=5000){projectWidth=width;try{localStorage.setItem('plegarpro-program-width-v1',String(width));}catch(error){inform('No se pudo guardar el ancho del proyecto en este dispositivo.');}}
  orderPick=0;orderUsed.clear();
  undoStack.push(clone(state));if(undoStack.length>50)undoStack.shift();
  redoStack=[];state=next;selected=next.sequence[0]||1;planReference=null;planConfiguredId=null;

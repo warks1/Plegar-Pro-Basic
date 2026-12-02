@@ -25,3 +25,19 @@ test('El layout individual sigue sin evaluarse durante la retirada de chapa',()=
  assert.equal(a.retractionAssessment.evaluated,false);
  assert.equal(a.retractionAssessment.required,null);
 });
+
+test('Desglosa por dedo las cotas disponibles sin declarar apoyo evaluado',()=>{
+ const profile={name:'Omega',material:'S235JR',thickness:2,segments:[60,85,120,85,60],
+  angles:[90,90,90,90],sequence:[1,2,4,3],setup:{...base,backgaugeFingers:[
+   {...fingers[0],xCenterMm:350},
+   {...fingers[1],xCenterMm:null,widthZmm:null}
+  ],fingerLayoutSource:'Medición manual en máquina',sheetZOriginMm:0}};
+ const a=F.frame(profile,0,.22).scene.interferences.backgaugeAssessment;
+ assert.equal(a.individualFingerLayout.evaluated,false);
+ assert.equal(a.individualFingerLayout.fullyMeasuredCount,1);
+ assert.deepEqual(a.individualFingerLayout.incompleteFingerIds,['F2']);
+ assert.deepEqual(a.individualFingerLayout.measurementReadiness[0].missing,[]);
+ assert.deepEqual(a.individualFingerLayout.measurementReadiness[1].missing,['widthZmm','xCenterMm']);
+ assert.equal(a.supportFootprint.evaluated,false);
+ assert.equal(a.retractionAssessment.evaluated,false);
+});

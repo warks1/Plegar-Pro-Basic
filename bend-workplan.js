@@ -45,7 +45,7 @@
    if(row&&row.usedSetback*2>a+b)issues.push('Retranqueos del pliegue superan la suma de tramos contiguos');
    return {step:i+1,bend,angle,inside,preceding:a,following:b,
     die:setup.die,punch:setup.punch,opening:calc.die.opening,
-    ...(()=>{const gauge=C.backgaugeTarget(p,bend,setup);return {backgaugeX:gauge.x,backgaugeSource:gauge.source,backgaugeZ:gauge.z,backgaugeZReference:gauge.zReference,backgaugeZSource:gauge.zSource};})(),
+    ...(()=>{const gauge=C.backgaugeTarget(p,bend,setup);return {backgaugeX:gauge.x,backgaugeSource:gauge.source,backgaugeZ:gauge.z,backgaugeZReference:gauge.zReference,backgaugeZSource:gauge.zSource,backgaugeFingerIds:gauge.fingerIds};})(),
     minFlange,radius:row.radius,kFactor:row.kFactor,allowance:row.allowance,deduction:row.deduction,flatCenter:calc.flat===null?null:row.flatCenter,issues};
   });
   return {name:p.name,material:p.material,thickness:p.thickness,width,
@@ -56,8 +56,8 @@
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function html(plan){
   return '<div class="ed-workplan-heading"><strong>HOJA DE PLEGADO · ORDEN SELECCIONADO</strong><span>Se actualiza al tocar los pliegues, cambiar el orden, los útiles o las coordenadas nominales X/Z de cada B.</span></div>'+
-   '<div class="ed-workplan-scroll"><table><thead><tr><th>Paso</th><th>Pliegue</th><th>Giro</th><th>Interior</th><th>Tramo antes</th><th>Tramo después</th><th>Ri efectivo (mm)</th><th>K efectivo</th><th>Punzón</th><th>Matriz</th><th>Tope X (mm)</th><th>Tope Z nominal (mm)</th><th>Centro desarrollo (mm)</th><th>Revisión</th></tr></thead><tbody>'+
-   plan.rows.map(r=>'<tr><td>'+r.step+'</td><td>B'+r.bend+'</td><td>'+r.angle+'°</td><td>'+r.inside+'°</td><td>'+r.preceding+' mm</td><td>'+r.following+' mm</td><td>'+r.radius.toFixed(3)+'</td><td>'+r.kFactor.toFixed(4)+'</td><td>'+esc(r.punch)+'</td><td>'+esc(r.die)+'</td><td>'+esc(r.backgaugeX)+' mm ('+(r.backgaugeSource==='por-pliegue'?'B':esc(r.backgaugeSource))+')</td><td>'+(r.backgaugeZ===null||r.backgaugeZ===undefined?'Sin definir':esc(r.backgaugeZ)+' mm · '+esc(r.backgaugeZReference||'sin referencia'))+'</td><td>'+(r.flatCenter===null?'—':r.flatCenter.toFixed(2))+'</td><td>'+(r.issues.length?esc(r.issues.join(' · ')):'Sin alertas locales')+'</td></tr>').join('')+'</tbody></table></div>'+
+   '<div class="ed-workplan-scroll"><table><thead><tr><th>Paso</th><th>Pliegue</th><th>Giro</th><th>Interior</th><th>Tramo antes</th><th>Tramo después</th><th>Ri efectivo (mm)</th><th>K efectivo</th><th>Punzón</th><th>Matriz</th><th>Tope X (mm)</th><th>Tope Z nominal (mm)</th><th>Dedos asignados</th><th>Centro desarrollo (mm)</th><th>Revisión</th></tr></thead><tbody>'+
+   plan.rows.map(r=>'<tr><td>'+r.step+'</td><td>B'+r.bend+'</td><td>'+r.angle+'°</td><td>'+r.inside+'°</td><td>'+r.preceding+' mm</td><td>'+r.following+' mm</td><td>'+r.radius.toFixed(3)+'</td><td>'+r.kFactor.toFixed(4)+'</td><td>'+esc(r.punch)+'</td><td>'+esc(r.die)+'</td><td>'+esc(r.backgaugeX)+' mm ('+(r.backgaugeSource==='por-pliegue'?'B':esc(r.backgaugeSource))+')</td><td>'+(r.backgaugeZ===null||r.backgaugeZ===undefined?'Sin definir':esc(r.backgaugeZ)+' mm · '+esc(r.backgaugeZReference||'sin referencia'))+'</td><td>'+(Array.isArray(r.backgaugeFingerIds)&&r.backgaugeFingerIds.length?esc(r.backgaugeFingerIds.join(', ')):'Sin asignar')+'</td><td>'+(r.flatCenter===null?'—':r.flatCenter.toFixed(2))+'</td><td>'+(r.issues.length?esc(r.issues.join(' · ')):'Sin alertas locales')+'</td></tr>').join('')+'</tbody></table></div>'+
    '<p class="ed-workplan-note">Desarrollo nominal: '+(plan.flat===null?'no calculable':plan.flat.toFixed(2)+' mm')+
    ' · Base cotas: '+(plan.dimensionBasis==='outer'?'exterior':plan.dimensionBasis==='inner'?'interior':'tangentes')+' · Fuerza aproximada: '+(plan.estimatedForceKN===null?'no calculable':plan.estimatedForceKN.toFixed(1)+' kN')+
    '. '+(plan.productionTime?.evaluated?'Tiempo estimado por pieza: '+(plan.productionTime.perPieceSeconds/60).toFixed(2)+' min · lote: '+(plan.productionTime.batchSeconds/60).toFixed(2)+' min. ':'Tiempo de producción: NO CONFIGURADO. ')+
@@ -77,8 +77,8 @@
    ['Fuerza aproximada (kN)',plan.estimatedForceKN===null?'NO CALCULABLE':plan.estimatedForceKN],
    ['Estado tiempo producción',plan.productionTime.status],['Tiempo por pieza (s)',plan.productionTime.perPieceSeconds??'NO CONFIGURADO'],['Tiempo lote (s)',plan.productionTime.batchSeconds??'NO CONFIGURADO'],
    ['AVISO',plan.warning],
-   ['Paso','Pliegue','Giro (°)','Interior (°)','Tramo anterior (mm)','Tramo posterior (mm)','Ri efectivo (mm)','K efectivo','Apertura V (mm)','Punzón','Matriz','Tope X (mm)','Origen X','Tope Z nominal (mm)','Referencia/origen Z','Centro en desarrollo (mm)','Incidencias'],
-   ...plan.rows.map(r=>[r.step,r.bend,r.angle,r.inside,r.preceding,r.following,r.radius,r.kFactor,r.opening,r.punch,r.die,r.backgaugeX,r.backgaugeSource,r.backgaugeZ??'SIN DEFINIR',r.backgaugeZReference??'SIN REFERENCIA',r.flatCenter===null?'NO CALCULABLE':r.flatCenter,r.issues.join(' · ')])
+   ['Paso','Pliegue','Giro (°)','Interior (°)','Tramo anterior (mm)','Tramo posterior (mm)','Ri efectivo (mm)','K efectivo','Apertura V (mm)','Punzón','Matriz','Tope X (mm)','Origen X','Tope Z nominal (mm)','Referencia/origen Z','Dedos asignados (IDs nominales)','Centro en desarrollo (mm)','Incidencias'],
+   ...plan.rows.map(r=>[r.step,r.bend,r.angle,r.inside,r.preceding,r.following,r.radius,r.kFactor,r.opening,r.punch,r.die,r.backgaugeX,r.backgaugeSource,r.backgaugeZ??'SIN DEFINIR',r.backgaugeZReference??'SIN REFERENCIA',Array.isArray(r.backgaugeFingerIds)&&r.backgaugeFingerIds.length?r.backgaugeFingerIds.join(', '):'SIN ASIGNAR',r.flatCenter===null?'NO CALCULABLE':r.flatCenter,r.issues.join(' · ')])
   ];
   return '\uFEFF'+body.map(line=>line.map(field).join(';')).join('\r\n')+'\r\n';
  }

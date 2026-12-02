@@ -63,9 +63,15 @@ test('mesa y trancha del modelo V85 se recortan en el datum Z real de una chapa 
   assert.equal(part.renderZ0,1000-margin);
   assert.equal(part.renderZ1,1320+margin);
  }
- const punch=parts.find(item=>item.group==='punch');
- assert.equal(punch.z0,1000-margin);
- assert.equal(punch.z1,1320+margin);
+ for(const group of ['punch','die']){
+  const part=parts.find(item=>item.group===group);
+  assert.equal(part.z0,1000-margin);
+  assert.equal(part.z1,1320+margin);
+ }
+ const gauge=parts.find(item=>item.group==='gauge');
+ const gaugeDepth=Math.max(8,Math.min(26,measuredSheet.width*.16));
+ assert.equal(gauge.z0,1160-gaugeDepth/2);
+ assert.equal(gauge.z1,1160+gaugeDepth/2);
 });
 
 test('la extrusión recortada del V85 conserva coordenadas al orientar la chapa desde Z máximo',()=>{
@@ -82,4 +88,13 @@ test('la extrusión recortada del V85 conserva coordenadas al orientar la chapa 
   assert.equal(part.renderZ0,1000-margin);
   assert.equal(part.renderZ1,1320+margin);
  }
+ for(const group of ['punch','die']){
+  const part=parts.find(item=>item.group===group);
+  assert.equal(part.z0,1000-margin);
+  assert.equal(part.z1,1320+margin);
+ }
+ const gauge=parts.find(item=>item.group==='gauge');
+ const gaugeDepth=Math.max(8,Math.min(26,measuredSheet.width*.16));
+ assert.equal(gauge.z0,1160-gaugeDepth/2);
+ assert.equal(gauge.z1,1160+gaugeDepth/2);
 });

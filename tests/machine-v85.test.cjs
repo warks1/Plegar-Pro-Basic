@@ -79,10 +79,37 @@ test('Orden Omega, giros negativos y geometría finita durante todo el ciclo',()
  }
  const scan=S.sweep(profile,2);assert.equal(scan.continuousSweep,false);assert.equal(scan.cncApproved,false);
 });
-test('Stop y Support tienen alturas posteriores diferentes y extensión L6 preservada',()=>{
- const a=V.geometry(frame(0,0).scene);
- const b=V.geometry(F.frame({...profile,setup:{...profile.setup,backgaugeMode:'support'}},0,0).scene);
- assert.notDeepEqual(a.finger,b.finger);close(b.finger[0].x,a.finger[0].x-8);
+test('Stop detiene en cara frontal y Support apoya en repisa inferior con pared ascendente',()=>{
+ const stopScene=frame(0,0).scene;
+ const supportScene=F.frame({...profile,setup:{...profile.setup,backgaugeMode:'support'}},0,0).scene;
+ const stop=V.geometry(stopScene),support=V.geometry(supportScene);
+ assert.equal(stop.fingerMode,'stop');assert.equal(support.fingerMode,'support');
+ assert.equal(stop.fingerContact.surface,'vertical-front');
+ assert.equal(support.fingerContact.surface,'horizontal-shelf');
+ // Stop: cara frontal vertical en X de referencia; cuerpo detrás (+X).
+ close(stop.fingerContact.from.x,stopScene.stop.x);
+ close(stop.fingerContact.to.x,stopScene.stop.x);
+ close(stop.fingerContact.point.x,stopScene.stop.x);
+ assert.ok(stop.finger.every(p=>p.x>=stopScene.stop.x-1e-8));
+ // Support: repisa horizontal bajo la chapa y contrahuella en el datum X.
+ close(support.fingerContact.from.y,support.fingerContact.to.y);
+ close(support.fingerContact.to.x,supportScene.stop.x);
+ close(support.fingerContact.frontFace.from.x,supportScene.stop.x);
+ close(support.fingerContact.frontFace.to.x,supportScene.stop.x);
+ close(support.fingerContact.point.y,supportScene.stop.y+supportScene.thickness/2);
+ close(support.fingerContact.from.x,supportScene.stop.x-30);
+ close(support.fingerContact.to.x,supportScene.stop.x);
+ assert.ok(support.finger.some(p=>p.x<supportScene.stop.x),
+  'La repisa se extiende hacia la chapa, a la izquierda de la pared');
+ assert.ok(support.finger.some(p=>p.x>supportScene.stop.x),
+  'El cuerpo del dedo permanece detrás de la pared, hacia X+');
+ // Los dos tipos miran al mismo lado; Support no aplica un espejo adicional.
+ const stopLocal=V.gaugeOutline(Object.values(V.data.stop),1);
+ const supportLocal=V.gaugeOutline(Object.values(V.data.support),2);
+ assert.equal(stopLocal[0].x,0);assert.equal(supportLocal[0].x,0);
+ assert.equal(stopLocal[1].x,100);assert.equal(supportLocal[1].x,100);
+ assert.equal(supportLocal[4].x,30);
+ assert.equal(supportLocal[4].y,-8);
 });
 
 test('La máquina principal se identifica correctamente como TRUMPF TruBend V85',()=>{

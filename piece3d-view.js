@@ -9,7 +9,7 @@
  function render(){
   const c=active;if(!c||!c.host.isConnected)return;
   const p=c.getData(),f=K.frame(p,c.step,c.cycle),s=f.scene,sheet=M.build(s,c.width);
-  const signedVisible=s.turn<0&&!c.negativeMachineView;
+  const signedVisible=s.turn<0&&s.sheetPresented!==false&&!c.negativeMachineView;
   const combined=T.assemble(sheet,s,c.visible),audit=A.inspect(s,sheet),spatial=P.inspect(sheet,s);
   // Precompute sampled cycle once per step/setup/width; not on each animation frame.
   const scanKey=JSON.stringify([p,c.step,c.width]);

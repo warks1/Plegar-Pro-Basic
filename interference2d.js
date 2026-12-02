@@ -104,7 +104,7 @@
     'Sin geometría individual de dedos y movimiento físico de la pieza no se puede decidir si hace falta retracción ni cuánto recorrido.'};
  }
  function assessSupportSeat2d(line,thickness,feature){
-  if(feature?.surface!=='horizontal-top'||!feature?.from||!feature?.to||
+  if(feature?.surface!=='horizontal-shelf'||!feature?.from||!feature?.to||
      !Array.isArray(line)||line.length<2||
      ![feature.from,feature.to].every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))){
    return {evaluated:false,seated:null,verified:false,scope:'2D_SECTION_ONLY',

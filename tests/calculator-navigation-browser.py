@@ -31,9 +31,16 @@ with sync_playwright() as pw:
     }});
   }""")
   page.evaluate("document.getElementById('startup-splash')?.remove()")
+  # Simular navegador real: evitar que un shim de Node desvíe los módulos UMD
+  # hacia module.exports en vez de exponer sus APIs globales.
+  page.evaluate("delete window.module; delete window.exports; delete window.require;")
   for path in scripts:
    if path!='splash.js':
     page.evaluate((ROOT/path).read_text(encoding='utf-8'))
+    if path=='manufacturer-tooling-data.js':
+     assert page.evaluate("!!window.PlegarManufacturerToolData"),"El catálogo MECOS no quedó expuesto en el navegador"
+    if path=='tool-library.js':
+     assert page.evaluate("!!window.PlegarToolLibrary"),"La biblioteca de útiles no quedó expuesta en el navegador"
 
   for tab,screen in [('Desarrollo','Calculadora de plegado'),
                      ('Fuerza','Fuerza de plegado'),

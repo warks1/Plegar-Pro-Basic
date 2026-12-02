@@ -10,6 +10,7 @@ test('La ficha V85 muestra el editor de dedos sin precargar medidas ficticias',(
  assert.match(html,/data-finger-add/);
  assert.match(html,/data-finger-save/);
  assert.match(html,/data-finger-remove/);
+ assert.match(html,/data-sheet-z-origin/);
  assert.match(html,/placeholder="Sin medir"/);
  assert.doesNotMatch(html,/value="120"/);
 });

@@ -104,11 +104,13 @@
     'Sin geometría individual de dedos y movimiento físico de la pieza no se puede decidir si hace falta retracción ni cuánto recorrido.'};
  }
  function assessSupportSeat2d(line,thickness,feature){
+  const wall=feature?.frontFace;
   if(feature?.surface!=='horizontal-shelf'||!feature?.from||!feature?.to||
+     !wall?.from||!wall?.to||Math.abs(wall.from.x-wall.to.x)>1e-7||
      !Array.isArray(line)||line.length<2||
-     ![feature.from,feature.to].every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))){
+     ![feature.from,feature.to,wall.from,wall.to].every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))){
    return {evaluated:false,seated:null,verified:false,scope:'2D_SECTION_ONLY',
-    reason:'No hay una repisa Support 2D utilizable o faltan coordenadas.'};
+    reason:'No hay repisa Support y contrahuella vertical 2D utilizables o faltan coordenadas.'};
   }
   const t=Number(thickness),tol=Math.max(.1,Math.min(.35,t*.1));
   if(!Number.isFinite(t)||t<=0)return {evaluated:false,seated:null,
@@ -120,6 +122,9 @@
   const shelfMin=Math.min(feature.from.x,feature.to.x);
   const shelfMax=Math.max(feature.from.x,feature.to.x);
   let best={overlapMm:0,maxOffsetMm:Infinity,segment:null};
+  const wallX=wall.from.x,wallMinY=Math.min(wall.from.y,wall.to.y),
+   wallMaxY=Math.max(wall.from.y,wall.to.y),edgeCenterX=wallX-t/2;
+  let frontContact=false,frontPoint=null;
   for(let i=0;i<line.length-1;i++){
    const a=line[i],b=line[i+1];
    if(!a||!b||![a.x,a.y,b.x,b.y].every(Number.isFinite))continue;
@@ -128,17 +133,27 @@
    const offset=Math.max(Math.abs(a.y-targetCenterY),Math.abs(b.y-targetCenterY));
    if(overlap>best.overlapMm||(overlap===best.overlapMm&&offset<best.maxOffsetMm))
     best={overlapMm:overlap,maxOffsetMm:offset,segment:i};
+   for(const p of [a,b]){
+    if(Math.abs(p.x-edgeCenterX)<=tol&&Math.abs(p.y-targetCenterY)<=tol&&
+       p.y>=wallMinY-tol&&p.y<=wallMaxY+tol){
+     frontContact=true;frontPoint={x:p.x,y:p.y};
+    }
+   }
   }
   const requiredOverlap=Math.max(.5,t*.25);
-  const seated=best.overlapMm>=requiredOverlap&&best.maxOffsetMm<=tol;
+  const shelfSeated=best.overlapMm>=requiredOverlap&&best.maxOffsetMm<=tol;
+  const seated=shelfSeated&&frontContact;
   return {evaluated:true,seated,verified:false,scope:'2D_SECTION_ONLY',
+   shelfSeated,frontContact2d:frontContact,frontPoint,
    shelfYmm:shelfY,targetCenterlineYmm:targetCenterY,
+   frontWallXmm:wallX,expectedSheetEdgeCenterXmm:edgeCenterX,
    overlapMm:Math.round(best.overlapMm*1000)/1000,
    requiredOverlapMm:requiredOverlap,
    maxOffsetMm:Number.isFinite(best.maxOffsetMm)?Math.round(best.maxOffsetMm*1000)/1000:null,
    toleranceMm:tol,segment:best.segment,
-   reason:seated?'La fibra media queda medio espesor sobre la repisa Support en esta sección 2D.':
-    'No se observa una longitud suficiente de chapa asentada sobre la repisa Support en esta sección 2D.'};
+   reason:!shelfSeated?'No se observa una longitud suficiente de chapa asentada sobre la repisa Support en esta sección 2D.':
+    !frontContact?'La chapa asienta sobre la repisa, pero no llega a la contrahuella frontal del Support.':
+    'La fibra media asienta medio espesor sobre la repisa y el canto llega a la contrahuella en esta sección 2D.'};
  }
  function inspect(model){
   // Durante la retirada nominal de la chapa no hay pieza en la zona de

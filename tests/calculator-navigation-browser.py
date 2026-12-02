@@ -99,6 +99,14 @@ with sync_playwright() as pw:
   assert result['stored'][0]['time']==result['p']['time']
   assert result['parse']>0
 
+  # Proyectos: vincular el programa actual debe persistir también el ancho 3D del editor.
+  page.evaluate("PlegarEditor2D.loadProfile(PlegarExamples3D.get('u').profile,{width:750})")
+  page.evaluate("PlegarApp.switchScreen('Proyectos')")
+  page.locator('[data-attach-project="0"]').click()
+  linked=page.evaluate("JSON.parse(localStorage.getItem('plegarpro-demo-projects'))[0]")
+  assert linked['name']=='Soporte nuevo v130' and linked['width']==750,linked
+  assert linked['profile'] and len(linked['profile']['angles'])>0
+
   # Agenda: una copia válida debe recuperar explícitamente un almacenamiento corrupto.
   page.evaluate("localStorage.setItem('plegar-agenda-v1','{datos dañados')")
   page.evaluate("PlegarApp.switchScreen('Agenda')")

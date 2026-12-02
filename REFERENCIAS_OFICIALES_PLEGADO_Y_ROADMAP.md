@@ -43,6 +43,14 @@ Este documento recoge funciones publicadas por los fabricantes como referencia f
 
 
 
+
+### P1 — Trazabilidad de Z en hoja de plegado y CSV
+
+- La hoja de trabajo por secuencia y el CSV incorporan la coordenada Z nominal del tope y la referencia/origen declarada.
+- La exportación sigue el orden de ejecución, pero recupera X/Z por identificador B; los valores Z ausentes se exportan como «SIN DEFINIR», nunca como cero.
+- Se conserva el aviso de que la hoja es nominal y no constituye una orden CNC ni una comprobación de ejes.
+- Pruebas de regresión cubren el orden Omega `[1,2,4,3]`, Z negativas, positivas y ausentes, y el origen Z.
+
 ### P1 — Edición de X/Z por pliegue desde la tabla de pieza
 
 - La tabla de programación 2D incorpora un campo de X y otro de Z para cada identificador B. Los campos quedan vinculados a B y sobreviven a los cambios de orden.

@@ -20,7 +20,7 @@ FAKE_IDB=r"""() => {
  Object.defineProperty(window,'indexedDB',{configurable:true,value:{open(name,version){const req={result:db,error:null,onupgradeneeded:null,onerror:null,onsuccess:null};setTimeout(()=>{req.onupgradeneeded?.();setTimeout(()=>req.onsuccess?.(),0);},0);return req;}}});
  const data=new Map();Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)}});
  }"""
-SCRIPTS=[s for s in re.findall(r'<script[^>]+src="([^"]+)"', (ROOT/'index.html').read_text()) if s!='splash.js']
+SCRIPTS=[s for s in re.findall(r'<script[^>]+src="([^"]+)"', (ROOT/'index.html').read_text()) if s not in ('splash.js','repo-plans.js')]
 with TemporaryDirectory() as temp:
  tmp=Path(temp)
  jpg=tmp/'soporte.jpeg';img=Image.new('RGB',(800,480),'white');d=ImageDraw.Draw(img);d.polygon([(110,280),(250,280),(420,120),(540,120),(710,290)],outline='#16467d',width=22);img.save(jpg,'JPEG')

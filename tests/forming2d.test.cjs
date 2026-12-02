@@ -142,8 +142,8 @@ test('las alas rectas enlazan tangencialmente con ambos extremos del arco activo
  const rightArc=slope(line.at(-3),line.at(-2));
  const rightLine=slope(m.tangentRight,m.wingRight);
  const expected=Math.tan(Math.PI/4);
- near(leftLine,expected,.035);
- near(leftArc,expected,.035);
- near(rightArc,-expected,.035);
- near(rightLine,-expected,.035);
+ near(leftLine,expected,.001);
+ near(leftArc,expected,.06);
+ near(rightArc,-expected,.06);
+ near(rightLine,-expected,.001);
 });

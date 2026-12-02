@@ -136,6 +136,7 @@ function render(){
    for(const sel of ['#ed-'+item.quick,'#ed-quick-'+item.quick]){const target=$(sel);if(target)target.value=state.setup[item.key]===null?'':String(state.setup[item.key]);}
   }
  $('#ed-backgauge').value=String(state.setup.backgaugeX);
+ const zReference=$('#ed-backgauge-z-reference');if(zReference)zReference.value=state.setup.backgaugeZReference||'';
  const gaugeMode=$('#ed-backgauge-mode');if(gaugeMode)gaugeMode.value=state.setup.backgaugePositionMode;
  const planWidth=$('#ed-plan-width');if(planWidth)planWidth.value=String(projectWidth);
  for(const [field,value] of Object.entries({
@@ -327,6 +328,7 @@ if(el.id==='ed-table-left'){if(el.value.trim()===''){edit(d=>{d.setup.tableLeft=
  if(el.id==='ed-ram-offset'){if(el.value.trim()===''){edit(d=>{d.setup.ramBottomOffset=null;});return;}const v=readNumber(el,10,500);if(v!==null)edit(d=>{d.setup.ramBottomOffset=v;});return;}
  if(el.id==='ed-backgauge-mode'){if(!['wing','manual'].includes(el.value))return;edit(d=>{d.setup.backgaugePositionMode=el.value;});return;}
  if(el.id==='ed-backgauge'){const v=readNumber(el,1,10000);if(v!==null)edit(d=>{d.setup.backgaugeX=v;});return;}
+ if(el.id==='ed-backgauge-z-reference'){const value=el.value.trim();if(value.length>120){inform('La referencia de Z no puede superar 120 caracteres.');return;}edit(d=>{d.setup.backgaugeZReference=value||null;});inform('Referencia de Z guardada. Las coordenadas siguen siendo nominales, no posiciones CNC.');return;}
  if(el.matches('[data-ed-production-time]')){
   const key=el.dataset.edProductionTime;
   const limits={cycleSecondsPerBend:[0,3600],handlingSecondsPerBend:[0,3600],toolChangeSeconds:[0,7200],
@@ -355,6 +357,18 @@ if(el.id==='ed-table-left'){if(el.value.trim()===''){edit(d=>{d.setup.tableLeft=
   });
   inform('B'+(i+1)+': '+(mode==='support'?'Tope 2 Support':mode==='stop'?'Tope 1 Stop':'tope general')+
    '. La silueta de dedo es nominal, verifica altura de apoyo y distancia real antes de fabricar.');
+  return;
+ }
+ if(el.matches('[data-ed-bend-gauge-z]')){
+  const i=Number(el.dataset.edBendGaugeZ);
+  if(!Number.isInteger(i)||i<0||i>=state.angles.length)return;
+  const raw=el.value.trim(),z=raw===''?null:readNumber(el,-10000,10000);
+  if(raw!==''&&z===null)return;
+  edit(d=>{
+   if(!d.setup.backgaugeZByBend)d.setup.backgaugeZByBend=d.angles.map(()=>null);
+   d.setup.backgaugeZByBend[i]=z;
+  });
+  inform('Tope Z B'+(i+1)+' guardado como coordenada axial nominal. Indica una referencia de origen y verifica físicamente el eje.');
   return;
  }
  if(el.matches('[data-ed-bend-gauge]')){

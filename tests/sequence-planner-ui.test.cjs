@@ -6,6 +6,9 @@ test('La auditoría de secuencia está accesible desde la simulación 2D',()=>{
  assert.match(view,/data-f2-action="analyze-sequence"/);
  assert.match(view,/PlegarSequencePlanner/);
  assert.match(view,/unresolvedPhysicalOperations/);
+ assert.match(view,/Alternativas estudiadas/);
+ assert.match(view,/transferAssessment\?\.reason/);
+ assert.match(view,/Criterio: /);
  assert.match(view,/NINGUNO · faltan verificaciones físicas o geométricas/);
  assert.match(view,/No usar para CNC/);
  assert.match(view,/panel\.textContent=lines\.join/);

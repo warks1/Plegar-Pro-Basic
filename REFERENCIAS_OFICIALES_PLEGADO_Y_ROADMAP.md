@@ -360,3 +360,45 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 - Se amplía `tests/sequence-pose-integrity.test.cjs` con casos de paso fuera de rango, progreso inválido, secuencia duplicada, tramos incompletos/degenerados y coordenadas no finitas.
 - La modificación no cambia el modelo de plegado ni la colocación nominal; evita aceptar entradas corruptas en el ensamblador global. La conservación de longitudes sigue siendo geométrica y no valida agarre, apoyo, orientación ni recolocación física.
 - La caché offline pasa a `plegar-pro-visual-v151-pose-input-validation`.
+
+
+## Reconstrucción de requisitos y auditoría de regresión — 02/12/2026
+
+Esta sección fija como referencia los requisitos ya solicitados y las decisiones técnicas históricas. No se deben reinterpretar como nuevas preferencias ni sustituir por modelos genéricos.
+
+### Requisitos que ya estaban acordados
+
+- **Signo del perfil:** + significa ala hacia arriba y − significa ala hacia abajo en el plano final. Corrección y regresiones incorporadas el 24/10/2026 en el commit 7f3f4e2425ecc5d5f550895c86a07190501326b1.
+- **Omega:** geometría de ejemplo con tramos [60,85,120,85,60], ángulos [−90,90,90,−90] y secuencia [1,2,4,3]. El orden inicial/restablecido quedó protegido el 24/10 en 71d606814e5a7d82b566c437a2368a06e7a374ae.
+- **Tope por pliegue:** el X de cada B debe seguir al identificador de pliegue al cambiar el orden; para Omega, el tercer golpe corresponde a B4. Commit 5c08450bd501dcd0ab65c40bc24fb92fe796a029.
+- **Pieza completa 2D/3D:** el perfil final debe ser independiente del último golpe y de la secuencia elegida. Commit d7db4021878c390dff13f55d702a9ab89ca432d3.
+- **Máquina:** la principal es TRUMPF TruBend V85 y se deben conservar las cotas y fotografías/esquemas entregados. El módulo actual declara que las cotas Cybelec se transcribieron el 29/10/2026; anchura nominal introducida 2040 mm, distancia Tool-Working 30 mm y datos L1… de trancha/mesa/topes. Siguen explícitamente pendientes el montaje exacto del útil, varios rebajes de amarre, anchura Z de dedos y bastidor/garganta. Commit 90f01c7c0802f0ab22b3315f25ab0bebf608b574.
+- **Utillaje:** el catálogo MECOS aportado se incorporó con páginas originales y referencias WILA–TRUMPF / AMADA–PROMECAM. Se añadieron fichas y vistas de catálogo (commits 9a70c569a5aca728447b8f7e52b921c12d2e0f9b, f60526f83309258df082930dde62baf8e518798b, fb2cacbeeb0c27c8778fb999ed5442b7619fa8bd). El propio código actual advierte que las secciones no completamente acotadas son reconstrucciones, no CAD original del fabricante.
+- **Máquina y proceso:** el usuario pidió una máquina completa y reconocible, no solo una sección de plegado con sólidos aislados; trancha, portapunzón, punzón, matriz, mesa, topes, laterales/bastidor y movimientos coordinados.
+
+### Hallazgo concreto sobre el tercer golpe Omega
+
+Con el ejemplo actual, el tercer golpe de [1,2,4,3] es **B4, −90°**. El modelo firmado del plano tiene que bajar el ala exterior derecha durante ese golpe. El cuarto golpe será B3. No se debe confundir número de paso con número B.
+
+Se ha añadido en tests/negative-sign-and-tool-viewer.test.cjs una regresión explícita para ese caso: B4 activo en el paso 3, −90°, dirección ABAJO y malla 3D firmada finita. Commit de prueba: 17670c12e91c1cc79ac806ada45d6ec455893d5c. Esta prueba protege la orientación del plano firmado, no demuestra el montaje sobre la V85 ni la ausencia de colisión con los dedos.
+
+### Regresión funcional / limitación arquitectónica que no debe ocultarse
+
+- piece3d-view.js cambia a PlegarSignedFold3D para los pliegues negativos y muestra la chapa aislada, sin punzón, matriz ni máquina. El botón alternativo cambia a un golpe nominal sobre la V.
+- signed-fold-3d.js declara expresamente sheetTurnoverSimulated:false; representa el plano firmado fuera de máquina, no el volteo y la recolocación física.
+- fold-kinematics.js sigue utilizando sequence-pose.js para la pose de máquina. Ese ensamblador orienta nominalmente el B activo sobre la V mediante abs(angle) y desplazamientos independientes de los dos lados. No calcula una transformación rígida completa del conjunto durante agarre, retirada, volteo y recolocación.
+- Por tanto, la vista firmada y la vista de golpe no forman todavía una sola animación física continua. No es correcto presentar la vista alternativa sobre la V como la continuación demostrada de la chapa que se acaba de voltear.
+- machine-v85.js y machine-section2d.js generan una sección de trabajo reconstruida; no existe aún un modelo volumétrico completo de la máquina TruBend V85 con bastidor, laterales, travesaños, sistemas de amarre y ejes reales.
+- manufacturer-tooling-data.js contiene cotas transcritas de catálogo y fotos; toolprofiles2d.js / tooling3d.js reconstruyen y extruyen perfiles. Esto produce sólidos paramétricos útiles para visualizar, pero no equivale a CAD OEM. La UI debe seguir diferenciando fotografía original, sección reconstruida y CAD oficial importado.
+
+### Criterios de aceptación antes de declarar corregida una secuencia
+
+1. Comprobar la geometría final completa de la pieza y cada golpe por su B real, no por el índice del paso.
+2. Verificar el vector de cada ala y su orientación firmada en todos los fotogramas de inicio, mitad y final.
+3. Verificar el movimiento relativo de chapa, punzón, matriz, mesa y cada dedo de tope; no basta con una distancia X proyectada.
+4. Si el paso exige retirada/agarre/volteo/recolocación, construir y comprobar esa transformación antes de mostrar la chapa de nuevo en la máquina. Si no está modelada, indicar operación pendiente y no dibujar un montaje físicamente plausible como si estuviera demostrado.
+5. La colisión con cada dedo se comprueba usando su volumen 3D individual y el ancho Z real de chapa. Si falta cualquiera de esos datos, el resultado es NO EVALUADO, no libre.
+6. Las pruebas deben incluir toda la Omega 1→2→4→3, tanto la pose firmada como la vista de máquina, además de L/U/Z y pruebas de regresión visual.
+7. No sustituir el arte de carga aprobado ni los requisitos de aspecto industrial por un rediseño genérico.
+
+Esta auditoría no declara el problema resuelto. Define la diferencia entre lo que se pidió, lo que el código representa y lo que falta para cumplirlo.

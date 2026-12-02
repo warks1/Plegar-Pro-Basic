@@ -9,7 +9,7 @@ const fingers=[
 ];
 
 test('Acepta dedos individuales solo con cotas y origen de medición explícitos',()=>{
- const setup=C.validateSetup({...base,backgaugeFingers:fingers,fingerLayoutSource:'Medición manual en máquina'});
+ const setup=C.validateSetup({...base,backgaugeFingers:fingers,fingerLayoutSource:'Medición manual en máquina',sheetZOriginMm:0});
  assert.deepEqual(setup.backgaugeFingers,fingers);
  assert.equal(setup.fingerLayoutSource,'Medición manual en máquina');
  assert.deepEqual(C.validateSetup(JSON.parse(JSON.stringify(setup))).backgaugeFingers,fingers);
@@ -24,10 +24,10 @@ test('No inventa geometría si no se ha configurado ningún dedo',()=>{
 test('Rechaza identificadores duplicados, cotas incompletas y origen ausente',()=>{
  assert.throws(()=>C.validateSetup({...base,backgaugeFingers:fingers}),/origen de las medidas/);
  assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'Medición manual',sheetZOriginMm:0,backgaugeFingers:[fingers[0],{...fingers[1],id:'F1'}]}),/duplicado/);
- assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'Medición manual',backgaugeFingers:[{id:'F1',zMm:0,widthZmm:0,depthXmm:20}]}),/widthZmm/);
- assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'Medición manual',backgaugeFingers:Array(17).fill(fingers[0]).map((x,i)=>({...x,id:'F'+i}))}),/1 y 16/);
- assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'x'.repeat(121),backgaugeFingers:fingers}),/120 caracteres/);
- assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:{source:'manual'},backgaugeFingers:fingers}),/debe ser texto/);
+ assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'Medición manual',sheetZOriginMm:0,backgaugeFingers:[{id:'F1',zMm:0,widthZmm:0,depthXmm:20}]}),/widthZmm/);
+ assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'Medición manual',sheetZOriginMm:0,backgaugeFingers:Array(17).fill(fingers[0]).map((x,i)=>({...x,id:'F'+i}))}),/1 y 16/);
+ assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'x'.repeat(121),sheetZOriginMm:0,backgaugeFingers:fingers}),/120 caracteres/);
+ assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:{source:'manual'},sheetZOriginMm:0,backgaugeFingers:fingers}),/debe ser texto/);
 });
 
 test('Registrar dedos no equivale a validar apoyo ni retracción 3D',()=>{

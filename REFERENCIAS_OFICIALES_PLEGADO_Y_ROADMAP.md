@@ -336,3 +336,6 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 
 
 - Se añade una prueba de integración que construye la misma chapa desde ambos bordes axiales (1000→1320 y 1320→1000) y compara las distancias volumétricas frente a los mismos útiles. La orientación del datum no debe cambiar la separación física nominal.
+
+
+- Se endurece la validación del cribado: si los límites Z declarados no coinciden con el mínimo y máximo Z reales de los vértices, se rechaza la malla en lugar de calcular una holgura potencialmente falsa. También se rechazan vértices con Z no numérico.

@@ -118,8 +118,9 @@ async function importPlanBackup(backup){
  const existingFolders=await all('folders'),saved=await all('plans');
  const incoming=backup.documents.filter(d=>!saved.some(p=>p.id===d.id||p.backupSourceId===d.id));
  if(saved.length+incoming.length>MAX_COUNT)throw Error('No caben más planos en esta biblioteca (máximo 150).');
- const folderMap=new Map(),newFolders=[];
+ const folderMap=new Map(),newFolders=[],neededFolders=new Set(incoming.map(d=>d.folderId));
  for(const f of backup.folders){
+  if(!neededFolders.has(f.id))continue;
   let target=existingFolders.find(x=>x.name.toLocaleLowerCase('es')===f.name.toLocaleLowerCase('es'));
   if(!target){target={id:identity(),name:f.name};existingFolders.push(target);newFolders.push(target);}
   folderMap.set(f.id,target.id);

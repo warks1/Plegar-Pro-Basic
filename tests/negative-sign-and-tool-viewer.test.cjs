@@ -75,6 +75,13 @@ test('Omega: el tercer golpe es B4 y su ala derecha negativa baja en el plano 3D
  assert.equal(model.pathDirection,'abajo');
  assert.ok(model.active[2].y>model.active[1].y,
   'En el tercer golpe B4 −90°, el ala exterior derecha debe bajar en el plano firmado.');
+ assert.ok(Math.abs(model.active[2].x-model.active[1].x)<1e-8,
+  'En B4 −90°, el ala exterior derecha debe descender sin desplazamiento lateral ficticio.');
+ assert.ok(Math.abs(model.active[0].y-model.active[1].y)<1e-8,
+  'El ala izquierda de B4 debe conservar la dirección del tramo anterior B3 pendiente.');
+ const lengths=model.points.slice(1).map((point,i)=>Math.hypot(point.x-model.points[i].x,point.y-model.points[i].y));
+ assert.deepEqual(lengths.map(v=>Math.round(v*1e6)/1e6),omega.segments,
+  'La vista firmada no debe invertir ni deformar las longitudes de los cinco tramos Omega.');
  const mesh=Signed3D.build(omega,step,1,140);
  assert.equal(mesh.bend,4);
  assert.equal(mesh.turn,-90);

@@ -117,3 +117,36 @@ test('Secuencia negativa reproduce golpe sobre V con advertencia de volteo previ
  assert.match(f.notice,/volteo/);
 });
 
+
+test('El cambio X declara retirada nominal y recolocación física no simulada',()=>{
+ const omega={...part,sequence:[1,2,4,3],setup:{...part.setup,backgaugeX:120,backgaugeByBend:[70,95,null,145]}};
+ const during=K.frame(omega,1,.06),after=K.frame(omega,1,.12);
+ const a=during.sheetTransferAssessment,b=after.scene.sheetTransferAssessment;
+ assert.equal(a.evaluated,false);
+ assert.equal(a.required,true);
+ assert.equal(a.xRepositionRequired,true);
+ assert.equal(a.sheetRemovedNominally,true);
+ assert.equal(a.physicalPathSimulated,false);
+ assert.equal(a.placementVerified,false);
+ assert.equal(b.sheetPresentedNominally,true);
+ assert.equal(b.physicalPathSimulated,false);
+ assert.match(b.reason,/reaparece nominalmente/);
+});
+test('Un pliegue negativo declara volteo obligatorio sin afirmar que se ha ejecutado',()=>{
+ const negative=K.frame({...part,sequence:[1,2,4,3]},0,.78);
+ const a=negative.sheetTransferAssessment;
+ assert.equal(a.required,true);
+ assert.equal(a.turnoverRequired,true);
+ assert.equal(a.orientationVerified,false);
+ assert.equal(a.physicalPathSimulated,false);
+ assert.match(a.reason,/voltear o recolocar/);
+});
+test('Un paso sin cambio X ni volteo no inventa una transferencia necesaria',()=>{
+ const same={...part,angles:[90,90,90,90],sequence:[1,2,4,3],setup:{...part.setup,backgaugeX:120,backgaugeByBend:[80,80,80,80]}};
+ const f=K.frame(same,1,.5),a=f.sheetTransferAssessment;
+ assert.equal(a.required,false);
+ assert.equal(a.xRepositionRequired,false);
+ assert.equal(a.turnoverRequired,false);
+ assert.equal(a.evaluated,false);
+ assert.equal(a.placementVerified,false);
+});

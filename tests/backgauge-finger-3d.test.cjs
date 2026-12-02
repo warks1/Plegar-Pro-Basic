@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const F=require('../fold-kinematics'),Part=require('../piece3d'),Tools=require('../tooling3d');
+const F=require('../fold-kinematics'),Part=require('../piece3d'),Tools=require('../tooling3d'),Proximity=require('../proximity3d');
 
 const fingers=[
  {id:'F1',zMm:300,widthZmm:40,depthXmm:80,retractTravelMm:20},
@@ -25,6 +25,9 @@ test('Cada dedo medido se representa como un prisma separado en su posición Z',
  assert.deepEqual(gauges.map(p=>p.fingerId),['F1','F2']);
  assert.deepEqual(gauges.map(p=>[p.z0,p.z1]),[[280,320],[870,930]]);
  assert.ok(gauges.every(p=>p.outline===undefined||Array.isArray(p.outline)));
+ const punch=prisms.find(p=>p.group==='punch'),die=prisms.find(p=>p.group==='die');
+ assert.deepEqual([punch.z0,punch.z1],[238,362]);
+ assert.deepEqual([die.z0,die.z1],[238,362]);
 });
 
 test('Sin medidas individuales conserva el proxy genérico y no crea dedos ficticios',()=>{
@@ -34,4 +37,14 @@ test('Sin medidas individuales conserva el proxy genérico y no crea dedos ficti
  assert.equal(gauges.length,1);
  assert.equal(gauges[0].fingerId,undefined);
  assert.equal(mesh.zOriginMm,0);
+});
+
+test('Las alas previas y las herramientas comparten coordenadas Z de máquina',()=>{
+ const scene=F.frame(profile,2,.22).scene,mesh=Part.build(scene,100);
+ const strips=Proximity.completedPrisms(mesh);
+ assert.ok(strips.length>0);
+ assert.ok(strips.every(p=>p.z0===250&&p.z1===350));
+ const report=Proximity.inspect(mesh,scene);
+ assert.ok(report.checkedPairs>0);
+ assert.equal(report.note.includes('NO acredita'),true);
 });

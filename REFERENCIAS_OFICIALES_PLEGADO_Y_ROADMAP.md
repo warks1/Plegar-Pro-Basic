@@ -102,3 +102,11 @@ Cada mejora de geometría debe incorporar una prueba de regresión reproducible,
 - Si la chapa está retirada, `evaluated:false` y `evaluationScope:'NOT_EVALUATED_SHEET_REMOVED'` dejan claro que no se ha ejecutado la inspección de chapa en esa fase.
 - `machine-clearance.sweep()` agrega `scopeCounts`, `incompleteGeometryFrames` y `evaluationScope:'DISCRETE_2D_NOMINAL'`. El número de fotogramas inspeccionados no debe confundirse con fotogramas de geometría completa ni con un barrido continuo.
 - Todas estas salidas mantienen `geometryVerified:false`, `physicallyValidated:false` y `cncApproved:false`. Las nuevas pruebas comprueban alcance, recuento y persistencia de los límites.
+
+### Desglose de operaciones de transferencia física
+
+- `fold-kinematics.js` expone `sheetTransferAssessment.operations` como lista estructurada: retirada, agarre, trayectoria libre, volteo, recolocación/orientación y apoyo/posicionamiento.
+- Cada operación separa `required` (disparador nominal conocido o `null`), `evaluated` y `status`. `required:null` no significa que la operación sea innecesaria.
+- La vista de ciclo 2D muestra el estado de cada operación para que el operario distinga lo detectado nominalmente de lo que sigue sin calcular.
+- La lista es un diagnóstico de trabajo pendiente; no simula agarres, trayectorias, giro, apoyo ni recolocación. No modifica `physicallyValidated=false` ni `cncApproved=false`.
+- Pruebas de regresión: `tests/fold-kinematics.test.cjs` comprueba tanto los disparadores nominales como el caso sin disparadores, donde las maniobras permanecen indeterminadas.

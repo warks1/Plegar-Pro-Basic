@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from playwright.sync_api import sync_playwright
 from PIL import Image,ImageDraw
-import subprocess,zipfile,re,json
+import subprocess,zipfile,re,json,shutil
 ROOT=Path(__file__).resolve().parents[1]
 HTML=re.sub(r'<script src="[^"]+" defer></script>', '', (ROOT/'index.html').read_text())
 HTML=re.sub(r'<link rel="stylesheet"[^>]+>', '', HTML)
@@ -25,7 +25,7 @@ with TemporaryDirectory() as temp:
  tmp=Path(temp)
  jpg=tmp/'soporte.jpeg';img=Image.new('RGB',(800,480),'white');d=ImageDraw.Draw(img);d.polygon([(110,280),(250,280),(420,120),(540,120),(710,290)],outline='#16467d',width=22);img.save(jpg,'JPEG')
  with sync_playwright() as play:
-  browser=play.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+  browser=play.chromium.launch(headless=True,args=['--no-sandbox','--disable-dev-shm-usage'],**({"channel":"chrome"} if shutil.which("google-chrome") else {}))
   for size,w,h in [('pc',1440,900),('tablet',820,1180),('mobile',390,844),('small',320,720)]:
    context=browser.new_context(accept_downloads=True,viewport={'width':w,'height':h})
    page=context.new_page();errors=[];page.on('pageerror',lambda err: errors.append(str(err)))

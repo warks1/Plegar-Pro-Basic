@@ -138,8 +138,8 @@ test('las alas rectas enlazan tangencialmente con ambos extremos del arco activo
  const m=scene(p,0,1),line=m.centerline;
  const slope=(a,b)=>(b.y-a.y)/(b.x-a.x);
  const leftLine=slope(m.wingLeft,m.tangentLeft);
- const leftArc=slope(line[2],line[3]);
- const rightArc=slope(line.at(-4),line.at(-3));
+ const leftArc=slope(line[1],line[2]);
+ const rightArc=slope(line.at(-3),line.at(-2));
  const rightLine=slope(m.tangentRight,m.wingRight);
  const expected=Math.tan(Math.PI/4);
  near(leftLine,expected,.035);

@@ -45,10 +45,14 @@ test('Registrar dedos no equivale a validar apoyo ni retracción 3D',()=>{
  assert.equal(a.individualFingerLayout.zEvaluated,false);
  assert.equal(a.supportFootprint.evaluated,false);
  assert.equal(a.retractionAssessment.evaluated,false);
+ assert.equal(a.retractionAssessment.required,null);
+ assert.deepEqual(a.retractionAssessment.perFinger.map(f=>[f.id,f.maximumAvailableMm,f.capacityKnown,f.requiredMm]),[['F1',25,true,null],['F2',25,true,null]]);
  const removed=I.inspect({...scene,sheetPresented:false}).backgaugeAssessment;
  assert.equal(removed.individualFingerLayout.configured,true);
  assert.equal(removed.individualFingerLayout.count,2);
  assert.equal(removed.retractionAssessment.required,null);
+ assert.equal(removed.retractionAssessment.perFinger.length,2);
+ assert.equal(removed.retractionAssessment.perFinger[0].maximumAvailableMm,25);
 });
 
 test('El aviso de máquina diferencia medidas ausentes de apoyo axial aún no calculable',()=>{
@@ -61,4 +65,21 @@ test('El aviso de máquina diferencia medidas ausentes de apoyo axial aún no ca
  assert.ok(b.unknown.some(x=>x.includes('falta geometría axial de pieza')));
  assert.equal(b.physicallyValidated,false);
  assert.equal(b.cncApproved,false);
+});
+
+test('Diferencia capacidad de retracción desconocida de capacidad medida cero',()=>{
+ const profile={name:'Omega',material:'S235JR',thickness:2,segments:[60,85,120,85,60],
+  angles:[90,90,90,90],sequence:[1,2,4,3],
+  setup:{...base,backgaugeFingers:[
+   {...fingers[0],retractTravelMm:null},
+   {...fingers[1],retractTravelMm:0}
+  ],fingerLayoutSource:'Medición manual en máquina',sheetZOriginMm:0}};
+ const a=F.frame(profile,0,.22).scene.interferences.backgaugeAssessment.retractionAssessment;
+ assert.equal(a.perFinger[0].capacityKnown,false);
+ assert.equal(a.perFinger[0].maximumAvailableMm,null);
+ assert.equal(a.perFinger[1].capacityKnown,true);
+ assert.equal(a.perFinger[1].maximumAvailableMm,0);
+ assert.equal(a.perFinger[0].requiredMm,null);
+ assert.equal(a.perFinger[1].requiredMm,null);
+ assert.equal(a.evaluated,false);
 });

@@ -66,11 +66,11 @@
   scene.punchContact={gapMm:rounded(Math.max(0,scene.center.y-scene.thickness/2-punchTipY)),
    state:lift>0.05?'separado':'contacto geométrico nominal',verified:false};
   const turnoverRequired=scene.turn<0;
-  const transferRequired=hasTravel||turnoverRequired;
+  const nominalTriggerDetected=hasTravel||turnoverRequired;
   const physicalAxis=turnoverRequired?'Requiere volteo o recolocación de chapa no calculada':'Orientación de chapa nominal ilustrativa';
   const sheetTransferAssessment={
-   evaluated:false,required:transferRequired,
-   phase:moving?'retirada nominal antes del cambio X':turnoverRequired?'volteo/recolocación pendiente':'sin transferencia geométrica requerida por X',
+   evaluated:false,required:nominalTriggerDetected?true:null,nominalTriggerDetected,
+   phase:moving?'retirada nominal antes del cambio X':turnoverRequired?'volteo/recolocación pendiente':'transferencia física no evaluada',
    xRepositionRequired:hasTravel,turnoverRequired,
    sheetRemovedNominally:moving,sheetPresentedNominally:!moving,
    physicalPathSimulated:false,orientationVerified:false,placementVerified:false,

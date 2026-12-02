@@ -14,6 +14,7 @@ test('Agrupa lotes sólo cuando coinciden exactamente punzón y matriz',()=>{
  assert.deepEqual(r.groups[0].jobIds,['A','C']);
  assert.equal(r.groups[0].quantity,7);
  assert.equal(r.totalToolChanges,2);
+ assert.ok(r.assumptions.some(x=>x.includes('no incluyen el montaje inicial')));
  assert.equal(r.estimatedChangeSeconds,null);
  assert.equal(r.physicallyValidated,false);assert.equal(r.cncApproved,false);
 });

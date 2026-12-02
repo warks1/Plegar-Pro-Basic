@@ -180,6 +180,17 @@ test('Secuencia Omega 1,2,4,3 detalla zonas de cada paso usando la misma escena 
  assert.equal(result.cncApproved,false);
 });
 
+test('La inspección incluye B1 y B2 ya realizados aunque B3 siga pendiente al plegar B4',()=>{
+ const K=require('../fold-kinematics.js'),I=require('../interference2d.js');
+ const profile={...omega,sequence:[1,2,4,3]};
+ const scene=K.frame(profile,2,1).scene;
+ assert.equal(scene.bend,4);
+ assert.deepEqual(scene.assembly.left.items.filter(x=>x.status==='realizado').map(x=>x.throughBend),[2,1]);
+ const scan=I.inspect(scene);
+ assert.deepEqual(scan.priorBendsEvaluated,[2,1]);
+ assert.ok(scan.flangeClearances.length>=6,'Cada ala previa debe compararse con punzón, matriz y tope');
+});
+
 test('El cribado de máquina excluye la chapa retirada durante el movimiento X',()=>{
  const K=require('../fold-kinematics.js');
  const profile={...omega,sequence:[1,2,4,3],setup:{...omega.setup,

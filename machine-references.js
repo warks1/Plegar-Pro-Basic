@@ -52,10 +52,30 @@
     'data-machine-measure="'+id+'" value="'+printable+'" placeholder="Sin medir" aria-label="'+label+' (mm)"></label>';
   }).join('');
  }
+ function escapeHtml(value){
+  return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ }
+ function fingerLayoutEditor(setup={}){
+  const fingers=Array.isArray(setup.backgaugeFingers)?setup.backgaugeFingers:[];
+  const rows=(fingers.length?fingers:[{id:'',zMm:'',widthZmm:'',depthXmm:'',retractTravelMm:''}]).map(f=>
+   '<div class="finger-layout-row" data-finger-row>'+
+    '<label>ID<input data-finger-id maxlength="24" value="'+escapeHtml(f.id)+'" placeholder="F1"></label>'+
+    '<label>Centro Z (mm)<input type="number" step="0.1" data-finger-z value="'+(f.zMm??'')+'" placeholder="Sin medir"></label>'+
+    '<label>Anchura Z (mm)<input type="number" step="0.1" min="1" data-finger-width value="'+(f.widthZmm??'')+'" placeholder="Sin medir"></label>'+
+    '<label>Fondo X (mm)<input type="number" step="0.1" min="1" data-finger-depth value="'+(f.depthXmm??'')+'" placeholder="Sin medir"></label>'+
+    '<label>Retracción máx. (mm)<input type="number" step="0.1" min="0" data-finger-retract value="'+(f.retractTravelMm??'')+'" placeholder="Desconocida"></label>'+
+   '</div>').join('');
+  return '<section class="machine-measurement-editor finger-layout-editor"><h3>Dedos individuales del tope trasero</h3>'+
+   '<p>Introduce las cotas medidas de cada dedo. Z es el centro axial; anchura Z y fondo X describen su envolvente nominal. La retracción máxima es un dato de máquina, no la retracción necesaria calculada.</p>'+
+   '<div class="finger-layout-fields" data-finger-rows>'+rows+'</div>'+
+   '<label>Origen de las medidas<input type="text" data-finger-source maxlength="120" value="'+escapeHtml(setup.fingerLayoutSource||'')+'" placeholder="Ej.: medición manual en máquina"></label>'+
+   '<div class="finger-layout-actions"><button type="button" data-finger-add>Añadir dedo</button> <button type="button" data-finger-save>Guardar geometría de dedos</button></div>'+
+   '<p data-finger-status role="status">Apoyo real, contacto Z y retracción siguen sin evaluarse hasta disponer de la pieza y su movimiento 3D.</p></section>';
+ }
  function html(setup={}){
   const r=validateMachineRef(reference);
   const V=typeof module==='object'&&module.exports?require('./machine-v85.js'):window.PlegarMachineV85;
-  if(setup.machineId==='trumpf-v85')return V.html().replace('value="'+(setup.backgaugeMode||'stop')+'"','value="'+(setup.backgaugeMode||'stop')+'" selected')+'<section class="machine-measurement-editor"><h3>Ajustar montaje del programa</h3><p>La distancia punta-trancha vacía usa altura nominal de punzón + 30 mm. Confirmar el plano de inserción. Los alcances rectangulares no sustituyen el perfil V85.</p><div class="machine-measurement-fields">'+inputRows(setup)+'</div><button type="button" data-machine-save>Guardar medidas en el programa activo</button></section>';
+  if(setup.machineId==='trumpf-v85')return V.html().replace('value="'+(setup.backgaugeMode||'stop')+'"','value="'+(setup.backgaugeMode||'stop')+'" selected')+'<section class="machine-measurement-editor"><h3>Ajustar montaje del programa</h3><p>La distancia punta-trancha vacía usa altura nominal de punzón + 30 mm. Confirmar el plano de inserción. Los alcances rectangulares no sustituyen el perfil V85.</p><div class="machine-measurement-fields">'+inputRows(setup)+'</div><button type="button" data-machine-save>Guardar medidas en el programa activo</button></section>'+fingerLayoutEditor(setup);
   return '<section class="machine-reference" aria-label="Datos de plegadora Bystronic de 2006">'+
    '<h2>Bystronic EP II 31-100 · Año 2006</h2>'+
    '<figure class="machine-photo-reference"><img src="assets/bystronic-frontal-referencia.svg" loading="lazy" alt="Vista frontal esquemática basada en la fotografía enviada: laterales rojos, trancha superior, amarres, mesa y topes; sin cotas ni CAD comprobado">'+

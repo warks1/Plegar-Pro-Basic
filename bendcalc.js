@@ -85,6 +85,21 @@
     return mode;
    });
   }
+  // Asignación de uno o varios dedos reales a cada pliegue B.
+  // La identidad se conserva al reordenar la secuencia; no demuestra apoyo físico.
+  let backgaugeFingerIdsByBend;
+  if(s.backgaugeFingerIdsByBend!=null){
+   if(!Array.isArray(s.backgaugeFingerIdsByBend)||s.backgaugeFingerIdsByBend.length>23)
+    throw Error('Tabla de asignación de dedos por pliegue inválida (máximo 23).');
+   backgaugeFingerIdsByBend=s.backgaugeFingerIdsByBend.map((ids,i)=>{
+    if(ids==null)return null;
+    if(!Array.isArray(ids)||ids.length>16)throw Error('Asignación de dedos B'+(i+1)+' debe ser una lista de hasta 16 IDs.');
+    const clean=ids.map(id=>typeof id==='string'?id.trim():'');
+    if(clean.some(id=>!id||id.length>24)||new Set(clean).size!==clean.length)
+     throw Error('Asignación de dedos B'+(i+1)+' contiene IDs vacíos, duplicados o demasiado largos.');
+    return clean;
+   });
+  }
   // Geometría individual de dedos traseros: SOLO cotas introducidas por el operario.
   // No se deriva de la sección X/Y ni se inventa una distribución Z.
   let backgaugeFingers;
@@ -126,7 +141,7 @@
    throw Error('El origen Z de chapa requiere una geometría individual de dedos configurada.');
 
   return {machineId,backgaugeMode,backgaugePositionMode,radius,kFactor,punch:s.punch,die:s.die,backgaugeX,dimensionBasis,dieHeight,tableLeft,tableRight,ramWidth,ramBottomOffset,
-   ...(backgaugeByBend?{backgaugeByBend}:{}),...(backgaugeZByBend?{backgaugeZByBend}:{}),...(backgaugeZReference?{backgaugeZReference}:{}),...(backgaugeModeByBend?{backgaugeModeByBend}:{}),...(backgaugeFingers?{backgaugeFingers,fingerLayoutSource,sheetZOriginMm}:{})};
+   ...(backgaugeByBend?{backgaugeByBend}:{}),...(backgaugeZByBend?{backgaugeZByBend}:{}),...(backgaugeZReference?{backgaugeZReference}:{}),...(backgaugeModeByBend?{backgaugeModeByBend}:{}),...(backgaugeFingerIdsByBend?{backgaugeFingerIdsByBend}:{}),...(backgaugeFingers?{backgaugeFingers,fingerLayoutSource,sheetZOriginMm}:{})};
  }
 
  // Valores orientativos de K para plegado a 90° en acero: tabla tipo DIN 6935
@@ -152,6 +167,7 @@
   const x=override!=null?override:setup.backgaugePositionMode==='wing'?profile.segments[bendId]:setup.backgaugeX;
   const z=setup.backgaugeZByBend?.[bendId-1]??null;
   return {x,z,zReference:z===null?null:setup.backgaugeZReference,
+   fingerIds:setup.backgaugeFingerIdsByBend?.[bendId-1]??null,
    source:override!=null?'por-pliegue':setup.backgaugePositionMode==='wing'?'ala contigua':'general',
    zSource:z===null?'no definido':'por-pliegue'};
  }

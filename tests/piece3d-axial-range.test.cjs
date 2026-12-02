@@ -68,3 +68,24 @@ test('la ayuda de programación explica cuándo se aplica la banda axial al 3D',
  assert.match(editor,/datum coincide con uno de los dos bordes/);
  assert.match(editor,/rango no supera 5000 mm/);
 });
+
+test('un origen de banda Z distinto al datum de chapa no se aplica',()=>{
+ const scene=G.scene(part,0,.5);
+ scene.machineSetup={...scene.machineSetup,sheetZOriginMm:0,
+  sheetAxialRangeZmm:{minMm:100,maxMm:400,sheetZOriginMm:100}};
+ const mesh=M.build(scene,150);
+ assert.equal(mesh.width,150);
+ assert.equal(mesh.axialRangeUsed,false);
+ assert.equal(mesh.axialRangeStatus,'ORIGEN_Z_INCONSISTENTE');
+ assert.match(mesh.widthSource,/no coincide con el origen de chapa/);
+});
+
+test('una banda sin origen Z numérico no se aplica',()=>{
+ const scene=G.scene(part,0,.5);
+ scene.machineSetup={...scene.machineSetup,sheetZOriginMm:0,
+  sheetAxialRangeZmm:{minMm:0,maxMm:300,sheetZOriginMm:null}};
+ const dimensions=M.resolveDimensions(scene,110);
+ assert.equal(dimensions.width,110);
+ assert.equal(dimensions.axialRangeUsed,false);
+ assert.equal(dimensions.axialRangeStatus,'ORIGEN_Z_NO_VALIDO');
+});

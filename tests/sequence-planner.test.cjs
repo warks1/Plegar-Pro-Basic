@@ -179,3 +179,24 @@ test('Secuencia Omega 1,2,4,3 detalla zonas de cada paso usando la misma escena 
  assert.deepEqual(new Set(result.projectedComponents),unique);
  assert.equal(result.cncApproved,false);
 });
+
+test('El cribado de máquina excluye la chapa retirada durante el movimiento X',()=>{
+ const K=require('../fold-kinematics.js');
+ const profile={...omega,sequence:[1,2,4,3],setup:{...omega.setup,
+  backgaugeX:120,backgaugeByBend:[70,95,null,145],
+  dieHeight:60,tableLeft:180,tableRight:180,ramWidth:95,ramBottomOffset:100}};
+ const moving=K.frame(profile,1,.06).scene;
+ assert.equal(moving.sheetPresented,false);
+ const skipped=M.inspect(profile,moving);
+ assert.equal(skipped.evaluated,false);
+ assert.equal(skipped.sheetPresented,false);
+ assert.equal(skipped.possibleTableContact,false);
+ assert.equal(skipped.possibleRamContact,false);
+ assert.deepEqual(skipped.hits,[]);
+ assert.ok(skipped.alerts.some(x=>x.includes('Chapa no presentada')));
+ const scan=M.sweep(profile,1,{intervals:20});
+ assert.ok(scan.nonEvaluatedFrames>=1);
+ assert.equal(scan.evaluatedFrames+scan.nonEvaluatedFrames,scan.frames);
+ assert.equal(scan.physicallyValidated,false);
+ assert.equal(scan.cncApproved,false);
+});

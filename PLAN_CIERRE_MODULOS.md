@@ -19,9 +19,9 @@ Este documento organiza el cierre funcional por los módulos reales que declara 
 
 | Orden | Módulo | Estado | Alcance pendiente principal |
 |---:|---|---|---|
-| 1 | Agenda | EN REVISIÓN | Flujo completo de alta/edición, filtros, solapes, importación/exportación, persistencia y accesibilidad. Corregido el falso conflicto cuando falta operario; comparación de operarios sin distinguir mayúsculas. |
-| 2 | Producción | EN REVISIÓN | Seguimiento conectado a Agenda, cambios de estado, recuperación de errores de almacenamiento y preparación de lotes de útiles. El agrupador no certifica compatibilidad física. |
-| 3 | Curva perfecta | EN REVISIÓN | Validación de parámetros, geometría por golpes, marcas, reproducción, importación/exportación y límites de proceso. Añadida protección CSV frente a fórmulas; CI de esa prueba pendiente de quedar verde. |
+| 1 | Agenda | EN REVISIÓN | Corregidos falsos solapes sin operario, comparación de operarios sin distinguir mayúsculas, recuperación explícita desde copia JSON y generación de ID alternativa sin `crypto.randomUUID`. Prueba Chromium de alta, edición, borrado, solapes, copia y restauración. Pendiente completar accesibilidad y límites de persistencia. |
+| 2 | Producción | EN REVISIÓN | Chromium comprueba lectura compartida de Agenda, filtros, cambios de estado y bloqueo ante datos corruptos. Preparación por lotes agrupada por par exacto punzón/matriz, con validación de IDs y cantidades seguras. No certifica compatibilidad física. |
+| 3 | Curva perfecta | EN REVISIÓN | Protección CSV frente a fórmulas y recuperación explícita desde JSON validado tras fallo de lectura local. Prueba de navegador añadida para restaurar y guardar. Pendiente revisión de la geometría del proceso y límites industriales. |
 | 4 | Proyectos | EN REVISIÓN | Corregido el vínculo del programa actual para guardar también el ancho real del editor. Si la copia local está dañada, se bloquean escrituras y se permite exportar el JSON original recuperable. Pendiente prueba de navegador específica de recuperación y cierre de todos los flujos. |
 | 5 | Planos | PENDIENTE | Biblioteca local, clientes, importación, PDF/DXF, exportación y trazabilidad; no fingir conversión CAD no soportada. |
 | 6 | Programación 2D | PENDIENTE | Edición, medidas, signos, orden, topes, guardado, desarrollo y coherencia de datos. |
@@ -40,9 +40,9 @@ Este documento organiza el cierre funcional por los módulos reales que declara 
 
 ## Cambios realizados en esta tanda
 
-- Agenda: `agenda-core.js` evita declarar conflictos entre trabajos sin operario asignado. Los nombres de operario se comparan sin distinguir mayúsculas/minúsculas. Prueba añadida en `tests/workshop-core.test.cjs`.
-- Producción: `tooling-optimizer.js` rechaza tiempos medidos negativos, infinitos o no numéricos en lugar de presentarlos como «no configurados». Prueba añadida en `tests/tooling-optimizer.test.cjs`.
-- Curva perfecta: `curve-core.js` neutraliza valores de texto que podrían ejecutarse como fórmulas al abrir CSV; mantiene las cadenas numéricas negativas como números. Prueba en `tests/workshop-core.test.cjs`.
+- Agenda: `agenda-core.js` evita declarar conflictos entre trabajos sin operario asignado. Los nombres de operario se comparan sin distinguir mayúsculas/minúsculas. La UI permite restaurar una copia JSON validada si la lectura local falló y genera IDs incluso sin `crypto.randomUUID`. Pruebas en `tests/workshop-core.test.cjs` y `tests/agenda-production-browser.py`.
+- Producción: `tooling-optimizer.js` rechaza tiempos medidos negativos, infinitos o no numéricos, IDs duplicados y cantidades que exceden el entero seguro. Pruebas en `tests/tooling-optimizer.test.cjs` y `tests/agenda-production-browser.py`.
+- Curva perfecta: `curve-core.js` neutraliza valores de texto que podrían ejecutarse como fórmulas al abrir CSV; mantiene las cadenas numéricas negativas como números. La UI permite recuperar desde JSON validado. Pruebas en `tests/workshop-core.test.cjs` y `tests/calculator-navigation-browser.py`.
 - Proyectos: la vinculación del programa actual pasa por `linkProjectPlan`, valida geometría y ancho, y persiste ambos. Los datos locales dañados ya no se sobrescriben silenciosamente: el módulo ofrece exportar la cadena original recuperable y bloquea altas/vínculos mientras exista el problema. Pruebas estáticas en `tests/project-recovery-errors.test.cjs`.
 
 ## Pendiente de verificación al registrar esta revisión

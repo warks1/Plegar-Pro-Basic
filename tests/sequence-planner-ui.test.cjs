@@ -33,3 +33,16 @@ test('La vista 2D identifica Z como dato nominal del tope y conserva su referenc
  assert.match(view,/nominal/);
  assert.match(view,/m\.stop\.zReference/);
 });
+
+
+test('El editor permite introducir X y Z nominales por pliegue y exige referencia de Z',()=>{
+ const editor=fs.readFileSync(require.resolve('../editor2d.js'),'utf8');
+ assert.match(editor,/data-ed-bend-gauge=/);
+ assert.match(editor,/data-ed-bend-gauge-z=/);
+ assert.match(editor,/ed-backgauge-z-reference/);
+ assert.match(editor,/Tope Z B/);
+ assert.match(editor,/d\.setup\.backgaugeZByBend\[i\]=z/);
+ assert.match(editor,/d\.setup\.backgaugeZReference=value\|\|null/);
+ assert.match(editor,/d\.setup\.backgaugeZByBend\.push\(null\)/);
+ assert.match(editor,/d\.setup\.backgaugeZByBend\.pop\(\)/);
+});

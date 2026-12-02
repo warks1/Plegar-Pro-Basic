@@ -59,3 +59,37 @@ test('Hoja de trabajo y CSV emplean X del pliegue B, no el X del paso',()=>{
  const reversed=Work.build({...p,sequence:[4,1,3,2]},{width:140});
  assert.deepEqual(reversed.rows.map(r=>r.backgaugeX),[145,70,120,95]);
 });
+
+test('tiempo de producción permanece desconocido si no hay datos medidos',()=>{
+ const sample=Samples.get('perfil-omega');
+ const w=Work.build(sample.profile,{width:250});
+ assert.equal(w.productionTime.status,'NO_CONFIGURADO');
+ assert.equal(w.productionTime.evaluated,false);
+ assert.equal(w.productionTime.perPieceSeconds,null);
+ assert.match(Work.html(w),/Tiempo de producción: NO CONFIGURADO/);
+ assert.match(Work.csv(w),/NO CONFIGURADO/);
+});
+test('tiempo de producción usa tiempos medidos y separa ciclo, cambios y preparación de lote',()=>{
+ const sample=Samples.get('perfil-omega');
+ const model={cycleSecondsPerBend:2.5,handlingSecondsPerBend:4,toolChangeSeconds:30,
+  toolChangesPerBatch:2,setupSecondsPerBatch:120,quantity:10};
+ const w=Work.build({...sample.profile,productionTimeModel:model},{width:250});
+ assert.equal(w.productionTime.evaluated,true);
+ assert.equal(w.productionTime.formingPerPieceSeconds,26);
+ assert.equal(w.productionTime.toolChangeBatchSeconds,600);
+ assert.equal(w.productionTime.setupBatchSeconds,120);
+ assert.equal(w.productionTime.batchSeconds,980);
+ assert.equal(w.productionTime.perPieceSeconds,98);
+ assert.match(Work.html(w),/Tiempo estimado por pieza/);
+ const csv=Work.csv(w);
+ assert.match(csv,/Tiempo por pieza \(s\)/);
+ assert.match(csv,/'?98'?/);
+});
+test('tiempo de producción rechaza parámetros negativos, fraccionarios o incompletos',()=>{
+ const base={cycleSecondsPerBend:2,handlingSecondsPerBend:3,toolChangeSeconds:10,
+  toolChangesPerBatch:1,setupSecondsPerBatch:0,quantity:5};
+ assert.equal(Work.estimateProductionTime({...base,cycleSecondsPerBend:-1},4).evaluated,false);
+ assert.equal(Work.estimateProductionTime({...base,toolChangesPerBatch:1.5},4).evaluated,false);
+ assert.equal(Work.estimateProductionTime({...base,quantity:0},4).evaluated,false);
+ assert.equal(Work.estimateProductionTime({...base,toolChangeSeconds:null},4).evaluated,false);
+});

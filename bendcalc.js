@@ -69,8 +69,34 @@
     return mode;
    });
   }
+  // Geometría individual de dedos traseros: SOLO cotas introducidas por el operario.
+  // No se deriva de la sección X/Y ni se inventa una distribución Z.
+  let backgaugeFingers;
+  if(s.backgaugeFingers!=null){
+   if(!Array.isArray(s.backgaugeFingers)||s.backgaugeFingers.length<1||s.backgaugeFingers.length>16)
+    throw Error('Configura entre 1 y 16 dedos individuales, o deja la geometría sin definir.');
+   const ids=new Set();
+   backgaugeFingers=s.backgaugeFingers.map((finger,i)=>{
+    if(!finger||typeof finger!=='object'||Array.isArray(finger))throw Error('Geometría del dedo '+(i+1)+' incorrecta.');
+    const id=typeof finger.id==='string'?finger.id.trim():'';
+    if(!id||id.length>24||ids.has(id))throw Error('Identificador del dedo '+(i+1)+' vacío, duplicado o demasiado largo.');
+    ids.add(id);
+    const measure=(key,min,max,required=true)=>{
+     const raw=finger[key],value=raw==null||raw===''?null:Number(raw);
+     if(value===null&&!required)return null;
+     if(value===null||!Number.isFinite(value)||value<min||value>max)
+      throw Error('Dedo '+id+': '+key+' debe estar entre '+min+' y '+max+' mm.');
+     return value;
+    };
+    return {id,zMm:measure('zMm',-10000,10000),widthZmm:measure('widthZmm',1,500),
+     depthXmm:measure('depthXmm',1,500),retractTravelMm:measure('retractTravelMm',0,500,false)};
+   });
+  }
+  const fingerLayoutSource=s.fingerLayoutSource==null?null:String(s.fingerLayoutSource).trim()||null;
+  if(backgaugeFingers&&!fingerLayoutSource)
+   throw Error('Indica el origen de las medidas de los dedos (por ejemplo, medición manual).');
   return {machineId,backgaugeMode,backgaugePositionMode,radius,kFactor,punch:s.punch,die:s.die,backgaugeX,dimensionBasis,dieHeight,tableLeft,tableRight,ramWidth,ramBottomOffset,
-   ...(backgaugeByBend?{backgaugeByBend}:{}),...(backgaugeModeByBend?{backgaugeModeByBend}:{})};
+   ...(backgaugeByBend?{backgaugeByBend}:{}),...(backgaugeModeByBend?{backgaugeModeByBend}:{}),...(backgaugeFingers?{backgaugeFingers,fingerLayoutSource}:{})};
  }
 
  // Valores orientativos de K para plegado a 90° en acero: tabla tipo DIN 6935

@@ -24,7 +24,8 @@
  function gaugeOutline(values,stopNumber=1){
   const [l1,l2,l3,l4]=values;
   const outer=Math.max(1,Number(l1)||0,Number(l2)||0);
-  const shoulder=Math.max(0,Math.min(outer,Number(l1)||0));
+  // L1 es la longitud del cuerpo trasero; el saliente frontal es L2-L1.
+  const shoulder=outer-Math.min(outer,Math.max(0,Number(l1)||0));
   const height=Math.max(1,Number(l3)||0,Number(l4)||0);
   const stepDepth=Math.max(0,Math.min(height,Number(l3)||0));
   return [{x:0,y:-height},{x:outer,y:-height},{x:outer,y:0},
@@ -77,15 +78,16 @@
   // Datum X: la cara que detiene el canto coincide con m.stop.x.
   // Datum Y: Stop centra la cara en la fibra; Support deja la repisa
   // medio espesor por debajo de la fibra (Y crece hacia abajo).
+  const gaugeTargetY=m.stop.y+(stopNumber===2?(m.thickness||2)/2:0);
+  // El perfil de referencia se expresa con Y positivo hacia arriba;
+  // esta vista usa Y descendente: invertir Y una sola vez al montarlo.
   const gaugeOrigin={x:m.stop.x-feature.point.x,
-   y:m.stop.y+(stopNumber===2?(m.thickness||2)/2:0)-feature.point.y};
-  const finger=localGauge.map(p=>({x:p.x+gaugeOrigin.x,y:p.y+gaugeOrigin.y}));
+   y:gaugeTargetY+feature.point.y};
+  const toWorld=p=>({x:p.x+gaugeOrigin.x,y:gaugeOrigin.y-p.y});
+  const finger=localGauge.map(toWorld);
   const fingerContact={...feature,
-   point:{x:feature.point.x+gaugeOrigin.x,y:feature.point.y+gaugeOrigin.y},
-   from:{x:feature.from.x+gaugeOrigin.x,y:feature.from.y+gaugeOrigin.y},
-   to:{x:feature.to.x+gaugeOrigin.x,y:feature.to.y+gaugeOrigin.y},
-   frontFace:{from:{x:feature.frontFace.from.x+gaugeOrigin.x,y:feature.frontFace.from.y+gaugeOrigin.y},
-    to:{x:feature.frontFace.to.x+gaugeOrigin.x,y:feature.frontFace.to.y+gaugeOrigin.y}}};
+   point:toWorld(feature.point),from:toWorld(feature.from),to:toWorld(feature.to),
+   frontFace:{from:toWorld(feature.frontFace.from),to:toWorld(feature.frontFace.to)}};
   // Vista de trabajo recortada; el cribado utiliza los contornos completos.
   const ramDisplay=ram.map(q=>({...q,y:Math.max(q.y,bottom-240)}));
   const tableDisplay=table.map(q=>({...q,y:Math.min(q.y,dieBottom+160)}));

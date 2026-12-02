@@ -258,3 +258,30 @@ test('Una pieza sin alertas geométricas tampoco se recomienda si la pose físic
  assert.equal(result.best.status,'TRANSFERENCIA FÍSICA NO EVALUADA · NO APLICABLE');
  assert.equal(result.recommended,null);
 });
+
+test('Preferencias de secuencia sólo ordenan alternativas y nunca eliminan alertas duras',()=>{
+ const source={...omega,sequence:[3,2,1,4],angles:[90,90,-90,90]};
+ const manual=P.suggest(source,{preference:'manual'});
+ assert.deepEqual(manual.current.sequence,[3,2,1,4]);
+ assert.deepEqual(manual.best.sequence,[3,2,1,4]);
+ assert.equal(manual.recommended,null);
+ assert.equal(manual.searched,0);
+ assert.equal(manual.physicallyValidated,undefined);
+ assert.equal(manual.current.physicallyValidated,false);
+ const center=P.suggest(source,{preference:'center-first'});
+ assert.equal(center.preference,'center-first');
+ assert.ok(center.alternatives.length>0);
+ assert.ok(center.alternatives.every(x=>x.riskCount>=0));
+ assert.equal(center.recommended?.physicallyValidated??false,false);
+ const defer=P.suggest(source,{preference:'defer-negative'});
+ assert.equal(defer.preference,'defer-negative');
+ assert.ok(defer.alternatives.length>0);
+ assert.throws(()=>P.suggest(source,{preference:'inventada'}),/Preferencia/);
+});
+test('La preferencia central favorece el centro y aplazar negativos sólo es una heurística',()=>{
+ const profile={angles:[90,90,-90,90],sequence:[1,2,3,4]};
+ assert.equal(P.preferencePenalty(profile,[2,3,1,4],'center-first'),6);
+ assert.equal(P.preferencePenalty(profile,[1,2,3,4],'defer-negative'),2);
+ assert.equal(P.preferencePenalty(profile,[1,2,3,4],'balanced'),0);
+ assert.equal(P.preferencePenalty(profile,[1,2,3,4],'manual'),0);
+});

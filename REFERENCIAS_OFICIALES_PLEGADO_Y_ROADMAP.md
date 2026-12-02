@@ -240,3 +240,12 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 - La asignación múltiple se presenta ahora como casillas táctiles independientes por dedo, en lugar de un selector múltiple nativo. Esto facilita marcar varios dedos en pantallas táctiles y conserva la selección individual por B. La interacción no cambia el alcance físico del diagnóstico.
 
 - La integridad de asignación detecta también IDs duplicados, vacíos o inválidos en escenas importadas que eviten la validación normal del editor. La auditoría muestra esos casos como `ASIGNACIÓN INCONSISTENTE`; no los convierte en una colisión física.
+
+
+### Cribado de coincidencia axial nominal por dedo — 02/12/2026
+
+- `interference2d.js` incorpora `assessFingerAxialOverlap()`. Solo trabaja si la pieza aporta `sheetAxialRangeZmm: { minMm, maxMm, reference }` y coincide exactamente con `machineSetup.sheetZOriginMm`, además de existir `zMm` y `widthZmm` positivos en cada dedo asignado.
+- Para cada dedo calcula su intervalo axial nominal `[zMm - widthZmm/2, zMm + widthZmm/2]` y la longitud de intersección con el intervalo declarado de chapa. Si falta una cota, hay IDs erróneos o los datums difieren, deja la evaluación pendiente.
+- `sequence-guidance.js` diferencia dedos con intervalos coincidentes y sin coincidencia axial. La coincidencia es exclusivamente un cribado de intervalos 1D; no acredita contacto superficial, apoyo estable, reparto de carga, rigidez, capacidad admisible, posición X, trayectoria ni ausencia de colisiones.
+- `tests/sequence-planner.test.cjs` cubre datum incompatible, solapamiento, ausencia de solapamiento y geometría incompleta. `tests/sequence-guidance.test.cjs` comprueba que la UI no presente la coincidencia como apoyo físico.
+- Esta entrada es una mejora interna del proyecto, no una función atribuida como idéntica a un fabricante. El flujo profesional de preparación/posicionamiento se inspira en la documentación oficial ya referenciada de Cybelec VisiTouch MX, TRUMPF TecZone Bend, LVD CADMAN-B y Bystronic BySoft CAM.

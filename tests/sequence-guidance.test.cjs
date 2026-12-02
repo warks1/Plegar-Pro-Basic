@@ -63,7 +63,7 @@ test('La ayuda contextual informa dedos asignados sin declarar apoyo',()=>{
 
 
 test('La guía alerta de dedos asignados que no figuran en la geometría',()=>{
- const rows=H.forBackgaugeAssessment({individualFingerLayout:{configured:true,assignedFingerIds:['F9'],assignmentIntegrity:{complete:false,unknownFingerIds:['F9'],reason:'El dedo F9 no existe.'}},retractionAssessment:{evaluated:false},z:{evaluated:false}});
+ const rows=H.forBackgaugeAssessment({individualFingerLayout:{configured:true,assignedFingerIds:['F9'],assignmentIntegrity:{configured:true,complete:false,unknownFingerIds:['F9'],duplicateFingerIds:[],invalidFingerIds:[],reason:'El dedo F9 no existe.'}},retractionAssessment:{evaluated:false},z:{evaluated:false}});
  const warning=rows.find(x=>x.level==='ASIGNACIÓN INCONSISTENTE');
  assert.ok(warning);
  assert.match(warning.title,/F9/);

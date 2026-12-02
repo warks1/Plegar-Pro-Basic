@@ -6,8 +6,32 @@
  'use strict';
  const rad=d=>d*Math.PI/180;
  const Offset=typeof module==='object'&&module.exports?require('./sheet-offset.js'):window.PlegarSheetOffset;
+ function resolveDimensions(scene,requestedWidth=100){
+  if(!Number.isFinite(requestedWidth)||requestedWidth<=0||requestedWidth>5000)
+   throw new Error('Ancho ilustrativo inválido (0–5000 mm).');
+  const setup=scene?.machineSetup||{},range=setup.sheetAxialRangeZmm;
+  const origin=Number.isFinite(setup.sheetZOriginMm)?setup.sheetZOriginMm:0;
+  if(range&&Number.isFinite(range.minMm)&&Number.isFinite(range.maxMm)&&range.maxMm>range.minMm){
+   const minMm=range.minMm,maxMm=range.maxMm,rangeOrigin=range.sheetZOriginMm;
+   const atMin=Math.abs(rangeOrigin-minMm)<=1e-6,atMax=Math.abs(rangeOrigin-maxMm)<=1e-6;
+   if(atMin||atMax){
+    return {width:maxMm-minMm,zStartMm:rangeOrigin,zEndMm:atMin?maxMm:minMm,
+     zMinMm:minMm,zMaxMm:maxMm,zOriginMm:rangeOrigin,zDirection:atMin?1:-1,
+     widthSource:'medición axial Z introducida',axialRangeUsed:true,axialRangeStatus:'DATUM_EN_BORDE'};
+   }
+   return {width:requestedWidth,zStartMm:origin,zEndMm:origin+requestedWidth,
+    zMinMm:Math.min(origin,origin+requestedWidth),zMaxMm:Math.max(origin,origin+requestedWidth),
+    zOriginMm:origin,zDirection:1,widthSource:'ancho de proyecto; banda Z no aplicada',
+    axialRangeUsed:false,axialRangeStatus:'DATUM_NO_COINCIDE_CON_BORDE'};
+  }
+  return {width:requestedWidth,zStartMm:origin,zEndMm:origin+requestedWidth,
+   zMinMm:Math.min(origin,origin+requestedWidth),zMaxMm:Math.max(origin,origin+requestedWidth),
+   zOriginMm:origin,zDirection:1,widthSource:'ancho de proyecto (sin banda axial medida)',
+   axialRangeUsed:false,axialRangeStatus:range?'RANGO_Z_NO_VALIDO':'SIN_RANGO_Z'};
+ }
  function build(scene,width=100){
-  if(!Number.isFinite(width)||width<=0||width>5000)throw new Error('Ancho ilustrativo inválido (0–5000 mm).');
+  const dimensions=resolveDimensions(scene,width);
+  width=dimensions.width;
   const contour=scene.assembly?.contour,t=scene.thickness;
   if(!Array.isArray(contour)||contour.length<2||!Number.isFinite(t)||t<=0)throw new Error('Perfil geométrico 2D requerido.');
   // Track original contour stations, otherwise coincident arc samples at zero
@@ -28,11 +52,11 @@
   const vertices=[],offsets=Offset.normals(points,t);
   // El borde inicial de chapa se sitúa en coordenadas Z de máquina cuando el
   // operario ha introducido su origen. Sin ese dato se conserva el origen 0.
-  const zOrigin=Number.isFinite(scene.machineSetup?.sheetZOriginMm)?scene.machineSetup.sheetZOriginMm:0;
+  const zOrigin=dimensions.zStartMm,zEnd=dimensions.zEndMm;
   for(let i=0;i<points.length;i++){
    const {x:nx,y:ny}=offsets[i],p=points[i];
    vertices.push({x:p.x+nx,y:p.y+ny,z:zOrigin},{x:p.x-nx,y:p.y-ny,z:zOrigin},
-    {x:p.x+nx,y:p.y+ny,z:zOrigin+width},{x:p.x-nx,y:p.y-ny,z:zOrigin+width});
+    {x:p.x+nx,y:p.y+ny,z:zEnd},{x:p.x-nx,y:p.y-ny,z:zEnd});
   }
   const faces=[];
   for(let i=0;i<points.length-1;i++){
@@ -41,7 +65,13 @@
               {ids:[a,a+1,b+1,b],kind:'edge',status}, {ids:[a+2,b+2,b+3,a+3],kind:'edge',status});
   }
   faces.push({ids:[0,2,3,1],kind:'edge'},{ids:[vertices.length-4,vertices.length-3,vertices.length-1,vertices.length-2],kind:'edge'});
-  return {vertices,faces,segmentStatuses,stations:points.length,width,thickness:t,zOriginMm:zOrigin,source:'Hipótesis geométrica con ancho de demostración: no representa el programa CNC.'};
+  return {vertices,faces,segmentStatuses,stations:points.length,width,thickness:t,
+   zOriginMm:zOrigin,zEndMm:zEnd,zMinMm:dimensions.zMinMm,zMaxMm:dimensions.zMaxMm,
+   zDirection:dimensions.zDirection,widthSource:dimensions.widthSource,
+   axialRangeUsed:dimensions.axialRangeUsed,axialRangeStatus:dimensions.axialRangeStatus,
+   source:dimensions.axialRangeUsed?
+    'Perfil 2D idealizado extruido con banda axial Z introducida; no es CAD verificado ni programa CNC.':
+    'Perfil 2D idealizado extruido con ancho de proyecto; no es una medida axial de máquina ni programa CNC.'};
  }
  function bounds(mesh,yaw=38,elevation=24){
   if(!mesh?.vertices?.length||![yaw,elevation].every(Number.isFinite))throw new Error('Límites 3D inválidos.');
@@ -66,5 +96,5 @@
   // could paint it over the workpiece when the view is rotated.
   return {vertices,faces:[...rearGauge,...visibleBodies],fit};
  }
- return {build,project,bounds};
+ return {build,project,bounds,resolveDimensions};
 });

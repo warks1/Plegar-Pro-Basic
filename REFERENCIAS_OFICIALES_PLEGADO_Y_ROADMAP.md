@@ -69,7 +69,7 @@ Este documento recoge funciones publicadas por los fabricantes como referencia f
 
 ### Avance posterior · configuración de dedos individuales V85
 
-- Se incorpora en el esquema de programa `backgaugeFingers` para registrar entre 1 y 16 dedos con identificador, centro Z, anchura axial, fondo X y recorrido máximo de retracción (opcional). También exige medir el origen Z del borde de la chapa respecto al origen de máquina.
+- Se incorpora en el esquema de programa `backgaugeFingers` para registrar entre 1 y 16 dedos con identificador, centro Z, anchura axial, fondo X, centro X opcional y recorrido máximo de retracción (opcional). También exige medir el origen Z del borde de la chapa respecto al origen de máquina.
 - Cada conjunto requiere indicar el origen de sus medidas. Se rechazan IDs duplicados, cotas obligatorias ausentes y valores fuera de rango.
 - La ficha de la TRUMPF V85 incorpora un editor para añadir/guardar/quitar dedos medidos y conservarlos en el programa activo. La malla 3D posiciona la chapa con el origen Z introducido y representa cada dedo como un prisma separado. Punzón, matriz y alas previas comparten ese sistema Z; el cribado discreto 3D identifica el dedo de cada par de proximidad.
 - El diagnóstico distingue ahora entre dedos configurados y apoyo Z evaluado. Aunque se introduzcan las medidas, el contacto real, la huella de apoyo y la retracción necesaria siguen **sin evaluar** mientras no exista anchura/contorno axial de la pieza y su pose/volumen barrido 3D.

@@ -17,6 +17,36 @@
    'L3/L5/L6/L8/L10 de trancha se conservan; detalle de rebajes de amarre pendiente de plano legible.',
    'Anchura Z de dedos y geometría de bastidor/garganta no aportadas.'],verified:false});
  const rect=(l,t,r,b)=>[{x:l,y:t},{x:r,y:t},{x:r,y:b},{x:l,y:b}];
+ // Perfil paramétrico del dedo V85: la chapa llega desde X− y el cuerpo
+ // del tope queda detrás, hacia X+. Stop y Support comparten orientación,
+ // pero NO la cara de contacto: Stop detiene en pared frontal; Support
+ // apoya bajo la chapa en una repisa y detiene en su contrahuella.
+ function gaugeOutline(values,stopNumber=1){
+  const [l1,l2,l3,l4]=values;
+  const outer=Math.max(1,Number(l1)||0,Number(l2)||0);
+  const shoulder=Math.max(0,Math.min(outer,Number(l1)||0));
+  const height=Math.max(1,Number(l3)||0,Number(l4)||0);
+  const stepDepth=Math.max(0,Math.min(height,Number(l3)||0));
+  return [{x:0,y:-height},{x:outer,y:-height},{x:outer,y:0},
+   {x:shoulder,y:0},{x:shoulder,y:-stepDepth},{x:0,y:-stepDepth}];
+ }
+ function gaugeContactFeature(values,stopNumber=1){
+  const outline=gaugeOutline(values,stopNumber);
+  const height=-Math.min(...outline.map(p=>p.y));
+  const outer=Math.max(...outline.map(p=>p.x));
+  const shoulder=outline[4].x,stepDepth=-outline[4].y;
+  if(Number(stopNumber)===2){
+   const from={x:0,y:-stepDepth},to={x:shoulder,y:-stepDepth};
+   const frontFace={from:{x:shoulder,y:-stepDepth},to:{x:shoulder,y:0}};
+   return {kind:'support-step',surface:'horizontal-shelf',from,to,frontFace,
+    point:{x:shoulder,y:-stepDepth},usable:height>stepDepth&&shoulder>0&&shoulder<outer,
+    verified:false};
+  }
+  const from={x:0,y:-height},to={x:0,y:-stepDepth};
+  return {kind:'stop-face',surface:'vertical-front',from,to,
+   frontFace:{from,to},point:{x:0,y:(from.y+to.y)/2},
+   usable:height>stepDepth,verified:false};
+ }
  function selected(setup){return setup?.machineId===id;}
  function setup(input={}){return {...input,machineId:input.machineId||id};}
  function geometry(m){
@@ -40,13 +70,27 @@
    {x:-t.L6/2,y:dieBottom},{x:t.L6/2,y:dieBottom},{x:t.L6/2,y:tableTop},
    {x:t.L4,y:tableTop},{x:t.L4,y:step},{x:t.L5/2,y:step},
    {x:t.L5/2,y:base},{x:-t.L5/2,y:base},{x:-t.L5/2,y:step},{x:-t.L3,y:step}];
-  const s=cfg.backgaugeMode==='support'?data.support:data.stop,x=m.stop.x,by=m.stop.y+(m.thickness||2)/2+2;
-  const finger=[{x:x-s.L6,y:by},{x:x-s.L6,y:by-2},{x,y:by-2},{x,y:by-s.L4+s.L5},{x:x+s.L5,y:by-s.L4},
-   {x:x+s.L1,y:by-s.L4},{x:x+s.L1,y:by-s.L3},{x:x+s.L2,y:by-s.L3},{x:x+s.L2,y:by}];
+  const stopNumber=cfg.backgaugeMode==='support'?2:1;
+  const s=stopNumber===2?data.support:data.stop;
+  const localGauge=gaugeOutline(Object.values(s),stopNumber);
+  const feature=gaugeContactFeature(Object.values(s),stopNumber);
+  // Datum X: la cara que detiene el canto coincide con m.stop.x.
+  // Datum Y: Stop centra la cara en la fibra; Support deja la repisa
+  // medio espesor por debajo de la fibra (Y crece hacia abajo).
+  const gaugeOrigin={x:m.stop.x-feature.point.x,
+   y:m.stop.y+(stopNumber===2?(m.thickness||2)/2:0)-feature.point.y};
+  const finger=localGauge.map(p=>({x:p.x+gaugeOrigin.x,y:p.y+gaugeOrigin.y}));
+  const fingerContact={...feature,
+   point:{x:feature.point.x+gaugeOrigin.x,y:feature.point.y+gaugeOrigin.y},
+   from:{x:feature.from.x+gaugeOrigin.x,y:feature.from.y+gaugeOrigin.y},
+   to:{x:feature.to.x+gaugeOrigin.x,y:feature.to.y+gaugeOrigin.y},
+   frontFace:{from:{x:feature.frontFace.from.x+gaugeOrigin.x,y:feature.frontFace.from.y+gaugeOrigin.y},
+    to:{x:feature.frontFace.to.x+gaugeOrigin.x,y:feature.frontFace.to.y+gaugeOrigin.y}}};
   // Vista de trabajo recortada; el cribado utiliza los contornos completos.
   const ramDisplay=ram.map(q=>({...q,y:Math.max(q.y,bottom-240)}));
   const tableDisplay=table.map(q=>({...q,y:Math.min(q.y,dieBottom+160)}));
-  return {ram,table,finger,upperHolder,ramDisplay,tableDisplay,bottom,offset,
+  return {ram,table,finger,fingerContact,fingerOrigin:gaugeOrigin,
+   fingerMode:stopNumber===2?'support':'stop',upperHolder,ramDisplay,tableDisplay,bottom,offset,
    z0:0,z1:data.width,mountingAssumed:!Number.isFinite(cfg.ramBottomOffset),
    punchHeightAssumed:!Number.isFinite(m.punchHeight),
    contourVerified:false,dimensionsSource:data.source};

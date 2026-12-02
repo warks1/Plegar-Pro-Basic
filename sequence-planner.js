@@ -7,15 +7,17 @@
   typeof module==='object'&&module.exports?require('./bendcalc.js'):root.PlegarBendCalc,
   typeof module==='object'&&module.exports?require('./forming2d.js'):root.PlegarFormingGeometry,
   typeof module==='object'&&module.exports?require('./machine-clearance.js'):root.PlegarMachineClearance,
-  typeof module==='object'&&module.exports?require('./machine-section2d.js'):root.PlegarMachineSection2D);
+  typeof module==='object'&&module.exports?require('./machine-section2d.js'):root.PlegarMachineSection2D,
+  typeof module==='object'&&module.exports?require('./fold-kinematics.js'):root.PlegarFoldKinematics);
  if(typeof module==='object'&&module.exports)module.exports=api;else root.PlegarSequencePlanner=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(G,C,F,Clearance,Section){
+})(typeof globalThis!=='undefined'?globalThis:this,function(G,C,F,Clearance,Section,Kinematics){
  'use strict';
  function hasOmega(profile){return Clearance.omegaPocket(profile)!==null;}
  function step(profile,chosen,id){
   const n=profile.angles.length,sequence=[...chosen,id,...Array.from({length:n},(_,i)=>i+1).filter(v=>v!==id&&!chosen.includes(v))];
   const candidate={...profile,sequence},idx=chosen.length;
   const scene=F.scene(candidate,idx,1),scan=Clearance.sweep(candidate,idx,{intervals:n<=6?4:2});
+  const transferAssessment=Kinematics.frame(candidate,idx,1).sheetTransferAssessment;
   const die=C.DIES.find(d=>d.id===candidate.setup.die),angle=Math.abs(candidate.angles[id-1]),interior=180-angle;
   const left=candidate.segments[id-1],right=candidate.segments[id],v=die.opening;
   const issues=[],riskCodes=[];
@@ -40,10 +42,10 @@
   }
   // Prefiere estados que todavía permiten acceder a las líneas centrales.
   if(chosen.length===0&&n>2)cost+=Math.abs(id-(n+1)/2)*.2;
-  return {bend:id,score:cost,issues,riskCodes,possibleCollision:riskCodes.length>0,scan};
+  return {bend:id,score:cost,issues,riskCodes,possibleCollision:riskCodes.length>0,scan,transferAssessment};
  }
  function evaluate(profile,sequence){
-  let score=0;const rows=[],issues=[],riskCodes=[],unknown=new Set(),projected=new Set();
+  let score=0;const rows=[],issues=[],riskCodes=[],unknown=new Set(),projected=new Set();let unresolvedPhysicalOperations=0;
   for(let i=0;i<sequence.length;i++){
    const r=step(profile,sequence.slice(0,i),sequence[i]);
    score+=r.score;
@@ -56,7 +58,10 @@
    const componentProximities=audit.hits.filter(hit=>!hit.expectedContact).map(hit=>hit.component);
    const toolContacts=audit.hits.filter(hit=>hit.expectedContact).map(hit=>hit.component);
    componentProximities.forEach(x=>projected.add(x));
+   const transfer=r.transferAssessment;
+   if(!transfer?.evaluated)unresolvedPhysicalOperations++;
    rows.push({position:i+1,bend:r.bend,score:r.score,issues:r.issues,riskCodes:r.riskCodes,
+    transferAssessment:transfer,physicalTransferEvaluated:transfer?.evaluated===true,
     possibleCollision:r.possibleCollision||componentProximities.length>0,
     componentProximities,toolContacts,projectedGeometryVerified:false,
     tableGap:r.scan.tableGap,possibleRamContact:r.scan.possibleRamContact,
@@ -69,9 +74,10 @@
   const missingDimensions=[...unknown];
   return {sequence:[...sequence],score:Math.round(score*100)/100,rows,issues,
    projectedComponents:[...projected],projectedGeometryVerified:false,
-   riskCodes,riskCount:rows.reduce((n,r)=>n+r.riskCodes.length,0),missingDimensions,
+   riskCodes,riskCount:rows.reduce((n,r)=>n+r.riskCodes.length,0),missingDimensions,unresolvedPhysicalOperations,
    status:riskCodes.length?'POSIBLES INTERFERENCIAS · REVISAR':
-    missingDimensions.length?'MÁQUINA INCOMPLETA · NO APLICABLE':'CRIBADO NOMINAL · NO VERIFICADO',
+    missingDimensions.length?'MÁQUINA INCOMPLETA · NO APLICABLE':
+    unresolvedPhysicalOperations?'TRANSFERENCIA FÍSICA NO EVALUADA · NO APLICABLE':'CRIBADO NOMINAL · NO VERIFICADO',
    physicallyValidated:false,cncApproved:false};
  }
  function suggest(source,{beamWidth=18,limit=4}={}){
@@ -101,9 +107,10 @@
   // La detección de proximidad en secciones nominales puede ser conservadora,
   // pero nunca se debe presentar como ausencia de choque al aplicar un orden.
   const recommended=alternatives.find(candidate=>candidate.riskCount===0&&
-   candidate.missingDimensions.length===0&&candidate.projectedComponents.length===0)||null;
+   candidate.missingDimensions.length===0&&candidate.projectedComponents.length===0&&
+   candidate.unresolvedPhysicalOperations===0)||null;
   return {current,best:alternatives[0]||null,preferredOmega,recommended,alternatives,searched,
-   note:'Órdenes candidatos por cribado discreto y zonas modeladas de la sección 2D. El bloqueo automático también contempla posibles cruces proyectados con amarres, mesa y topes, sin interpretarlos como colisiones físicas confirmadas. Faltan CAD de útiles y máquina, volteos, topes calibrados y barridos continuos. NINGÚN orden está validado para CNC.'};
+   note:'Órdenes candidatos por cribado discreto y zonas modeladas de la sección 2D. El bloqueo automático contempla cruces proyectados, cotas desconocidas y operaciones de transferencia/volteo cuya trayectoria física no se ha evaluado. Un candidato sin alerta de colisión tampoco queda recomendado mientras la recolocación de chapa no esté verificada. Faltan CAD de útiles y máquina, topes calibrados y barridos continuos. NINGÚN orden está validado para CNC.'};
  }
  return {step,evaluate,suggest};
 });

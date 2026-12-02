@@ -34,18 +34,28 @@
  function fingerLayout(model){
   const fingers=model.machineSetup?.backgaugeFingers;
   const configured=Array.isArray(fingers)&&fingers.length>0;
+  const measurements=configured?fingers.map(f=>{
+   const missing=[];
+   for(const key of ['zMm','widthZmm','depthXmm'])if(!Number.isFinite(f[key]))missing.push(key);
+   if(!Number.isFinite(f.xCenterMm))missing.push('xCenterMm');
+   if(!Number.isFinite(f.retractTravelMm))missing.push('retractTravelMm');
+   return {id:f.id,measured:{zMm:Number.isFinite(f.zMm),widthZmm:Number.isFinite(f.widthZmm),
+    depthXmm:Number.isFinite(f.depthXmm),xCenterMm:Number.isFinite(f.xCenterMm),
+    retractTravelMm:Number.isFinite(f.retractTravelMm)},missing};
+  }):[];
+  const complete=measurements.filter(f=>f.missing.length===0).length;
   return {evaluated:false,configured,count:configured?fingers.length:null,
    positionsZmm:configured?fingers.map(f=>f.zMm):null,
    fingers:configured?fingers.map(f=>({...f})):null,
+   measurementReadiness:measurements,fullyMeasuredCount:complete,
+   incompleteFingerIds:measurements.filter(f=>f.missing.length).map(f=>f.id),
    xDatumEvaluatedCount:configured?fingers.filter(f=>Number.isFinite(f.xCenterMm)).length:0,
    xDatumMissingIds:configured?fingers.filter(f=>!Number.isFinite(f.xCenterMm)).map(f=>f.id):[],
    source:configured?(model.machineSetup.fingerLayoutSource||null):null,
    sheetZOriginMm:configured?(model.machineSetup.sheetZOriginMm??null):null,
    zEvaluated:false,
    reason:configured?
-    (fingers.every(f=>Number.isFinite(f.xCenterMm))?
-     'Centro X y profundidad registrados para todos los dedos; aún falta la anchura/contorno axial de la pieza y su pose 3D para comprobar el apoyo real.':
-     'Falta Centro X medido en uno o más dedos; los que no tienen datum conservan perfil nominal genérico. El apoyo real sigue sin evaluar por falta de anchura/contorno axial y pose 3D de la pieza.'):
+    'Se informa qué cotas constan por dedo. Aunque todas estén medidas, el contacto y apoyo siguen sin evaluar: falta cruzar la pieza en Z, su contorno axial y la pose 3D con la superficie real de cada dedo.':
     'No se han aportado número de dedos, separación ni posiciones Z individuales; no se puede atribuir el contacto a un dedo concreto.'};
  }
  function retractionAssessment(model){
@@ -56,7 +66,7 @@
    maximumAvailableMm:Number.isFinite(f.retractTravelMm)?f.retractTravelMm:null,
    capacityKnown:Number.isFinite(f.retractTravelMm),
    requiredMm:null,
-   state:Number.isFinite(f.retractTravelMm)?'capacidad registrada · necesidad sin calcular':'capacidad desconocida · necesidad sin calcular'
+   state:Number.isFinite(f.retractTravelMm)?'capacidad máxima registrada · necesidad sin calcular':'capacidad máxima desconocida · necesidad sin calcular'
   })):[];
   return {evaluated:false,required:null,amountMm:null,perFinger,
    reason:configured?

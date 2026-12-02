@@ -19,5 +19,5 @@ jobs:
         run: node --check sequence-pose.js && node --check interference2d.js
       - name: Comprobar geometría, planos, cinemática y pruebas existentes
         run: node --test tests/*.test.cjs
-      - name: Regresión de tangentes (0,5°), dirección firmada, asiento Support y topes V85
+      - name: Regresión de vectores ala-tangencia, dirección firmada y asiento Support V85
         run: node --test tests/sequence-pose-integrity.test.cjs tests/machine-v85.test.cjs tests/backgauge-assessment.test.cjs

@@ -151,3 +151,29 @@ test('Un paso sin cambio X ni volteo no inventa una transferencia necesaria',()=
  assert.equal(a.evaluated,false);
  assert.equal(a.placementVerified,false);
 });
+
+test('El diagnóstico desglosa retirada, agarre, trayectoria, volteo, recolocación y apoyo',()=>{
+ const omega={...part,sequence:[1,2,4,3],setup:{...part.setup,backgaugeX:120,backgaugeByBend:[70,95,null,145]}};
+ const during=K.frame(omega,1,.06).sheetTransferAssessment;
+ const ids=during.operations.map(x=>x.id);
+ assert.deepEqual(ids,['retirada','agarre','trayectoria','volteo','recolocacion','apoyo']);
+ assert.equal(during.operations.find(x=>x.id==='retirada').required,true);
+ assert.equal(during.operations.find(x=>x.id==='retirada').evaluated,false);
+ for(const id of ['agarre','trayectoria','apoyo']){
+  const op=during.operations.find(x=>x.id===id);
+  assert.equal(op.evaluated,false);assert.equal(op.required,null);
+ }
+ assert.equal(during.operations.find(x=>x.id==='recolocacion').status,'REQUERIDA_NOMINAL_NO_SIMULADA');
+ assert.ok(during.operations.every(x=>typeof x.reason==='string'&&x.reason.length>0));
+});
+test('Un pliegue sin disparador nominal mantiene las maniobras físicas como indeterminadas',()=>{
+ const same={...part,angles:[90,90,90,90],sequence:[1,2,4,3],setup:{...part.setup,backgaugeX:120,backgaugeByBend:[80,80,80,80]}};
+ const a=K.frame(same,1,.5).sheetTransferAssessment;
+ assert.equal(a.nominalTriggerDetected,false);
+ for(const id of ['retirada','volteo','recolocacion']){
+  const op=a.operations.find(x=>x.id===id);
+  assert.equal(op.required,null, id+' no debe marcarse como innecesario');
+  assert.equal(op.evaluated,false);
+  assert.equal(op.status,'NO_DETERMINADA');
+ }
+});

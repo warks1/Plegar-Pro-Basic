@@ -45,6 +45,9 @@
   const result=[];
   const layout=assessment.individualFingerLayout||{};
   const retract=assessment.retractionAssessment||{};
+  if(Array.isArray(layout.assignedFingerIds)&&layout.assignedFingerIds.length){
+   result.push({level:'ASIGNACIÓN NOMINAL',title:'Dedos seleccionados: '+layout.assignedFingerIds.join(', '),action:'La selección está asociada a este pliegue B, pero no demuestra contacto, apoyo estable, capacidad de carga ni ausencia de colisión. Verificar la huella real de cada dedo.'});
+  }
   if(!layout.configured){
    result.push({level:'DATOS PENDIENTES',title:'Dedos individuales sin configurar',action:'Medir y registrar cada dedo: identificador, centro Z, anchura Z, fondo X, centro X cuando proceda y recorrido máximo disponible. No se asigna un número ni una posición supuesta.'});
   }else{

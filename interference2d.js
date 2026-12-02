@@ -148,7 +148,7 @@
    return {evaluated:false,sheetPresented:false,status:'no evaluable · chapa retirada',
     problems:[],flangeClearances:[],priorBendsEvaluated:[],
     backgaugeState:'no evaluable · chapa retirada',backgaugeGap:null,
-    backgaugeRearX:null,backgaugeAssessment:{evaluated:false,state:'sheet-not-present',xMm:null,rearEdgeXmm:null,gapMm:null,contactHeightMm:null,individualFingerLayout:fingerLayout(model),retractionAssessment:retractionAssessment(model),z:{evaluated:false,reason:'La posición Z y la anchura real de apoyo del dedo no están modeladas.'}},maxDiePenetration:null,dieOverlapSegments:[],
+    backgaugeRearX:null,backgaugeAssessment:{evaluated:false,state:'sheet-not-present',xMm:null,rearEdgeXmm:null,gapMm:null,contactHeightMm:null,supportSeat2d:{evaluated:false,seated:null,verified:false,scope:'2D_SECTION_ONLY',reason:'La chapa está retirada; no hay asiento que evaluar.'},individualFingerLayout:fingerLayout(model),retractionAssessment:retractionAssessment(model),z:{evaluated:false,reason:'La posición Z y la anchura real de apoyo del dedo no están modeladas.'}},maxDiePenetration:null,dieOverlapSegments:[],
     backgaugeOverlapSegments:[],contactTolerance:Math.min(EPS,(model.thickness||0)/4),
     disclosure:'Chapa no presentada durante el traslado X: no se evalúan interferencias de chapa con matriz, tope ni alas previas en esta fase.'};
   }
@@ -164,6 +164,9 @@
   const gaugePolygon=machineGeometry?.finger||[{x:stop.x,y:stop.top},{x:stop.x+stop.width,y:stop.top},{x:stop.x+stop.width,y:stop.bottom},{x:stop.x,y:stop.bottom}];
   const supportSeat2d=assessSupportSeat2d(contactLine,t,machineGeometry?.fingerContact);
   const gaugeHits=Clearance.sheetPolygonOverlaps(contactLine,t,gaugePolygon,EPS);
+  if(machineGeometry?.fingerMode==='support'&&supportSeat2d.evaluated&&!supportSeat2d.seated){
+   problems.push({code:'SUPPORT_NOT_SEATED',component:'Tope Support',message:'No se observa asiento de la cara inferior de la chapa sobre la repisa Support en la sección 2D. Revisar presentación y punto de apoyo.'});
+  }
   if(gaugeHits.length){
    backgaugeState='interferencia';
    problems.push({code:'BACKGAUGE_OVERLAP',component:'Tope',message:'El espesor del perfil de chapa invade el contorno del tope representado. Revisar posición X, altura y orientación.'});

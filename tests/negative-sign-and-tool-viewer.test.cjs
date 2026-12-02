@@ -61,3 +61,27 @@ test('visor 3D orbital usa la misma sección de catálogo y rota/voltea ambos ti
  assert.deepEqual(Viewer.camera({yaw:-20,pitch:220,zoom:10}),{yaw:340,pitch:180,zoom:2.8});
  assert.throws(()=>Viewer.camera({yaw:NaN}),/Cámara/);
 });
+
+
+test('Omega: el tercer golpe es B4 y su ala derecha negativa baja en el plano 3D firmado',()=>{
+ const omega={name:'Perfil Omega',material:'S235JR',thickness:2,
+  segments:[60,85,120,85,60],angles:[-90,90,90,-90],
+  sequence:[1,2,4,3],
+  setup:{radius:2,kFactor:.33,punch:'wila-p-15.700',die:'wila-d-25.407',backgaugeX:120}};
+ const step=2; // Tercer golpe de la secuencia: B4, no B3.
+ const model=Sign.model(omega,step,1);
+ assert.equal(model.bend,4);
+ assert.equal(model.target,-90);
+ assert.equal(model.pathDirection,'abajo');
+ assert.ok(model.active[2].y>model.active[1].y,
+  'En el tercer golpe B4 −90°, el ala exterior derecha debe bajar en el plano firmado.');
+ const mesh=Signed3D.build(omega,step,1,140);
+ assert.equal(mesh.bend,4);
+ assert.equal(mesh.turn,-90);
+ assert.equal(mesh.axisMode,'plano-firmado');
+ assert.equal(mesh.sheetTurnoverSimulated,false);
+ assert.ok(mesh.vertices.every(v=>[v.x,v.y,v.z].every(Number.isFinite)));
+ const svg=Sign.svg(omega,step,1);
+ assert.match(svg,/B4 · −90° · ABAJO/);
+ assert.match(svg,/Volteo de la chapa NO está calculado|volteo de la chapa NO está calculado/i);
+});

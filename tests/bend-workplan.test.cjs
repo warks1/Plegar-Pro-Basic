@@ -119,3 +119,21 @@ test('Hoja y CSV conservan Z nominal y su origen por identificador B',()=>{
  assert.ok(csv.includes('"-35"'));
  assert.ok(csv.includes('"SIN DEFINIR"'));
 });
+
+
+test('Hoja y CSV exportan IDs nominales de dedos por pliegue B y no por posición de paso',()=>{
+ const sample=Samples.get('perfil-omega'),p={...sample.profile,sequence:[1,2,4,3],
+  setup:{...sample.profile.setup,machineId:'trumpf-v85',
+   backgaugeFingers:[{id:'F1',zMm:0,widthZmm:30,depthXmm:40},{id:'F2',zMm:120,widthZmm:30,depthXmm:40}],
+   fingerLayoutSource:'Medición manual',sheetZOriginMm:0,
+   backgaugeFingerIdsByBend:[['F2'],['F1','F2'],null,['F1']]}};
+ const w=Work.build(p,{width:140}),html=Work.html(w),csv=Work.csv(w);
+ assert.deepEqual(w.rows.map(r=>r.bend),[1,2,4,3]);
+ assert.deepEqual(w.rows.map(r=>r.backgaugeFingerIds),[['F2'],['F1','F2'],['F1'],null]);
+ assert.ok(html.includes('Dedos asignados'));
+ assert.ok(html.includes('F1, F2'));
+ assert.ok(csv.includes('Dedos asignados (IDs nominales)'));
+ assert.ok(csv.includes('"F1, F2"'));
+ assert.ok(csv.includes('"SIN ASIGNAR"'));
+ assert.match(w.warning,/NO CNC/);
+});

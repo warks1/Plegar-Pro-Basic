@@ -28,9 +28,14 @@
   return order(rows.filter(r=>(range==='all'||r.date>=date&&r.date<=end)&&(status==='all'||r.status===status)&&(!term||[r.title,r.project,r.operator,r.notes].some(v=>v.toLocaleLowerCase('es').includes(term)))));
  }
  function overlaps(rows,task){
+  // Sin operario asignado no existe una identidad fiable para detectar
+  // conflictos de agenda: no agrupar todos los trabajos «sin asignar».
+  const operator=text(task?.operator,100).toLocaleLowerCase('es');
+  if(!operator||task.status==='done'||task.status==='cancelled')return [];
   const start=r=>Date.parse(r.date+'T'+r.time+':00Z'),a=start(task),b=a+task.duration*60000;
-  if(task.status==='done'||task.status==='cancelled')return [];
-  return rows.filter(r=>r.id!==task.id&&!['done','cancelled'].includes(r.status)&&r.operator===task.operator&&start(r)<b&&start(r)+r.duration*60000>a);
+  if(!Number.isFinite(a)||!Number.isFinite(b))return [];
+  return rows.filter(r=>r.id!==task.id&&!['done','cancelled'].includes(r.status)&&
+   r.operator.toLocaleLowerCase('es')===operator&&start(r)<b&&start(r)+r.duration*60000>a);
  }
  function exportJSON(rows){return JSON.stringify({format:'plegar-agenda',version:1,tasks:validateList(rows)},null,2);}
  function importJSON(raw,current=[]){

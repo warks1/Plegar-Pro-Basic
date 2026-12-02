@@ -11,7 +11,7 @@
    throw new Error('Ancho ilustrativo inválido (0–5000 mm).');
   const setup=scene?.machineSetup||{},range=setup.sheetAxialRangeZmm;
   const origin=Number.isFinite(setup.sheetZOriginMm)?setup.sheetZOriginMm:0;
-  if(range&&Number.isFinite(range.minMm)&&Number.isFinite(range.maxMm)&&range.maxMm>range.minMm){
+  if(range&&Number.isFinite(range.minMm)&&Number.isFinite(range.maxMm)&&range.maxMm>range.minMm&&range.maxMm-range.minMm<=5000){
    const minMm=range.minMm,maxMm=range.maxMm,rangeOrigin=range.sheetZOriginMm;
    const atMin=Math.abs(rangeOrigin-minMm)<=1e-6,atMax=Math.abs(rangeOrigin-maxMm)<=1e-6;
    if(atMin||atMax){
@@ -26,8 +26,10 @@
   }
   return {width:requestedWidth,zStartMm:origin,zEndMm:origin+requestedWidth,
    zMinMm:Math.min(origin,origin+requestedWidth),zMaxMm:Math.max(origin,origin+requestedWidth),
-   zOriginMm:origin,zDirection:1,widthSource:'ancho de proyecto (sin banda axial medida)',
-   axialRangeUsed:false,axialRangeStatus:range?'RANGO_Z_NO_VALIDO':'SIN_RANGO_Z'};
+   zOriginMm:origin,zDirection:1,widthSource:'ancho de proyecto (sin banda axial medida o aplicable)',
+   axialRangeUsed:false,axialRangeStatus:range?
+    (Number.isFinite(range.minMm)&&Number.isFinite(range.maxMm)&&range.maxMm-range.minMm>5000?
+     'RANGO_Z_EXCEDE_MAXIMO':'RANGO_Z_NO_VALIDO'):'SIN_RANGO_Z'};
  }
  function build(scene,width=100){
   const dimensions=resolveDimensions(scene,width);

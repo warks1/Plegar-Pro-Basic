@@ -41,6 +41,8 @@ test('Registrar dedos no equivale a validar apoyo ni retracción 3D',()=>{
  const a=scene.interferences.backgaugeAssessment;
  assert.equal(a.individualFingerLayout.configured,true);
  assert.equal(a.individualFingerLayout.count,2);
+ assert.equal(a.individualFingerLayout.xDatumEvaluatedCount,0);
+ assert.deepEqual(a.individualFingerLayout.xDatumMissingIds,['F1','F2']);
  assert.deepEqual(a.individualFingerLayout.fingers,fingers);
  assert.equal(a.individualFingerLayout.sheetZOriginMm,0);
  assert.equal(a.individualFingerLayout.zEvaluated,false);

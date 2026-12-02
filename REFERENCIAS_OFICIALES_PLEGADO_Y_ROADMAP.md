@@ -150,3 +150,13 @@ Inspirado en la edición de secuencia automática/manual de Cybelec VisiTouch, T
 - `manual` conserva el orden actual y no genera una propuesta automática.
 - No se ha implementado un supuesto ahorro de maniobras/volteos: requiere trayectorias y operaciones de manipulación evaluadas. Ninguna preferencia autoriza CNC.
 - Selector disponible en la auditoría de Simulación 2D. Pruebas: `tests/sequence-planner.test.cjs`.
+
+
+#### Ayuda contextual por alerta de secuencia
+
+`sequence-guidance.js` añade una capa de explicación para el diagnóstico de cada pliegue, inspirada en las ayudas contextuales de BySoft CAM y en los estados de comprobación de los controles Cybelec. Traduce códigos del cribado a comprobaciones concretas de operario (ángulo de útil, ala corta, mesa, trancha, pliegue anterior, tope y cruces proyectados) y separa esas comprobaciones de las maniobras de transferencia aún no evaluadas.
+- Cada aviso incluye nivel, explicación y acción de revisión; no cambia el orden ni modifica la geometría.
+- Si no hay alerta nominal, el texto indica expresamente que eso no demuestra ausencia de colisión.
+- Las operaciones físicas sin evaluar se muestran como pendientes, sin convertir `required:null` en «no necesario».
+- La ayuda no certifica el apoyo, la retirada, el agarre, el volteo, la recolocación ni la seguridad CNC. Se mantienen `physicallyValidated=false` y `cncApproved=false`.
+- Pruebas: `tests/sequence-guidance.test.cjs`.

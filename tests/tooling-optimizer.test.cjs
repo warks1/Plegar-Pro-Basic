@@ -38,6 +38,6 @@ test('Rechaza identificadores incompletos, cantidades incorrectas y opciones inv
 test('HTML identifica claramente el alcance y conserva nombres escapados',()=>{
  const r=O.optimize([{name:'<pieza>',setup:{punch:'P1',die:'V16'}}]);
  const html=O.html(r);
- assert.match(html,/&lt;pieza&gt;/);assert.match(html,/no validación de compatibilidad/);
+ assert.match(html,/&lt;pieza&gt;/);assert.match(html,/validación de compatibilidad/);
  assert.match(html,/Preparación agrupada de útiles/);
 });

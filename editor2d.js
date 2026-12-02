@@ -326,6 +326,22 @@ if(el.id==='ed-table-left'){if(el.value.trim()===''){edit(d=>{d.setup.tableLeft=
  if(el.id==='ed-ram-offset'){if(el.value.trim()===''){edit(d=>{d.setup.ramBottomOffset=null;});return;}const v=readNumber(el,10,500);if(v!==null)edit(d=>{d.setup.ramBottomOffset=v;});return;}
  if(el.id==='ed-backgauge-mode'){if(!['wing','manual'].includes(el.value))return;edit(d=>{d.setup.backgaugePositionMode=el.value;});return;}
  if(el.id==='ed-backgauge'){const v=readNumber(el,1,10000);if(v!==null)edit(d=>{d.setup.backgaugeX=v;});return;}
+ if(el.matches('[data-ed-production-time]')){
+  const key=el.dataset.edProductionTime;
+  const limits={cycleSecondsPerBend:[0,3600],handlingSecondsPerBend:[0,3600],toolChangeSeconds:[0,7200],
+   toolChangesPerBatch:[0,1000],setupSecondsPerBatch:[0,86400],quantity:[1,1000000]};
+  if(!Object.prototype.hasOwnProperty.call(limits,key))return;
+  const raw=el.value.trim(),value=raw===''?null:readNumber(el,limits[key][0],limits[key][1]);
+  if(raw!==''&&value===null)return;
+  if(value!==null&&['toolChangesPerBatch','quantity'].includes(key)&&!Number.isInteger(value)){
+   inform('Los cambios de útiles y las unidades del lote deben ser números enteros.');return;
+  }
+  edit(d=>{
+   if(!d.productionTimeModel)d.productionTimeModel={};
+   d.productionTimeModel[key]=value;
+  });
+  return;
+ }
  if(el.id==='ed-thickness'){const v=readNumber(el,.1,100);if(v!==null)edit(d=>{d.thickness=v;});return;}
  if(el.matches('[data-ed-bend-stop]')){
   const i=Number(el.dataset.edBendStop);

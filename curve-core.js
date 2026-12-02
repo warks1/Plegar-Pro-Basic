@@ -43,7 +43,12 @@
   lengths.forEach((length,i)=>{if(i>0)heading-=plan.increment*Math.PI/180*Math.max(0,Math.min(1,n-(i-1)));x+=length*Math.cos(heading);y+=length*Math.sin(heading);points.push({x,y});});
   return points;
  }
- function cell(v){const s=String(v??'');return '"'+(/^[=+@\t\r]/.test(s)?"'":'')+s.replace(/"/g,'""')+'"';}
+ function cell(v){
+  const s=String(v??''),trimmed=s.trim();
+  const numeric=(typeof v==='number'&&Number.isFinite(v))||/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(trimmed);
+  const formula=!numeric&&/^[\s]*[=+\-@\t\r]/.test(s);
+  return '"'+(formula?"'":'')+s.replace(/"/g,'""')+'"';
+ }
  function csv(plan){return '\ufeff'+[['Pieza',plan.name],['Material',plan.material],['Radio interior mm',plan.radius],['Espesor mm',plan.thickness],['Factor K',plan.kFactor],['Giro total grados',plan.angle],['Apertura V mm',plan.opening],['Nota',plan.note],[],['Golpe','Marca desde inicio mm','Marca desde final mm','Giro incremental grados','Giro acumulado grados'],...plan.rows.map(r=>[r.hit,r.position.toFixed(4),r.fromEnd.toFixed(4),r.increment.toFixed(4),r.total.toFixed(4)])].map(r=>r.map(cell).join(';')).join('\r\n');}
  return {calculate,points,inputOf,csv,MAX_HITS};
 });

@@ -43,3 +43,14 @@ test('El diagnóstico distingue sección X/Y del dedo de apoyo físico y Z',()=>
  assert.match(a.supportFootprint.reason,/superficie real de apoyo/);
  assert.equal(a.z.evaluated,false);
 });
+test('Si no hay borde a la altura del dedo, X queda como nominal y no evaluada',()=>{
+ const scene=F.frame(profile,0,.22).scene;
+ const scan=require('../interference2d').inspect({...scene,stop:{...scene.stop,top:10000,bottom:10010}});
+ const a=scan.backgaugeAssessment;
+ assert.equal(a.evaluated,false);
+ assert.equal(a.state,'sin borde a altura del dedo');
+ assert.equal(a.xMm,null);
+ assert.equal(a.nominalXmm,scene.stop.x);
+ assert.equal(a.rearEdgeXmm,null);
+ assert.equal(a.gapMm,null);
+});

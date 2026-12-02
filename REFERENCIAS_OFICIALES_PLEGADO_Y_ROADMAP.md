@@ -272,3 +272,13 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 - Se incorpora `tests/visual-refinement.test.cjs` para evitar que los estilos vuelvan a apuntar a componentes inexistentes y comprobar la integración del menú, portada, responsive y caché.
 - La mejora es exclusivamente de presentación; no modifica el motor geométrico, cinemática, recomendaciones de secuencia ni límites de validación física.
 - Pendiente: CI y revisión visual real tras despliegue. Una prueba estática no sustituye la inspección de la interfaz renderizada en móvil, tablet y escritorio.
+
+
+### Aviso explícito de compatibilidad de utillaje en TRUMPF V85 — 02/12/2026
+
+- El catálogo de herramientas permite cargar referencias paramétricas WILA/TRUMPF, AMADA/PROMECAM y otras familias en el programa, pero la selección por sí sola no demuestra compatibilidad de amarre con la máquina.
+- Se añade una advertencia visible en el catálogo: para cada referencia siguen pendientes la interfaz de amarre, altura real de montaje, longitud útil, tonelaje admisible y adaptadores concretos de la V85.
+- El aviso al cargar un punzón o matriz indica expresamente «SIN EVALUAR» y «No usar como autorización CNC».
+- Se incorpora `tests/tool-selection-safety.test.cjs` para impedir que el texto de selección sugiera una compatibilidad física o CNC ya aprobada.
+- La caché del service worker cambia a `plegar-pro-visual-v134-v85-tool-warning`.
+- Esta modificación no bloquea la carga de referencias ni inventa datos de catálogo; mejora la trazabilidad del riesgo. El estado físico y CNC sigue siendo no aprobado.

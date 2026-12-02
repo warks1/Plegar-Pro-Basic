@@ -78,7 +78,8 @@
   const contour=[...left.slice().reverse().map(item=>item.to),...curve,...right.map(item=>item.to)];
   return {left:{items:left,hinges:left.map(x=>({bend:x.throughBend,point:x.from,status:x.status})),end:mapped[0]},
    right:{items:right,hinges:right.map(x=>({bend:x.throughBend,point:x.from,status:x.status})),end:mapped.at(-1)},
-   contour,hinges,completed:[...completed],pending:profile.angles.length-completed.size-1,\n   segmentIntegrity,rigidLengthIntegrity,
+   contour,hinges,completed:[...completed],pending:profile.angles.length-completed.size-1,
+   segmentIntegrity,rigidLengthIntegrity,
    mountingAngleDeg:mounting*180/Math.PI,physicallyRepositioned:false,
    note:'Pieza completa reconstruida con giros nominales y bisagras previas agudas. El montaje del B activo se orienta para el dibujo; no anima ni valida la recolocación física.'};
  }

@@ -98,7 +98,59 @@ with sync_playwright() as pw:
   assert re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z',result['p']['time']),result
   assert result['stored'][0]['time']==result['p']['time']
   assert result['parse']>0
+
+  # Agenda: una copia válida debe recuperar explícitamente un almacenamiento corrupto.
+  page.evaluate("localStorage.setItem('plegar-agenda-v1','{datos dañados')")
+  page.evaluate("PlegarApp.switchScreen('Agenda')")
+  assert 'No se ha podido abrir la agenda guardada' in page.locator('.workshop-status').inner_text()
+  agenda_backup=page.evaluate("""() => PlegarAgendaCore.exportJSON([{
+    id:'restore-1',title:'Trabajo recuperado',date:'2028-02-29',time:'09:00',
+    duration:60,status:'pending',project:'Proyecto test',operator:'Ana',notes:'Copia válida'
+  }])""")
+  page.locator('[data-import]').set_input_files({'name':'agenda-respaldo.json','mimeType':'application/json','buffer':agenda_backup.encode()})
+  page.wait_for_function("document.querySelector('.workshop-status')?.textContent.includes('Agenda recuperada desde la copia de seguridad')")
+  agenda_saved=page.evaluate("JSON.parse(localStorage.getItem('plegar-agenda-v1'))")
+  assert agenda_saved['tasks'][0]['title']=='Trabajo recuperado'
+
+  # Producción consume la misma Agenda y persiste cambios de estado.
+  page.evaluate("PlegarApp.switchScreen('Producción')")
+  assert '1 trabajos reales' in page.locator('[data-production-summary]').inner_text()
+  page.locator('[data-production-id=\"restore-1\"]').select_option('working')
+  assert 'Estado guardado: Trabajo recuperado' in page.locator('.workshop-status').inner_text()
+  assert page.evaluate("JSON.parse(localStorage.getItem('plegar-agenda-v1')).tasks[0].status")=='working'
+
+  # Preparación por lotes: solo agrupa coincidencias exactas de punzón + matriz.
+  rows=page.locator('[data-tooling-row]')
+  rows.nth(0).locator('[data-tooling-name]').fill('Pieza A')
+  rows.nth(0).locator('[data-tooling-punch]').fill('P1')
+  rows.nth(0).locator('[data-tooling-die]').fill('V16')
+  page.locator('[data-tooling-add]').click()
+  rows=page.locator('[data-tooling-row]')
+  rows.nth(1).locator('[data-tooling-name]').fill('Pieza B')
+  rows.nth(1).locator('[data-tooling-punch]').fill('P1')
+  rows.nth(1).locator('[data-tooling-die]').fill('V24')
+  page.locator('[data-tooling-form] button[type=\"submit\"]').click()
+  assert '2 preparaciones distintas' in page.locator('[data-tooling-result]').inner_text()
+  assert 'no validación de compatibilidad' in page.locator('[data-tooling-result]').inner_text()
+
+  # Curva perfecta: importar JSON validado permite recuperar una curva corrupta.
+  page.evaluate("localStorage.setItem('plegar-curve-v1','{curva dañada')")
+  page.evaluate("PlegarApp.switchScreen('Curva perfecta')")
+  assert 'No se pudo recuperar la curva guardada' in page.locator('.workshop-status').inner_text()
+  curve_backup=page.evaluate("""() => {
+    const input={name:'Curva recuperada',radius:100,thickness:2,angle:90,kFactor:.33,
+      lead:50,tail:50,opening:16,width:500,direction:'up',mode:'count',hits:44,
+      pitchLimit:5,material:'Acero S235JR',punch:'',die:''};
+    const plan=PlegarCurveCore.calculate(input);
+    return JSON.stringify({format:'plegar-curve',version:1,input:PlegarCurveCore.inputOf(plan)});
+  }""")
+  page.locator('[data-import]').set_input_files({'name':'curva-respaldo.json','mimeType':'application/json','buffer':curve_backup.encode()})
+  page.wait_for_function("document.querySelector('.workshop-status')?.textContent.includes('Curva validada. Pulsa Guardar para restaurar')")
+  page.locator('[data-save]').click()
+  assert 'Curva restaurada desde la copia de seguridad' in page.locator('.workshop-status').inner_text()
+  assert page.evaluate("JSON.parse(localStorage.getItem('plegar-curve-v1')).input.name")=='Curva recuperada'
+
   assert not errors,errors[-5:]
-  print(f'Calculadora Desarrollo/Fuerza/Curva y proyectos ISO/offline OK: {w}x{h}',flush=True)
+  print(f'Calculadora, Proyectos, Agenda, Producción, lotes de útiles y Curva: OK {w}x{h}',flush=True)
   context.close()
  browser.close()

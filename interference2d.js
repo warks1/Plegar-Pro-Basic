@@ -43,7 +43,9 @@
    sheetZOriginMm:configured?(model.machineSetup.sheetZOriginMm??null):null,
    zEvaluated:false,
    reason:configured?
-    'Geometría individual registrada, pero falta la anchura Z de la pieza y su pose 3D para comprobar qué dedos apoyan realmente.':
+    (fingers.every(f=>Number.isFinite(f.xCenterMm))?
+     'Centro X y profundidad registrados para todos los dedos; aún falta la anchura/contorno axial de la pieza y su pose 3D para comprobar el apoyo real.':
+     'Falta Centro X medido en uno o más dedos; los que no tienen datum conservan perfil nominal genérico. El apoyo real sigue sin evaluar por falta de anchura/contorno axial y pose 3D de la pieza.'):
     'No se han aportado número de dedos, separación ni posiciones Z individuales; no se puede atribuir el contacto a un dedo concreto.'};
  }
  function retractionAssessment(model){

@@ -15,11 +15,14 @@
    'ADVERTENCIA: la pose altera longitudes de tramos no activos; revisar geometría.':
    'Integridad de longitudes no disponible.';
   const signedVisible=s.turn<0&&s.sheetPresented!==false&&!c.negativeMachineView;
-  const combined=T.assemble(sheet,s,c.visible),audit=A.inspect(s,sheet),spatial=P.inspect(sheet,s);
+  // Un pliegue negativo exige una transferencia física que todavía no está modelada.
+  // No reutilizar la pose nominal sobre la V para informar colisiones de máquina.
+  const negativeTransferPending=s.turn<0&&f.sheetTransferAssessment?.evaluated!==true;
+  const combined=T.assemble(sheet,s,c.visible),audit=negativeTransferPending?null:A.inspect(s,sheet),spatial=negativeTransferPending?null:P.inspect(sheet,s);
   // Precompute sampled cycle once per step/setup/width; not on each animation frame.
   const scanKey=JSON.stringify([p,c.step,c.width]);
-  if(c.scanKey!==scanKey){c.scan=S.sample(p,c.step,c.width);c.scanKey=scanKey;}
-  const observed=S.at(c.scan,c.cycle);
+  if(c.scanKey!==scanKey){c.scan=negativeTransferPending?null:S.sample(p,c.step,c.width);c.scanKey=scanKey;}
+  const observed=c.scan?S.at(c.scan,c.cycle):null;
   // Lock the camera around all travel phases; otherwise automatic fitting would
   // make a stationary matrix or gauge appear to move during animation.
   const cameraKey=JSON.stringify([p,c.step,c.width,c.yaw,c.elevation,c.visible]);
@@ -36,7 +39,7 @@
   const sectionScan=window.PlegarMachineSection2D.inspect(s),groupMap={'estructura-superior':'ram',mesa:'table',punzon:'punch',matriz:'die','tope-dedo':'gauge'};
   // Durante el traslado X la chapa NO está montada en la vista de máquina;
   // no colorear falsos solapes con una pieza hipotética que no está presente.
-  const collisionGroups=s.sheetPresented===false?[]:sectionScan.hits.filter(h=>!h.expectedContact).map(h=>groupMap[h.id]).filter(Boolean);
+  const collisionGroups=negativeTransferPending||s.sheetPresented===false?[]:sectionScan.hits.filter(h=>!h.expectedContact).map(h=>groupMap[h.id]).filter(Boolean);
   const visibleFaces=projection.faces.filter(q=>
    !(q.group==='sheet'&&(s.sheetPresented===false||(q.status==='pending'&&!c.showPending))));
   let markup;
@@ -100,32 +103,37 @@
     if(page)orig.href=page.src;else orig.removeAttribute('href');
    }
   }
-  const min=audit.minimum;
-  c.host.querySelector('.p3-clearance').textContent=`${audit.status}. Alas previas representadas: ${audit.priorBends.length} pliegues; tramos ilustrativos realizados ${audit.counts.completed}, pendientes ${audit.counts.pending}. ${min?`Separación plana mínima estimada: ${min.gap.toFixed(2)} mm frente a ${min.component} (${min.side}).`:'Sin medición de alas previas para este paso.'} Alertas geométricas: ${audit.warningCount}. NO valida colisiones 3D.`;
-  const proximityText=spatial.minimum?`Mínimo estimado: ${spatial.minimum.mm.toFixed(2)} mm (${spatial.minimum.tool}, segmento ${spatial.minimum.segment}).`:'Sin alas previas que permita evaluar el modelo.';
-  c.host.querySelector('.p3-proximity3d').textContent=`CRIBADO DE PRISMAS 3D NOMINALES (${p.setup.punch} / ${p.setup.die}) · ${spatial.verdict}. Tramos anteriores: ${spatial.evaluatedSegments}; pares evaluados: ${spatial.checkedPairs}. ${proximityText} NO acredita ausencia de colisiones ni sustituye datos CAD de herramientas.`;
+  const min=audit?.minimum;
+  const transferPendingText='NO EVALUADO: el pliegue negativo requiere retirada, volteo/recolocación y apoyo que todavía no están modelados. No se emite un resultado de colisión contra el tope ni contra la máquina.';
+  c.host.querySelector('.p3-clearance').textContent=negativeTransferPending?transferPendingText:`${audit.status}. Alas previas representadas: ${audit.priorBends.length} pliegues; tramos ilustrativos realizados ${audit.counts.completed}, pendientes ${audit.counts.pending}. ${min?`Separación plana mínima estimada: ${min.gap.toFixed(2)} mm frente a ${min.component} (${min.side}).`:'Sin medición de alas previas para este paso.'} Alertas geométricas: ${audit.warningCount}. NO valida colisiones 3D.`;
+  const proximityText=spatial?.minimum?`Mínimo estimado: ${spatial.minimum.mm.toFixed(2)} mm (${spatial.minimum.tool}, segmento ${spatial.minimum.segment}).`:'Sin evaluación espacial aplicable.';
+  c.host.querySelector('.p3-proximity3d').textContent=negativeTransferPending?transferPendingText:`CRIBADO DE PRISMAS 3D NOMINALES (${p.setup.punch} / ${p.setup.die}) · ${spatial.verdict}. Tramos anteriores: ${spatial.evaluatedSegments}; pares evaluados: ${spatial.checkedPairs}. ${proximityText} NO acredita ausencia de colisiones ni sustituye datos CAD de herramientas.`;
   const sweep=c.scan;
   const pct=x=>x.percent.toFixed(1)+' %';
-  const first=sweep.firstNear?`Primera proximidad observada: ${pct(sweep.firstNear)}, ${sweep.firstNear.tool}, segmento ${sweep.firstNear.segment}.`:'Ninguna proximidad observada en los instantes evaluados.';
-  const machine=window.PlegarMachineClearance.inspect(p,s);
-  c.host.querySelector('.p3-machine-envelope').textContent=(s.machineSetup.machineId==='trumpf-v85'?'TRUMPF V85 · ':'MÁQUINA · ')+(s.punchContact?s.punchContact.state+' · separación '+s.punchContact.gapMm.toFixed(2)+' mm · ':'')+'Matriz H '+(machine.dieHeight===null?'no introducida':machine.dieHeight+' mm')+' · '+(machine.possibleTableContact?'POSIBLE CONTACTO MESA. ':'')+(machine.possibleRamContact?'POSIBLE CONTACTO TRANCHA. ':'')+(machine.unknown.length?'Faltan cotas: '+machine.unknown.join(', ')+'. ':'')+(machine.machineId==='trumpf-v85'?'TRUMPF V85 · Contornos de sección según pantallas Cybelec; montaje y amarres pendientes.':'Perfil rectangular orientativo: sin CAD real ni seguridad CNC.');
-  c.host.querySelector('.p3-sweep').textContent=`MUESTREO DEL CICLO · Ancho Z ${sweep.width} mm (${sweep.widthSource}). ${sweep.frames} posiciones, ${sweep.checkedPairs} pares en la cuadrícula y ${sweep.boundaryCheckedPairs} pares en límites de fase. ${sweep.verdict}. Límites exactos de fase: ${(sweep.phaseBoundaryRows||[]).map(row=>Math.round(row.t*100)+'% '+row.status).join(' · ')}. ${sweep.boundaryMinimum?`Mínimo en límite de fase ${sweep.boundaryMinimum.mm.toFixed(2)} mm en ${Math.round(sweep.boundaryMinimum.t*100)} %.`:'Sin mínimo evaluable en límites de fase.'} ${first} ${sweep.minimum?`Mínimo observado ${sweep.minimum.mm.toFixed(2)} mm en ${pct(sweep.minimum)}.`:'Sin alas anteriores evaluables.'} Instante próximo al cursor ${pct(observed)}: ${observed.status}. NO constituye barrido continuo ni certificación de colisiones. NO CNC / SIN VERIFICAR.`;
-  c.host.querySelector('.p3-sweep-marker').innerHTML=sweep.rows.filter(row=>row.minimum?.mm<=sweep.nearMm).map(row=>`<i title="Muestra ${row.percent.toFixed(1)} %: distancia nominal ${row.minimum.mm.toFixed(2)} mm" style="left:${row.percent}%"></i>`).join('');
+  const first=sweep?.firstNear?`Primera proximidad observada: ${pct(sweep.firstNear)}, ${sweep.firstNear.tool}, segmento ${sweep.firstNear.segment}.`:'Sin muestreo aplicable a la colocación física.';
+  const machine=negativeTransferPending?null:window.PlegarMachineClearance.inspect(p,s);
+  c.host.querySelector('.p3-machine-envelope').textContent=negativeTransferPending?transferPendingText:(s.machineSetup.machineId==='trumpf-v85'?'TRUMPF V85 · ':'MÁQUINA · ')+(s.punchContact?s.punchContact.state+' · separación '+s.punchContact.gapMm.toFixed(2)+' mm · ':'')+'Matriz H '+(machine.dieHeight===null?'no introducida':machine.dieHeight+' mm')+' · '+(machine.possibleTableContact?'POSIBLE CONTACTO MESA. ':'')+(machine.possibleRamContact?'POSIBLE CONTACTO TRANCHA. ':'')+(machine.unknown.length?'Faltan cotas: '+machine.unknown.join(', ')+'. ':'')+(machine.machineId==='trumpf-v85'?'TRUMPF V85 · Contornos de sección según pantallas Cybelec; montaje y amarres pendientes.':'Perfil rectangular orientativo: sin CAD real ni seguridad CNC.');
+  c.host.querySelector('.p3-sweep').textContent=negativeTransferPending?transferPendingText:`MUESTREO DEL CICLO · Ancho Z ${sweep.width} mm (${sweep.widthSource}). ${sweep.frames} posiciones, ${sweep.checkedPairs} pares en la cuadrícula y ${sweep.boundaryCheckedPairs} pares en límites de fase. ${sweep.verdict}. Límites exactos de fase: ${(sweep.phaseBoundaryRows||[]).map(row=>Math.round(row.t*100)+'% '+row.status).join(' · ')}. ${sweep.boundaryMinimum?`Mínimo en límite de fase ${sweep.boundaryMinimum.mm.toFixed(2)} mm en ${Math.round(sweep.boundaryMinimum.t*100)} %.`:'Sin mínimo evaluable en límites de fase.'} ${first} ${sweep.minimum?`Mínimo observado ${sweep.minimum.mm.toFixed(2)} mm en ${pct(sweep.minimum)}.`:'Sin alas anteriores evaluables.'} Instante próximo al cursor ${pct(observed)}: ${observed.status}. NO constituye barrido continuo ni certificación de colisiones. NO CNC / SIN VERIFICAR.`;
+  c.host.querySelector('.p3-sweep-marker').innerHTML=sweep?.rows?.filter(row=>row.minimum?.mm<=sweep.nearMm).map(row=>`<i title="Muestra ${row.percent.toFixed(1)} %: distancia nominal ${row.minimum.mm.toFixed(2)} mm" style="left:${row.percent}%"></i>`).join('')||'';
   // Un movimiento X no es una operación de plegado: la chapa no está
   // presentada. No mostrar avisos de colisión como si estuviera montada.
-  if(s.sheetPresented===false&&!signedVisible){
+  if(negativeTransferPending){
+   for(const selector of ['.p3-clearance','.p3-proximity3d','.p3-machine-envelope','.p3-sweep'])
+    c.host.querySelector(selector).textContent=transferPendingText;
+   c.host.querySelector('.p3-sweep-marker').innerHTML='';
+  }else if(s.sheetPresented===false&&!signedVisible){
    const absent='PREPARACIÓN X: CHAPA FUERA DEL ÁREA. No se evalúan contacto ni colisiones durante este traslado ilustrativo. Retirada y recolocación físicas NO simuladas. NO CNC.';
    for(const selector of ['.p3-clearance','.p3-proximity3d','.p3-machine-envelope','.p3-sweep'])
     c.host.querySelector(selector).textContent=absent;
    c.host.querySelector('.p3-sweep-marker').innerHTML='';
   }
-  c.host.querySelector('[data-p3="scan-export"]').disabled=false;
+  c.host.querySelector('[data-p3="scan-export"]').disabled=!sweep;
   c.host.querySelector('.p3-state').textContent=s.sheetPresented===false&&!signedVisible?
    'PREPARACIÓN X · CHAPA RETIRADA DEL ÁREA DE PLEGADO · TOPE X '+s.stop.x.toFixed(2)+' mm → '+s.stop.targetX.toFixed(2)+' mm. Contacto y colisiones con la chapa NO EVALUABLES en esta fase. Retirada y recolocación sin animar. NO CNC.':
-   signedVisible?`PIEZA FIRMADA 3D · B${s.bend} ${s.turn}° · sin colocación ni trayectoria física de la chapa. Los informes de colisiones solo aplican a la hipótesis nominal del golpe en V.`:`Pliegue ${s.bend} · fase ${f.phase} · avance de conformado ${Math.round(f.formingProgress*100)} % · espesor ${s.thickness} mm · V${s.dieOpening} · punzón ${p.setup.punch} (${s.punchAngle}°) · matriz ${p.setup.die} · tope X ${s.stop.x} mm · ${combined.faces.length} caras ilustrativas`;
+   signedVisible?`PIEZA FIRMADA 3D · B${s.bend} ${s.turn}° · sin colocación ni trayectoria física de la chapa. Colisiones y contacto: NO EVALUADOS.`:`Pliegue ${s.bend} · fase ${f.phase} · avance de conformado ${Math.round(f.formingProgress*100)} % · espesor ${s.thickness} mm · V${s.dieOpening} · punzón ${p.setup.punch} (${s.punchAngle}°) · matriz ${p.setup.die} · tope X ${s.stop.x} mm · ${combined.faces.length} caras ilustrativas`;
   c.host.querySelector('.p3-kinematics').textContent=s.sheetPresented===false&&!signedVisible?
    'REPOSICIONAMIENTO DEL TOPE X SIN CHAPA PRESENTADA · '+f.sheetTransferAssessment.reason+' '+poseAuditText+' NO CNC.':
-   signedVisible?`PLANO 3D FIRMADO · B${s.bend} ${(s.turn*f.formingProgress).toFixed(1)}° de ${s.turn}° ABAJO · orientación nominal de la pieza, no movimiento físico de la plegadora ni colisiones verificadas. ${f.sheetTransferAssessment.reason} ${poseAuditText} NO CNC.`:`FASE: ${f.phase.toUpperCase()} · Punzón Y nominal ${f.punchY.toFixed(2)} mm · holgura de retirada ${f.punchLift.toFixed(2)} mm · ángulo representado ${f.angle.toFixed(1)}° · matriz fija · ${f.backgaugeMotion.active?'TOPE X '+f.backgaugeMotion.fromX.toFixed(1)+' → '+f.backgaugeMotion.toX.toFixed(1)+' mm; posición '+s.stop.x.toFixed(1)+' mm':'tope X nominal fijo durante el plegado'}. REPRODUCCIÓN SEGUIDA · desplazamiento X ilustrativo, sin velocidades ni recolocación física de la chapa. ${f.notice}. ${f.sheetTransferAssessment.reason} ${poseAuditText} La conservación geométrica no demuestra apoyo, orientación ni recolocación física. NO CNC / SIN VERIFICAR.`;
+   signedVisible?`PLANO 3D FIRMADO · B${s.bend} ${(s.turn*f.formingProgress).toFixed(1)}° de ${s.turn}° ABAJO · orientación nominal de la pieza fuera de máquina. Retirada, volteo, recolocación y colisiones: NO EVALUADOS. ${f.sheetTransferAssessment.reason} ${poseAuditText} NO CNC.`:`FASE: ${f.phase.toUpperCase()} · Punzón Y nominal ${f.punchY.toFixed(2)} mm · holgura de retirada ${f.punchLift.toFixed(2)} mm · ángulo representado ${f.angle.toFixed(1)}° · matriz fija · ${f.backgaugeMotion.active?'TOPE X '+f.backgaugeMotion.fromX.toFixed(1)+' → '+f.backgaugeMotion.toX.toFixed(1)+' mm; posición '+s.stop.x.toFixed(1)+' mm':'tope X nominal fijo durante el plegado'}. REPRODUCCIÓN SEGUIDA · desplazamiento X ilustrativo, sin velocidades ni recolocación física de la chapa. ${f.notice}. ${f.sheetTransferAssessment.reason} ${poseAuditText} La conservación geométrica no demuestra apoyo, orientación ni recolocación física. NO CNC / SIN VERIFICAR.`;
   const widthInput=c.host.querySelector('.p3-width');
   if(widthInput){
    widthInput.value=String(sheet.width);

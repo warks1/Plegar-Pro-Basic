@@ -52,9 +52,11 @@ test('El editor permite introducir X y Z nominales por pliegue y exige referenci
 
 test('El editor asigna dedos individuales a cada pliegue sin inferir apoyo físico',()=>{
  const editor=fs.readFileSync(require.resolve('../editor2d.js'),'utf8');
- assert.match(editor,/data-ed-bend-fingers=/);
+ assert.match(editor,/data-ed-bend-finger=/);
+ assert.match(editor,/type="checkbox" data-ed-bend-finger=/);
  assert.match(editor,/backgaugeFingerIdsByBend\?\.\[i\]/);
- assert.match(editor,/Array\.from\(el\.selectedOptions\)/);
+ assert.match(editor,/el\.closest\('tr'\)/);
+ assert.match(editor,/querySelectorAll\('input\[data-ed-bend-finger\]:checked'\)/);
  assert.match(editor,/d\.setup\.backgaugeFingerIdsByBend\[i\]=ids\.length\?ids:null/);
  assert.match(editor,/no demuestra apoyo, contacto ni retracción/);
  assert.match(editor,/backgaugeFingerIdsByBend\.push\(null\)/);
@@ -70,4 +72,14 @@ test('La configuración de dedos individuales se puede editar desde Programació
  assert.match(editor,/setMachineEnvelope\(\{machineId:'trumpf-v85'/);
  assert.match(editor,/sheetZOriginMm:parsed\.sheetZOriginMm/);
  assert.match(editor,/backgaugeFingers:parsed\.fingers/);
+});
+
+
+test('La asignación de varios dedos usa controles checkbox táctiles por pliegue',()=>{
+ const editor=fs.readFileSync(require.resolve('../editor2d.js'),'utf8');
+ const css=fs.readFileSync(require.resolve('../editor2d.css'),'utf8');
+ assert.match(editor,/ed-finger-choices/);
+ assert.match(editor,/aria-label="Dedos asignados al pliegue B/);
+ assert.match(css,/\.ed-finger-choices/);
+ assert.match(css,/@media\(max-width:700px\)/);
 });

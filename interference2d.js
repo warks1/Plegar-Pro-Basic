@@ -31,6 +31,18 @@
   }
   return extent;
  }
+ function fingerLayout(model){
+  const fingers=model.machineSetup?.backgaugeFingers;
+  const configured=Array.isArray(fingers)&&fingers.length>0;
+  return {evaluated:false,configured,count:configured?fingers.length:null,
+   positionsZmm:configured?fingers.map(f=>f.zMm):null,
+   fingers:configured?fingers.map(f=>({...f})):null,
+   source:configured?(model.machineSetup.fingerLayoutSource||null):null,
+   zEvaluated:false,
+   reason:configured?
+    'Geometría individual registrada, pero falta la anchura Z de la pieza y su pose 3D para comprobar qué dedos apoyan realmente.':
+    'No se han aportado número de dedos, separación ni posiciones Z individuales; no se puede atribuir el contacto a un dedo concreto.'};
+ }
  function inspect(model){
   // Durante la retirada nominal de la chapa no hay pieza en la zona de
   // trabajo: no evaluar matriz, tope ni alas previas como si siguiera montada.
@@ -39,7 +51,7 @@
    return {evaluated:false,sheetPresented:false,status:'no evaluable · chapa retirada',
     problems:[],flangeClearances:[],priorBendsEvaluated:[],
     backgaugeState:'no evaluable · chapa retirada',backgaugeGap:null,
-    backgaugeRearX:null,backgaugeAssessment:{evaluated:false,state:'sheet-not-present',xMm:null,rearEdgeXmm:null,gapMm:null,contactHeightMm:null,individualFingerLayout:{evaluated:false,count:null,positionsZmm:null,reason:'No se han aportado número de dedos, separación ni posiciones Z individuales; no se puede atribuir el contacto a un dedo concreto.'},retractionAssessment:{evaluated:false,required:null,amountMm:null,reason:'Sin geometría individual de dedos, posiciones Z y volumen de la pieza durante la maniobra, no se puede decidir si hace falta retracción ni cuánto recorrido.'},z:{evaluated:false,reason:'La posición Z y la anchura real de apoyo del dedo no están modeladas.'}},maxDiePenetration:null,dieOverlapSegments:[],
+    backgaugeRearX:null,backgaugeAssessment:{evaluated:false,state:'sheet-not-present',xMm:null,rearEdgeXmm:null,gapMm:null,contactHeightMm:null,individualFingerLayout:fingerLayout(model),retractionAssessment:{evaluated:false,required:null,amountMm:null,reason:'Sin geometría individual de dedos, posiciones Z y volumen de la pieza durante la maniobra, no se puede decidir si hace falta retracción ni cuánto recorrido.'},z:{evaluated:false,reason:'La posición Z y la anchura real de apoyo del dedo no están modeladas.'}},maxDiePenetration:null,dieOverlapSegments:[],
     backgaugeOverlapSegments:[],contactTolerance:Math.min(EPS,(model.thickness||0)/4),
     disclosure:'Chapa no presentada durante el traslado X: no se evalúan interferencias de chapa con matriz, tope ni alas previas en esta fase.'};
   }
@@ -100,7 +112,7 @@
   const result={status:problems.length?'revisar':'sin alertas geométricas',problems,flangeClearances,priorBendsEvaluated:priorSegments.flatMap(p=>p.bends)||[],
 
    backgaugeState,backgaugeGap:tipGap===null?null:Math.round(tipGap*1000)/1000,backgaugeRearX:rear,
-   backgaugeAssessment:{evaluated:rear!==null,state:backgaugeState,xMm:rear!==null&&Number.isFinite(stop.x)?stop.x:null,nominalXmm:Number.isFinite(stop.x)?stop.x:null,rearEdgeXmm:rear,gapMm:tipGap===null?null:Math.round(tipGap*1000)/1000,contactHeightMm:{top:stop.top,bottom:stop.bottom},mode:stop.mode||'unknown',source:stop.source||'unknown',fingerSection2dEvaluated:Array.isArray(machineGeometry?.finger),fingerSection2dSource:machineGeometry?.dimensionsSource||null,supportFootprint:{evaluated:false,reason:'El contorno X/Y del dedo no determina la superficie real de apoyo ni su longitud.'},individualFingerLayout:{evaluated:false,count:null,positionsZmm:null,reason:'No se han aportado número de dedos, separación ni posiciones Z individuales; no se puede atribuir el contacto a un dedo concreto.'},retractionAssessment:{evaluated:false,required:null,amountMm:null,reason:'Sin geometría individual de dedos, posiciones Z y volumen de la pieza durante la maniobra, no se puede decidir si hace falta retracción ni cuánto recorrido.'},z:{evaluated:false,reason:'La posición Z y la anchura real de apoyo del dedo no están modeladas.'}},
+   backgaugeAssessment:{evaluated:rear!==null,state:backgaugeState,xMm:rear!==null&&Number.isFinite(stop.x)?stop.x:null,nominalXmm:Number.isFinite(stop.x)?stop.x:null,rearEdgeXmm:rear,gapMm:tipGap===null?null:Math.round(tipGap*1000)/1000,contactHeightMm:{top:stop.top,bottom:stop.bottom},mode:stop.mode||'unknown',source:stop.source||'unknown',fingerSection2dEvaluated:Array.isArray(machineGeometry?.finger),fingerSection2dSource:machineGeometry?.dimensionsSource||null,supportFootprint:{evaluated:false,reason:'El contorno X/Y del dedo no determina la superficie real de apoyo ni su longitud.'},individualFingerLayout:fingerLayout(model),retractionAssessment:{evaluated:false,required:null,amountMm:null,reason:'Sin geometría individual de dedos, posiciones Z y volumen de la pieza durante la maniobra, no se puede decidir si hace falta retracción ni cuánto recorrido.'},z:{evaluated:false,reason:'La posición Z y la anchura real de apoyo del dedo no están modeladas.'}},
    maxDiePenetration:null,dieOverlapSegments:dieHits,backgaugeOverlapSegments:gaugeHits,contactTolerance:Math.min(EPS,t/4),
    disclosure:'Cruces de franjas de espesor con los contornos representados, tolerancia máxima 0,05 mm. Sin resolución de uniones entre franjas ni profundidad exacta de penetración. Cribado NO certificado. Alas previas solo como bisagras planas idealizadas: no se modelan reposicionamiento, colisiones barridas, radios reales anteriores, deformación, sólidos CAD, ejes CNC ni el entorno 3D. La ausencia de alertas NO demuestra seguridad.'};
   return result;

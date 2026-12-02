@@ -187,6 +187,13 @@ test('El cribado de máquina excluye la chapa retirada durante el movimiento X',
   dieHeight:60,tableLeft:180,tableRight:180,ramWidth:95,ramBottomOffset:100}};
  const moving=K.frame(profile,1,.06).scene;
  assert.equal(moving.sheetPresented,false);
+ const I=require('../interference2d.js');
+ const flat=I.inspect(moving);
+ assert.equal(flat.evaluated,false);
+ assert.equal(flat.sheetPresented,false);
+ assert.deepEqual(flat.problems,[]);
+ assert.deepEqual(flat.flangeClearances,[]);
+ assert.ok(flat.disclosure.includes('no se evalúan interferencias'));
  const skipped=M.inspect(profile,moving);
  assert.equal(skipped.evaluated,false);
  assert.equal(skipped.sheetPresented,false);

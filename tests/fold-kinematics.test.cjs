@@ -11,6 +11,18 @@ test('cycle: approach, bend and retraction are distinct',()=>{
  assert.equal(K.frame(part,0,.5).phase,'plegado');
  assert.equal(K.frame(part,0,1).phase,'retirada');
 });
+test('HOLD mantiene contacto antes de deformar y no añade un segundo pisado',()=>{
+ const contact=K.frame(part,0,.22),hold=K.frame(part,0,.25),forming=K.frame(part,0,.5);
+ assert.equal(hold.phase,'sujeción');
+ eps(contact.angle,0);eps(hold.angle,0);
+ eps(contact.punchY,hold.punchY);
+ eps(hold.punchLift,0);
+ eps(hold.motionMetrics.punchLiftMmPerCycle,0);
+ eps(hold.motionMetrics.formingProgressPerCycle,0);
+ assert.deepEqual(build(contact.scene).vertices,build(hold.scene).vertices);
+ assert.equal(forming.phase,'plegado');
+ assert.ok(forming.angle>0);
+});
 test('on approach sheet is flat while punch descends',()=>{
  const a=K.frame(part,0,0),b=K.frame(part,0,.15);
  eps(a.angle,0);eps(b.angle,0);

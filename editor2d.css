@@ -275,3 +275,6 @@
 .ed-finger-setup textarea{width:100%;min-width:0;max-width:100%;resize:vertical;padding:10px;border:1px solid #34516a;border-radius:7px;background:#071827;color:#e8f4ff;font:12px/1.45 ui-monospace,monospace}
 .ed-finger-setup button{justify-self:start;min-height:42px;padding:8px 14px;border:1px solid #64bde9;border-radius:7px;background:#0b527d;color:#fff;font-weight:700}
 @media(max-width:700px){.ed-finger-setup button{width:100%}}
+
+.ed-finger-choices{display:flex;flex-wrap:wrap;gap:5px;min-width:120px}.ed-finger-choice{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border:1px solid rgba(115,170,205,.38);border-radius:6px;background:rgba(5,25,40,.5);font-size:.76rem;white-space:nowrap}.ed-finger-choice input{width:16px;height:16px;accent-color:#58bce9;margin:0}.ed-finger-choice:has(input:checked){border-color:#58bce9;background:rgba(20,105,145,.28)}
+@media(max-width:700px){.ed-finger-choices{gap:7px}.ed-finger-choice{min-height:36px;padding:6px 9px}}

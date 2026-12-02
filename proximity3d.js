@@ -53,6 +53,8 @@
  function completedPrisms(sheet){
   if(!Array.isArray(sheet?.vertices)||!Array.isArray(sheet?.segmentStatuses)||!Number.isFinite(sheet.thickness)||sheet.thickness<=0||!Number.isFinite(sheet.width)||sheet.width<=0)throw new Error('Malla de chapa incompleta.');
   if(sheet.vertices.length!==4*(sheet.segmentStatuses.length+1))throw new Error('Estaciones de chapa inconsistentes.');
+  if(!sheet.vertices.every(v=>Number.isFinite(v?.x)&&Number.isFinite(v?.y)&&Number.isFinite(v?.z)))
+   throw new Error('La malla de chapa contiene coordenadas no finitas.');
   const out=[];
   // La extrusión puede recorrer Z en sentido negativo cuando el datum está
   // en el borde máximo. El volumen de la chapa ocupa siempre [minZ,maxZ]:

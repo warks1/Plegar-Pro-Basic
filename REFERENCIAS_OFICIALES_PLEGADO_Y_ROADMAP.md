@@ -410,3 +410,11 @@ Esta auditoría no declara el problema resuelto. Define la diferencia entre lo q
 - Se ha cambiado el preset de los ejemplos a WILA–TRUMPF 15.630 (86°, R0.8, H195 mm, 100 T/m según transcripción) y matriz 25.105 (V16, 86°, H120 mm, R1.6 según transcripción), ambas referencias de catálogo MECOS incluidas en la biblioteca.
 - Se ha añadido una prueba que exige que los cuatro ejemplos resuelvan las dos referencias de la misma familia y que coincidan sus ángulos nominales. Caché offline v152.
 - Este cambio corrige la selección demostrativa de herramientas; no certifica el acoplamiento físico del amarre V85 ni convierte los perfiles reconstruidos en CAD OEM. Las cotas del catálogo se conservan con procedencia y estado no verificado.
+
+
+### Seguridad de diagnóstico en pliegues negativos — 02/12/2026
+
+- Hallazgo: el visor calculaba y mostraba cribado 2D/3D, muestreo y envolvente de máquina usando la pose nominal sobre la V incluso cuando el pliegue negativo se estaba mostrando como pieza firmada fuera de máquina. Esa colocación no representa el volteo/recolocación pendiente y podía producir avisos de colisión que no describían una trayectoria física evaluada.
+- Corrección en piece3d-view.js: cuando el ángulo activo es negativo y la transferencia física no está evaluada, se omiten el cribado espacial, el muestreo del ciclo y el diagnóstico de envolvente de máquina; se muestran como NO EVALUADOS y se desactiva la exportación del informe de ese muestreo. También se evita colorear colisiones en la vista nominal alternativa.
+- Prueba nueva tests/negative-fold-ui-safety.test.cjs: confirma que el tercer golpe Omega es B4 −90°, que el volteo sigue pendiente y que el visor no publica resultados de colisión basados en la pose no validada.
+- Caché offline v153. Esta corrección elimina diagnósticos engañosos; no resuelve todavía la animación física de agarre, retirada, volteo y recolocación ni la colisión real con dedos.

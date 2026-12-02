@@ -11,22 +11,41 @@
  const rad=d=>d*Math.PI/180;
  const point=(x,y)=>({x:Math.round(x*1e6)/1e6,y:Math.round(y*1e6)/1e6});
  const add=(a,b)=>point(a.x+b.x,a.y+b.y);
+ const validPoint=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
  const rotate=(p,origin,angle)=>{
   const x=p.x-origin.x,y=p.y-origin.y,c=Math.cos(angle),s=Math.sin(angle);
   return point(origin.x+x*c-y*s,origin.y+x*s+y*c);
  };
+ function validate(profile,step,progress,scene){
+  if(!profile||!Array.isArray(profile.angles)||!Array.isArray(profile.segments)||
+   !Array.isArray(profile.sequence)||profile.angles.length<1||
+   profile.segments.length!==profile.angles.length+1||
+   profile.sequence.length!==profile.angles.length)
+   throw new Error('Perfil incompleto: se requieren N pliegues, N+1 tramos y una secuencia completa.');
+  const n=profile.angles.length;
+  if(!profile.angles.every(Number.isFinite)||!profile.segments.every(v=>Number.isFinite(v)&&v>0))
+   throw new Error('El perfil contiene ángulos o longitudes no válidos.');
+  if(!profile.sequence.every(v=>Number.isInteger(v)&&v>=1&&v<=n)||
+   new Set(profile.sequence).size!==n)
+   throw new Error('La secuencia debe contener una sola vez cada pliegue B.');
+  if(!Number.isInteger(step)||step<0||step>=n)
+   throw new Error('Paso de secuencia fuera de rango.');
+  if(!Number.isFinite(progress)||progress<0||progress>1)
+   throw new Error('Progreso de pose entre 0 y 1.');
+  if(!validPoint(scene?.center)||!validPoint(scene?.wingLeft)||!validPoint(scene?.wingRight)||
+   !Array.isArray(scene?.centerline)||scene.centerline.length<2||
+   !scene.centerline.every(validPoint)||!Number.isFinite(scene.turn))
+   throw new Error('Escena incompleta: centro, alas, arco y ángulo deben ser finitos.');
+ }
  function assemble(profile,step,progress,scene){
+  validate(profile,step,progress,scene);
   const activeBend=profile.sequence[step];
-  if(!Number.isInteger(activeBend)||!scene?.center||!scene?.wingLeft||!scene?.wingRight||!Array.isArray(scene.centerline))
-   throw new Error('No se puede colocar el perfil completo en el golpe activo.');
   const completed=new Set(profile.sequence.slice(0,step));
   const turns=profile.angles.map((angle,i)=>{
    const bend=i+1;
    if(bend===activeBend)return Math.abs(angle)*progress;
    return completed.has(bend)?angle:0;
   });
-  // Vértices de toda la pieza desde el plano. Cada pliegue ya concluido
-  // conserva su giro con signo; los pendientes permanecen planos.
   const vertices=[{x:0,y:0}];let direction=0;
   profile.segments.forEach((length,i)=>{
    if(i>0)direction+=rad(turns[i-1]);
@@ -35,7 +54,6 @@
   });
   const pivot=vertices[activeBend],sumBefore=turns.slice(0,activeBend-1).reduce((a,b)=>a+b,0);
   const beta=rad(Math.abs(scene.turn)*progress/2);
-  // Giro rígido nominal para apoyar el B seleccionado sobre el centro de la V.
   const mounting=beta+rad(sumBefore);
   const mapped=vertices.map(v=>rotate(v,pivot,mounting));
   mapped[activeBend]=point(scene.center.x,scene.center.y);
@@ -46,7 +64,6 @@
   mapped[activeBend-1]=point(scene.wingLeft.x,scene.wingLeft.y);
   mapped[activeBend]=point(scene.center.x,scene.center.y);
   mapped[activeBend+1]=point(scene.wingRight.x,scene.wingRight.y);
-
   const left=[],right=[],hinges=[];
   for(let bend=activeBend-1;bend>=1;bend--){
    left.push({from:mapped[bend],to:mapped[bend-1],throughBend:bend,
@@ -58,9 +75,6 @@
     status:completed.has(bend)?'realizado':'pendiente',length:profile.segments[bend]});
    hinges.push({bend,point:mapped[bend],status:completed.has(bend)?'realizado':'pendiente'});
   }
-  // Auditoría de conservación de longitudes: los tramos no adyacentes al
-  // pliegue activo deben permanecer rígidos bajo giro y traslación. Los dos
-  // tramos que llegan al arco activo se separan porque incorporan tangencia.
   const segmentIntegrity=profile.segments.map((expectedMm,index)=>{
    const actualMm=Math.hypot(mapped[index+1].x-mapped[index].x,mapped[index+1].y-mapped[index].y);
    const activeAdjacent=index===activeBend-1||index===activeBend;

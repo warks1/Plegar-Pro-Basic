@@ -15,7 +15,7 @@ test('La ficha V85 muestra el editor de dedos sin precargar medidas ficticias',(
 });
 
 test('La ficha conserva las medidas guardadas al volver a abrir Máquinas',()=>{
- const setup=C.validateSetup({...base,fingerLayoutSource:'Medición manual',backgaugeFingers:[
+ const setup=C.validateSetup({...base,fingerLayoutSource:'Medición manual',sheetZOriginMm:0,backgaugeFingers:[
   {id:'F1',zMm:120,widthZmm:45,depthXmm:80,retractTravelMm:20},
   {id:'F2',zMm:620,widthZmm:45,depthXmm:80,retractTravelMm:null}
  ]});
@@ -27,7 +27,7 @@ test('La ficha conserva las medidas guardadas al volver a abrir Máquinas',()=>{
 });
 
 test('Los valores textuales guardados se escapan al renderizar la ficha',()=>{
- const setup=C.validateSetup({...base,fingerLayoutSource:'Medición <manual>',backgaugeFingers:[
+ const setup=C.validateSetup({...base,fingerLayoutSource:'Medición <manual>',sheetZOriginMm:0,backgaugeFingers:[
   {id:'F&amp;1',zMm:120,widthZmm:45,depthXmm:80}
  ]});
  const html=M.html(setup);

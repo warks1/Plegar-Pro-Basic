@@ -374,7 +374,7 @@ test('El cribado axial de dedos exige datum común y no declara apoyo',()=>{
  const fingers=[{id:'F1',zMm:10,widthZmm:20,depthXmm:40},{id:'F2',zMm:80,widthZmm:20,depthXmm:40}];
  const mismatch=I.assessFingerAxialOverlap(fingers,['F1'],{minMm:0,maxMm:30,sheetZOriginMm:0},10);
  assert.equal(mismatch.evaluated,false);
- assert.match(mismatch.reason,/No coincide/);
+ assert.match(mismatch.reason,/no coincide/);
  const result=I.assessFingerAxialOverlap(fingers,['F1','F2'],{minMm:0,maxMm:30,sheetZOriginMm:10},10);
  assert.equal(result.evaluated,true);
  assert.deepEqual(result.overlapFingerIds,['F1']);

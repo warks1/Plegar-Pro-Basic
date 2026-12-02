@@ -102,3 +102,20 @@ Cada golpe debe tener una sola aproximación/descenso, mantener contacto durante
 - PlegadoX `R108_PLANIFICADOR_RECORRIDO_TOPES_XR.md`
 
 **Conclusión:** Plegar Pro Plus ya contiene varias de las correcciones de dirección y geometría del dedo, pero todavía no demuestra el apoyo real de la chapa sobre Support ni la transferencia física entre pliegues. La siguiente mejora prioritaria es implementar y probar el evaluador de apoyo por golpe, sin fingir validación volumétrica.
+
+## Implementación iniciada en Plegar Pro Plus · 02/12/2026
+
+A partir de esta comparación se han publicado estos cambios en este repositorio:
+
+- `interference2d.js`: nueva comprobación `supportSeat2d` para Stop/Support. En Support 2 calcula si la fibra media queda a medio espesor de la repisa, con solape longitudinal mínimo y tolerancia explícita. Si la sección no asienta, añade el aviso `SUPPORT_NOT_SEATED`.
+- El diagnóstico conserva separado `supportFootprint.evaluated=false`: el nuevo cálculo sólo cubre asiento de sección X/Y; no afirma huella real, Z1/Z2, estabilidad ni reparto de carga.
+- La rama de chapa retirada informa que el asiento no se evalúa, en vez de reutilizar el último contacto.
+- `tests/backgauge-assessment.test.cjs`: pruebas de asiento correcto en Support y de chapa separada de la repisa.
+- `machine-v85.js` conserva la geometría de Support con superficie `horizontal-shelf`; el evaluador se ha ajustado a ese nombre real.
+- `sequence-pose.js`: se ha sustituido la rotación inferida sumando giros por una alineación de la pose completa con el vector real del ala izquierda que entrega la geometría de contacto. El arco activo ya se encuentra en coordenadas de máquina y no se vuelve a rotar. Se busca evitar que una suma de signos coloque las alas previas al revés en órdenes mixtos.
+
+La regresión focalizada de CI se ha ampliado para ejecutar también `backgauge-assessment.test.cjs`.
+
+**Estado de verificación:** los commits actuales todavía no tienen una ejecución de Actions de motor/interfaz confirmada. Los fallos de Actions anteriores pertenecen a SHA anteriores: uno detectó una aserción sensible a mayúsculas en el aviso de recolocación y otro detectó la regresión de dirección firmada. La aserción de texto se ha corregido; la alineación geométrica nueva y las pruebas Support quedan pendientes de ejecución en el SHA actual. No declarar esta mejora validada hasta que pase CI.
+
+**Límite:** `supportSeat2d` es un cribado geométrico 2D del asiento sobre la repisa esquemática de V85. No sustituye CAD OEM ni la comprobación de dos dedos en Z, y no autoriza CNC.

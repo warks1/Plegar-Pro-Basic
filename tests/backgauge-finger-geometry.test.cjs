@@ -1,0 +1,47 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const C=require('../bendcalc'),F=require('../fold-kinematics'),I=require('../interference2d');
+
+const base={machineId:'trumpf-v85',punch:'amada-p-11.101',die:'v16-88',radius:2};
+const fingers=[
+ {id:'F1',zMm:120,widthZmm:45,depthXmm:80,retractTravelMm:25},
+ {id:'F2',zMm:620,widthZmm:45,depthXmm:80,retractTravelMm:25}
+];
+
+test('Acepta dedos individuales solo con cotas y origen de medición explícitos',()=>{
+ const setup=C.validateSetup({...base,backgaugeFingers:fingers,fingerLayoutSource:'Medición manual en máquina'});
+ assert.deepEqual(setup.backgaugeFingers,fingers);
+ assert.equal(setup.fingerLayoutSource,'Medición manual en máquina');
+ assert.deepEqual(C.validateSetup(JSON.parse(JSON.stringify(setup))).backgaugeFingers,fingers);
+});
+
+test('No inventa geometría si no se ha configurado ningún dedo',()=>{
+ const setup=C.validateSetup(base);
+ assert.equal(Object.hasOwn(setup,'backgaugeFingers'),false);
+ assert.equal(Object.hasOwn(setup,'fingerLayoutSource'),false);
+});
+
+test('Rechaza identificadores duplicados, cotas incompletas y origen ausente',()=>{
+ assert.throws(()=>C.validateSetup({...base,backgaugeFingers:fingers}),/origen de las medidas/);
+ assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'Medición manual',backgaugeFingers:[fingers[0],{...fingers[1],id:'F1'}]}),/duplicado/);
+ assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'Medición manual',backgaugeFingers:[{id:'F1',zMm:0,widthZmm:0,depthXmm:20}]}),/widthZmm/);
+ assert.throws(()=>C.validateSetup({...base,fingerLayoutSource:'Medición manual',backgaugeFingers:Array(17).fill(fingers[0]).map((x,i)=>({...x,id:'F'+i}))}),/1 y 16/);
+});
+
+test('Registrar dedos no equivale a validar apoyo ni retracción 3D',()=>{
+ const profile={name:'Omega',material:'S235JR',thickness:2,segments:[60,85,120,85,60],
+  angles:[90,90,90,90],sequence:[1,2,4,3],
+  setup:{...base,backgaugeFingers:fingers,fingerLayoutSource:'Medición manual en máquina'}};
+ const scene=F.frame(profile,0,.22).scene;
+ const a=scene.interferences.backgaugeAssessment;
+ assert.equal(a.individualFingerLayout.configured,true);
+ assert.equal(a.individualFingerLayout.count,2);
+ assert.deepEqual(a.individualFingerLayout.fingers,fingers);
+ assert.equal(a.individualFingerLayout.zEvaluated,false);
+ assert.equal(a.supportFootprint.evaluated,false);
+ assert.equal(a.retractionAssessment.evaluated,false);
+ const removed=I.inspect({...scene,sheetPresented:false}).backgaugeAssessment;
+ assert.equal(removed.individualFingerLayout.configured,true);
+ assert.equal(removed.individualFingerLayout.count,2);
+ assert.equal(removed.retractionAssessment.required,null);
+});

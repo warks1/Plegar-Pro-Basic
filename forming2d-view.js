@@ -236,7 +236,8 @@ function render(){
  if(motion?.sheetTransferAssessment){
   const transfer=motion.sheetTransferAssessment;
   ctl.host.querySelector('.f2-cycle-state').textContent+=' · TRANSFERENCIA: '+transfer.reason+
-   (transfer.evaluated?'':' · NO EVALUADA; NO SE AUTORIZA COMO MANIOBRA FÍSICA.');
+   (transfer.evaluated?'':' · NO EVALUADA; NO SE AUTORIZA COMO MANIOBRA FÍSICA.')+
+   (Array.isArray(transfer.operations)?' · OPERACIONES: '+transfer.operations.map(op=>op.label+': '+op.status.replace(/_/g,' ')).join(' | '):'');
  }
  if(m.requiresTurnover)ctl.host.querySelector('.f2-cycle-state').textContent+=' · B'+m.bend+' '+m.turn+'° exige VOLTEO PREVIO: retirada, giro y recolocación no simulados.'+
    (signedVisible?' SENTIDO FIRMADO ABAJO, NO CONTACTO EN LA V.':' GOLPE NOMINAL CON CHAPA PREVIAMENTE VOLTEADA.');

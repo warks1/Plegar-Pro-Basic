@@ -103,7 +103,7 @@
    sheetFaceMirroredForMachine:mountSign<0,
    mountingAngleDeg:mounting*180/Math.PI,physicallyRepositioned:false,
    note:mountSign<0?
-    'Pose nominal en cara de montaje volteada: los pliegues previos se reflejan para mantener el sentido local del golpe sobre V. No simula agarre, trayectoria ni recolocación física.':
+    'Pose nominal en cara de montaje volteada: los pliegues previos se reflejan para mantener el sentido local del golpe sobre V. No simula agarre ni trayectoria. No anima ni valida la recolocación física.':
     'Pieza completa reconstruida con giros nominales y bisagras previas agudas. No anima ni valida la recolocación física.'};
  }
  return {assemble};

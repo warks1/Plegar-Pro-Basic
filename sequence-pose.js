@@ -58,9 +58,16 @@
    const last=vertices.at(-1);
    vertices.push(point(last.x+Math.cos(direction)*length,last.y-Math.sin(direction)*length));
   });
-  const pivot=vertices[activeBend],sumBefore=turns.slice(0,activeBend-1).reduce((a,b)=>a+b,0);
-  const beta=rad(Math.abs(scene.turn)*progress/2);
-  const mounting=beta+rad(sumBefore);
+  const pivot=vertices[activeBend];
+  // Alinear la pieza completa con la dirección REAL del ala izquierda
+  // que entrega el modelo de contacto sobre la V. No inferir esta rotación
+  // sumando ángulos: con pliegues negativos y secuencias no contiguas esa
+  // suma puede colocar las alas previas en el sentido contrario.
+  const sourceAngle=Math.atan2(vertices[activeBend-1].y-pivot.y,
+   vertices[activeBend-1].x-pivot.x);
+  const targetAngle=Math.atan2(scene.wingLeft.y-scene.center.y,
+   scene.wingLeft.x-scene.center.x);
+  const mounting=targetAngle-sourceAngle;
   const mapped=vertices.map(v=>rotate(v,pivot,mounting));
   mapped[activeBend]=point(scene.center.x,scene.center.y);
   const leftOffset=point(scene.wingLeft.x-mapped[activeBend-1].x,scene.wingLeft.y-mapped[activeBend-1].y);
@@ -92,7 +99,7 @@
   });
   const rigidSegments=segmentIntegrity.filter(item=>!item.activeAdjacent);
   const rigidLengthIntegrity=rigidSegments.length===0||rigidSegments.every(item=>item.status==='LONGITUD_CONSERVADA');
-  const curve=scene.centerline.map(p=>rotate(p,scene.center,mounting));
+  // La curva activa ya está en coordenadas de máquina; no volver a rotarla.\n  const curve=scene.centerline.map(p=>point(p.x,p.y));
   curve[0]=point(scene.wingLeft.x,scene.wingLeft.y);
   curve[curve.length-1]=point(scene.wingRight.x,scene.wingRight.y);
   const contour=[...left.slice().reverse().map(item=>item.to),...curve,...right.map(item=>item.to)];

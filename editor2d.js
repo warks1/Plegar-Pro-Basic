@@ -67,13 +67,13 @@ function modify(fn){
  undoStack.push(clone(fromEditor(lastState()))); // estado anterior exacto
  if(undoStack.length>50)undoStack.shift();redoStack=[];
  selected=Math.min(selected,state.angles.length);
- persist();render();return true;
+ const saved=persist();render();if(!saved)inform('CAMBIO SOLO EN MEMORIA: no se pudo guardar en este dispositivo. Exporta el perfil JSON antes de cerrar.');return true;
 }
 // Se guarda la versión previa explícitamente al entrar en cada modificación.
 let historySource=null;
 function lastState(){return historySource || state;}
 function edit(fn){historySource=clone(state);try{return modify(fn);}finally{historySource=null;}}
-function history(action){const from=action==='undo'?undoStack:redoStack, to=action==='undo'?redoStack:undoStack;if(!from.length)return;to.push(clone(state));state=from.pop();selected=Math.min(selected,state.angles.length);persist();render();inform(action==='undo'?'Cambio deshecho.':'Cambio rehecho.');}
+function history(action){const from=action==='undo'?undoStack:redoStack, to=action==='undo'?redoStack:undoStack;if(!from.length)return;to.push(clone(state));state=from.pop();selected=Math.min(selected,state.angles.length);const saved=persist();render();inform(saved?(action==='undo'?'Cambio deshecho.':'Cambio rehecho.'):'CAMBIO SOLO EN MEMORIA: no se pudo guardar en este dispositivo. Exporta el perfil JSON antes de cerrar.');}
 function readNumber(input,min,max){const v=Number(input.value);if(!input.value.trim()||!Number.isFinite(v)||v<min||v>max){inform(`Valor no válido: ${input.getAttribute('aria-label')||input.name||'campo'}.`);render();return null;}return v;}
 function draw(){
  const points=G.vertices(state);
@@ -484,7 +484,7 @@ async function imported(event){
   const incoming=JSON.parse(await file.text());
   if(incoming.format!=='plegar-pro-profile2d'||![1,2].includes(incoming.version))throw new Error('Formato de archivo no compatible.');
   const next=fromEditor(incoming);
-  undoStack.push(clone(state));if(undoStack.length>50)undoStack.shift();redoStack=[];state=next;selected=1;persist();render();inform('Perfil importado y guardado.');
+  undoStack.push(clone(state));if(undoStack.length>50)undoStack.shift();redoStack=[];state=next;selected=1;const saved=persist();render();inform(saved?'Perfil importado y guardado.':'Perfil importado, pero NO guardado en este dispositivo. Exporta el perfil JSON antes de cerrar.');
  }catch(e){inform(`No se pudo importar: ${e.message}`);}finally{event.target.value='';}
 }
 function mount(){

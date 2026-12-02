@@ -1,6 +1,6 @@
 /* Curvado por golpes: planificación geométrica sobre la fibra neutra.
  * CSV: ficha trazable con datos de proceso y avisos explícitos de no validación.
- * El validador acepta decimales ES con coma y rechaza tipos/formats ambiguos.
+ * El validador acepta decimales ES con coma y rechaza tipos o formatos ambiguos.
  * BA = (Ri + K e) θ. Golpes en centros de N intervalos iguales.
  * Las posiciones son marcas en el desarrollo, no valores del eje X.
  * Referencia de proceso: https://trushop.my.trumpf.com/en_GB/bending-tools/request-for-special-applications/radius-bending-SA12350

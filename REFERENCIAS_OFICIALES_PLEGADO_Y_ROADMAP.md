@@ -67,6 +67,16 @@ Este documento recoge funciones publicadas por los fabricantes como referencia f
 4. Barrido continuo de sólidos durante aproximación, plegado, retirada, retracción, volteo y recolocación; no sustituirlo por unas pocas muestras 2D.
 5. Configuraciones de máquina independientes y versionadas, sin mezclar dimensiones de Trumpf, Bystronic, Cybelec u otros fabricantes.
 
+### Avance posterior · configuración de dedos individuales V85
+
+- Se incorpora en el esquema de programa `backgaugeFingers` para registrar entre 1 y 16 dedos con identificador, centro Z, anchura axial, fondo X y recorrido máximo de retracción (opcional).
+- Cada conjunto requiere indicar el origen de sus medidas. Se rechazan IDs duplicados, cotas obligatorias ausentes y valores fuera de rango.
+- La ficha de la TRUMPF V85 incorpora un editor para añadir/guardar dedos medidos y conservarlos en el programa activo.
+- El diagnóstico distingue ahora entre dedos configurados y apoyo Z evaluado. Aunque se introduzcan las medidas, el contacto real, la huella de apoyo y la retracción necesaria siguen **sin evaluar** mientras no exista anchura/contorno axial de la pieza y su pose/volumen barrido 3D.
+- Registrar el recorrido máximo disponible del eje no equivale a calcular cuánto debe retraerse el tope en un pliegue concreto.
+- Pruebas nuevas: validación, persistencia JSON, IDs duplicados, cotas incompletas, límite de 16 dedos y conservación del estado no evaluado en la fase de retirada.
+- La interfaz incorpora filas de entrada adaptables a móvil; no precarga números ficticios para la máquina del propietario.
+
 ## Estado técnico comprobado en el código
 
 - `sequence-planner.js`: buscador acotado de órdenes, puntuación de riesgos y bloqueo de recomendación si faltan cotas o existen riesgos.

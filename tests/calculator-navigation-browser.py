@@ -175,7 +175,7 @@ with sync_playwright() as pw:
    page.locator('[data-csv]').click()
   csv_path=Path(csv_download.value.path())
   csv_text=csv_path.read_text(encoding='utf-8-sig')
-  for field in ['Punzón','Matriz','Longitud de plegado mm','Paso entre golpes mm','Validación física','Autorización CNC','Curva recuperada']:
+  for field in ['Punzón','Matriz','Longitud de plegado mm','Paso entre golpes mm','Validación física','Autorización CNC','Avisos geométricos','Curva recuperada']:
    assert field in csv_text,field
   assert 'POLIGONAL_IDEALIZADO' in csv_text
   assert '"\'=CMD()"' in csv_text

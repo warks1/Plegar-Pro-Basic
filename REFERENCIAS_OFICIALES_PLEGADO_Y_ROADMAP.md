@@ -333,3 +333,6 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 - Ahora los prismas de alas completadas utilizan los límites absolutos `zMinMm` y `zMaxMm`; si no están disponibles, recuperan el intervalo real de los vértices de la malla.
 - Se rechazan bandas no finitas, degeneradas o superiores a 5000 mm.
 - Se añaden pruebas para extrusión inversa, recuperación por vértices y banda degenerada. Esto corrige la referencia axial del cribado volumétrico; no convierte el muestreo temporal en barrido continuo ni certifica colisiones físicas.
+
+
+- Se añade una prueba de integración que construye la misma chapa desde ambos bordes axiales (1000→1320 y 1320→1000) y compara las distancias volumétricas frente a los mismos útiles. La orientación del datum no debe cambiar la separación física nominal.

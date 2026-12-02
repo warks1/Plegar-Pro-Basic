@@ -29,7 +29,7 @@ test('El layout individual sigue sin evaluarse durante la retirada de chapa',()=
 test('Desglosa por dedo las cotas disponibles sin declarar apoyo evaluado',()=>{
  const measuredFingers=[
   {id:'F1',zMm:120,widthZmm:45,depthXmm:80,retractTravelMm:25,xCenterMm:350},
-  {id:'F2',zMm:620,widthZmm:null,depthXmm:80,retractTravelMm:25,xCenterMm:null}
+  {id:'F2',zMm:620,widthZmm:45,depthXmm:80,retractTravelMm:25}
  ];
  const setup=C.validateSetup({machineId:'trumpf-v85',punch:'amada-p-11.101',die:'v16-88',radius:2,
   backgaugeFingers:measuredFingers,fingerLayoutSource:'Medición manual en máquina',sheetZOriginMm:0});
@@ -40,7 +40,7 @@ test('Desglosa por dedo las cotas disponibles sin declarar apoyo evaluado',()=>{
  assert.equal(a.individualFingerLayout.fullyMeasuredCount,1);
  assert.deepEqual(a.individualFingerLayout.incompleteFingerIds,['F2']);
  assert.deepEqual(a.individualFingerLayout.measurementReadiness[0].missing,[]);
- assert.deepEqual(a.individualFingerLayout.measurementReadiness[1].missing,['widthZmm','xCenterMm']);
+ assert.deepEqual(a.individualFingerLayout.measurementReadiness[1].missing,['xCenterMm']);
  assert.equal(a.supportFootprint.evaluated,false);
  assert.equal(a.retractionAssessment.evaluated,false);
 });

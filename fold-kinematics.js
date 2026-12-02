@@ -11,6 +11,7 @@
  const G=typeof require==='function'?require('./forming2d.js'):window.PlegarFormingGeometry;
  const I=typeof require==='function'?require('./interference2d.js'):window.PlegarInterference2D;
  const Pose=typeof require==='function'?require('./sequence-pose.js'):window.PlegarSequencePose;
+ const GaugeReference=typeof require==='function'?require('./backgauge-reference.js'):window.PlegarBackgaugeReference;
  const clamp=n=>Math.max(0,Math.min(1,n));
  // Smootherstep quintic: posición, velocidad y aceleración continuas en ambos extremos.
  // Es una ley de interpolación visual normalizada, no un perfil servo calibrado.
@@ -60,6 +61,7 @@
    formingProgressPerCycle:formingVelocity,units:'mm or normalized progress per full illustrative cycle',
    calibratedToMachine:false};
   const scene=G.scene(profile,step,formingProgress);
+  scene.stop={...scene.stop,supportReference:GaugeReference.resolve(profile,scene.bend)};
   // Reconstruir la pieza entera con todas las curvas ejecutadas. El antiguo
   // ensamblaje local omitía pliegues no contiguos al B activo (p. ej. Omega 1-2-4-3).
   scene.assembly=Pose.assemble(profile,step,formingProgress,scene);

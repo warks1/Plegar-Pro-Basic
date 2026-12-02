@@ -339,7 +339,7 @@ document.addEventListener('click',event=>{
  }
  const step=event.target.closest('[data-step]');if(step){stopPlayer();setStep(Number(step.dataset.step));return;}
  const chosenDie=event.target.closest('[data-dev-die]');if(chosenDie){
-   try{window.PlegarEditor2D.setDie(chosenDie.dataset.devDie);switchScreen('Programación 2D');toast('Matriz nominal aplicada. Revisa radio interior y compatibilidad real.');}
+   try{window.PlegarEditor2D.setDie(chosenDie.dataset.devDie);switchScreen('Programación 2D');toast('Matriz nominal aplicada. Compatibilidad de amarre y montaje con la TRUMPF V85: SIN EVALUAR. No usar como autorización CNC. Revisa también el radio interior.');}
    catch(error){toast('No se pudo seleccionar la matriz: '+error.message);}return;
   }
   if(event.target.closest('[data-dev-open-editor]')){switchScreen('Programación 2D');return;}

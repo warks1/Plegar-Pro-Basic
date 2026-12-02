@@ -76,6 +76,14 @@ test('Support 2 comprueba asiento de la chapa sobre repisa y no solo contacto X'
  assert.equal(displaced.evaluated,true);
  assert.equal(displaced.seated,false,
   'Una chapa separada de la repisa no debe marcarse como asentada');
+ const shortOfWall=I.assessSupportSeat2d([
+  {x:feature.from.x,y:feature.from.y-scene.thickness/2},
+  {x:feature.to.x-5,y:feature.to.y-scene.thickness/2}
+ ],scene.thickness,feature);
+ assert.equal(shortOfWall.shelfSeated,true);
+ assert.equal(shortOfWall.frontContact2d,false);
+ assert.equal(shortOfWall.seated,false,
+  'Apoyar en la repisa sin llegar a la contrahuella no es un apoyo Support completo');
 });
 
 test('Support 2 advierte si la chapa está separada de la repisa aunque el dedo siga dibujado',()=>{

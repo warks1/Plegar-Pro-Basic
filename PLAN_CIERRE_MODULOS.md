@@ -22,7 +22,7 @@ Este documento organiza el cierre funcional por los módulos reales que declara 
 | 1 | Agenda | EN REVISIÓN | Flujo completo de alta/edición, filtros, solapes, importación/exportación, persistencia y accesibilidad. Corregido el falso conflicto cuando falta operario; comparación de operarios sin distinguir mayúsculas. |
 | 2 | Producción | EN REVISIÓN | Seguimiento conectado a Agenda, cambios de estado, recuperación de errores de almacenamiento y preparación de lotes de útiles. El agrupador no certifica compatibilidad física. |
 | 3 | Curva perfecta | EN REVISIÓN | Validación de parámetros, geometría por golpes, marcas, reproducción, importación/exportación y límites de proceso. Añadida protección CSV frente a fórmulas; CI de esa prueba pendiente de quedar verde. |
-| 4 | Proyectos | PENDIENTE | Persistencia, recuperación, asociación real con geometría y separación de ejemplos/borradores. |
+| 4 | Proyectos | EN REVISIÓN | Corregido el vínculo del programa actual para guardar también el ancho real del editor. Si la copia local está dañada, se bloquean escrituras y se permite exportar el JSON original recuperable. Pendiente prueba de navegador específica de recuperación y cierre de todos los flujos. |
 | 5 | Planos | PENDIENTE | Biblioteca local, clientes, importación, PDF/DXF, exportación y trazabilidad; no fingir conversión CAD no soportada. |
 | 6 | Programación 2D | PENDIENTE | Edición, medidas, signos, orden, topes, guardado, desarrollo y coherencia de datos. |
 | 7 | Programación 3D | PENDIENTE | Geometría y sincronización con 2D, anchura, herramientas y selección de paso. |
@@ -43,6 +43,7 @@ Este documento organiza el cierre funcional por los módulos reales que declara 
 - Agenda: `agenda-core.js` evita declarar conflictos entre trabajos sin operario asignado. Los nombres de operario se comparan sin distinguir mayúsculas/minúsculas. Prueba añadida en `tests/workshop-core.test.cjs`.
 - Producción: `tooling-optimizer.js` rechaza tiempos medidos negativos, infinitos o no numéricos en lugar de presentarlos como «no configurados». Prueba añadida en `tests/tooling-optimizer.test.cjs`.
 - Curva perfecta: `curve-core.js` neutraliza valores de texto que podrían ejecutarse como fórmulas al abrir CSV; mantiene las cadenas numéricas negativas como números. Prueba en `tests/workshop-core.test.cjs`.
+- Proyectos: la vinculación del programa actual pasa por `linkProjectPlan`, valida geometría y ancho, y persiste ambos. Los datos locales dañados ya no se sobrescriben silenciosamente: el módulo ofrece exportar la cadena original recuperable y bloquea altas/vínculos mientras exista el problema. Pruebas estáticas en `tests/project-recovery-errors.test.cjs`.
 
 ## Pendiente de verificación al registrar esta revisión
 

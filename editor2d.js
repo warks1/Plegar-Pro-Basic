@@ -364,6 +364,7 @@ if(el.id==='ed-table-left'){if(el.value.trim()===''){edit(d=>{d.setup.tableLeft=
   if(!Number.isInteger(i)||i<0||i>=state.angles.length)return;
   const raw=el.value.trim(),z=raw===''?null:readNumber(el,-10000,10000);
   if(raw!==''&&z===null)return;
+  if(z!==null&&!state.setup.backgaugeZReference){inform('Indica primero la referencia/origen Z en los parámetros del tope.');render();return;}
   edit(d=>{
    if(!d.setup.backgaugeZByBend)d.setup.backgaugeZByBend=d.angles.map(()=>null);
    d.setup.backgaugeZByBend[i]=z;

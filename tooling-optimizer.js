@@ -48,7 +48,8 @@
    assumptions:['Se agrupan sólo coincidencias exactas de identificador de punzón y matriz.',
     'No se presupone que útiles de la misma familia sean intercambiables.',
     'No se comprueban longitud, altura, amarre, segmentos, tonelaje, compatibilidad ni disponibilidad física.',
-    'El orden agrupado es una propuesta de preparación; el orden de plegado de cada pieza no cambia.'],
+    'El orden agrupado es una propuesta de preparación; el orden de plegado de cada pieza no cambia.',
+    ...(!initialChangeKnown?['Sin útil inicial declarado, los cambios cuentan sólo transiciones entre grupos; no incluyen el montaje inicial.']:[])],
    physicallyValidated:false,cncApproved:false};
  }
  function html(plan){

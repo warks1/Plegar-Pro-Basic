@@ -92,7 +92,9 @@
      depthXmm:measure('depthXmm',1,500),retractTravelMm:measure('retractTravelMm',0,500,false)};
    });
   }
-  const fingerLayoutSource=s.fingerLayoutSource==null?null:String(s.fingerLayoutSource).trim()||null;
+  if(s.fingerLayoutSource!=null&&typeof s.fingerLayoutSource!=='string')throw Error('El origen de las medidas de los dedos debe ser texto.');
+  const fingerLayoutSource=s.fingerLayoutSource==null?null:s.fingerLayoutSource.trim()||null;
+  if(fingerLayoutSource&&fingerLayoutSource.length>120)throw Error('El origen de las medidas no puede superar 120 caracteres.');
   if(backgaugeFingers&&!fingerLayoutSource)
    throw Error('Indica el origen de las medidas de los dedos (por ejemplo, medición manual).');
   return {machineId,backgaugeMode,backgaugePositionMode,radius,kFactor,punch:s.punch,die:s.die,backgaugeX,dimensionBasis,dieHeight,tableLeft,tableRight,ramWidth,ramBottomOffset,

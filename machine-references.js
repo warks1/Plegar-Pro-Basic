@@ -60,6 +60,7 @@
   const rows=(fingers.length?fingers:[{id:'',zMm:'',widthZmm:'',depthXmm:'',retractTravelMm:''}]).map(f=>
    '<div class="finger-layout-row" data-finger-row>'+
     '<label>ID<input data-finger-id maxlength="24" value="'+escapeHtml(f.id)+'" placeholder="F1"></label>'+
+    '<label>Centro X (mm)<input type="number" step="0.1" data-finger-x-center value="'+(f.xCenterMm??'')+'" placeholder="Sin medir"></label>'+
     '<label>Centro Z (mm)<input type="number" step="0.1" data-finger-z value="'+(f.zMm??'')+'" placeholder="Sin medir"></label>'+
     '<label>Anchura Z (mm)<input type="number" step="0.1" min="1" data-finger-width value="'+(f.widthZmm??'')+'" placeholder="Sin medir"></label>'+
     '<label>Fondo X (mm)<input type="number" step="0.1" min="1" data-finger-depth value="'+(f.depthXmm??'')+'" placeholder="Sin medir"></label>'+
@@ -67,7 +68,7 @@
     '<button type="button" data-finger-remove>Quitar dedo</button>'+
    '</div>').join('');
   return '<section class="machine-measurement-editor finger-layout-editor"><h3>Dedos individuales del tope trasero</h3>'+
-   '<p>Introduce las cotas medidas de cada dedo. Z es el centro axial y anchura Z es su medida axial. El fondo X se guarda como dato, pero aún no genera el sólido 3D: falta fijar su datum respecto al eje X de la máquina. La retracción máxima indica capacidad disponible; el programa informa ese límite por dedo, pero todavía no calcula la retracción necesaria.</p>'+
+   '<p>Introduce las cotas medidas de cada dedo. Centro X es el datum de su envolvente en el eje X; si no se mide, se conserva el contorno nominal genérico. Z es el centro axial y anchura Z su medida axial. Fondo X se aplica a la envolvente 3D solo cuando existe Centro X medido. La retracción máxima es capacidad disponible, no la retracción necesaria.</p>'+
    '<div class="finger-layout-fields" data-finger-rows>'+rows+'</div>'+
    '<label>Borde de chapa Z en máquina (mm)<input type="number" step="0.1" data-sheet-z-origin value="'+(setup.sheetZOriginMm??'')+'" placeholder="Sin medir"></label>'+
    '<label>Origen de las medidas<input type="text" data-finger-source maxlength="120" value="'+escapeHtml(setup.fingerLayoutSource||'')+'" placeholder="Ej.: medición manual en máquina"></label>'+

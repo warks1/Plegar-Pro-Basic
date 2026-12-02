@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 from PIL import Image,ImageDraw
 import subprocess,zipfile,re,json,shutil
 ROOT=Path(__file__).resolve().parents[1]
-HTML=re.sub(r'<script src="[^"]+" defer></script>', '', (ROOT/'index.html').read_text())
+HTML=re.sub(r'<script[^>]+src="[^"]+"[^>]*></script>', '', (ROOT/'index.html').read_text())
 HTML=re.sub(r'<link rel="stylesheet"[^>]+>', '', HTML)
 CSS='\n'.join((ROOT/f).read_text() for f in ('styles.css','editor2d.css','forming2d.css','piece3d.css','cad-mounting.css','cad-trace.css','cad-topology.css','cad-chain.css','cad-crossings.css','cad-tangency.css','plans.css'))
 FAKE_IDB=r"""() => {

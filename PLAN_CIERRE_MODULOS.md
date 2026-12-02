@@ -25,9 +25,9 @@ Este documento organiza el cierre funcional por los módulos reales que declara 
 | 4 | Proyectos | EN REVISIÓN | Corregido el vínculo del programa actual para guardar también el ancho real del editor. Si la copia local está dañada, se bloquean escrituras y se permite exportar el JSON original recuperable. Pendiente prueba de navegador específica de recuperación y cierre de todos los flujos. |
 | 5 | Planos | PENDIENTE | Biblioteca local, clientes, importación, PDF/DXF, exportación y trazabilidad; no fingir conversión CAD no soportada. |
 | 6 | Programación 2D | PENDIENTE | Edición, medidas, signos, orden, topes, guardado, desarrollo y coherencia de datos. |
-| 7 | Programación 3D | PENDIENTE | Geometría y sincronización con 2D, anchura, herramientas y selección de paso. |
+| 7 | Programación 3D | PENDIENTE · REVISIÓN DE DIRECCIÓN | Comparación con PlegadoX documentada. Alineación de pose completa con el ala activa modificada; prueba de dirección firmada pendiente en Actions del SHA actual. |
 | 8 | Simulación 2D | PENDIENTE | Secuencia y orientaciones, límites del contacto y diagnóstico de colisiones nominales. |
-| 9 | Simulación 3D | PENDIENTE | Máquina V85, cinemática rígida, transferencia entre golpes, barridos y colisiones. |
+| 9 | Simulación 3D | PENDIENTE · APOYO EN DESARROLLO | Añadido asiento Support 2D sobre repisa y aviso si la chapa no asienta. Huella Z, dos dedos, transferencia física, barridos 3D y CI actual siguen pendientes. |
 | 10 | Utillaje | PENDIENTE | Catálogos, referencias, geometría, adaptadores, alturas y trazabilidad de cotas. |
 | 11 | Materiales | PENDIENTE | Datos de material con fuentes, unidades y propiedades no inventadas. |
 | 12 | Máquinas | PENDIENTE | Configuraciones y cotas de máquinas; gemelo V85 no se declara calibrado sin completar datos. |

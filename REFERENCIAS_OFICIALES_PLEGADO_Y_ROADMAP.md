@@ -261,3 +261,14 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 - La referencia de distribución del panel principal es `assets/referencia-aprobada.webp`. Se usa como guía de densidad y jerarquía visual; no se copian sus datos de ejemplo ni la máquina Bystronic que aparece en la captura. La máquina de trabajo sigue siendo la TRUMPF TruBend V85.
 - `sw.js` cambia la versión de caché y precarga los nuevos estilos y script para evitar que el navegador conserve la presentación antigua. Las pruebas de navegador y service worker se actualizan para comprobar la presentación Plegar Pro Plus y la ausencia del reemplazo TITANIUM.
 - Pendiente de CI: verificar navegador 2D/3D, carga responsive, pruebas de motores y despliegue de Pages en el último commit. No declarar la nueva presentación publicada hasta que Pages termine correctamente.
+
+
+### Segunda pasada visual: componentes reales de la portada — 02/12/2026
+
+- La primera capa `visual-refinement.css` contenía selectores de navegación genéricos; la navegación real se genera dinámicamente en `app.js` dentro de `#menu-nav`. Se añaden estilos dirigidos explícitamente a `#menu-nav .nav-group`, `.nav-heading`, `.nav-item`, `.nav-item.active` y `.nav-icon`.
+- Se refina la portada con estilos específicos para tarjetas de contexto, paneles, encabezados, botones de máquina, visor, controles de reproducción, pasos de plegado, pestañas, vista de sección, filas de proyectos y materiales.
+- Se ajusta el comportamiento responsive de las tarjetas de estado y paneles para 1050 px, 700 px y 360 px, manteniendo controles táctiles legibles.
+- Se actualiza el nombre de caché del service worker a `plegar-pro-visual-v133-industrial-ui` para forzar la descarga de la nueva hoja visual.
+- Se incorpora `tests/visual-refinement.test.cjs` para evitar que los estilos vuelvan a apuntar a componentes inexistentes y comprobar la integración del menú, portada, responsive y caché.
+- La mejora es exclusivamente de presentación; no modifica el motor geométrico, cinemática, recomendaciones de secuencia ni límites de validación física.
+- Pendiente: CI y revisión visual real tras despliegue. Una prueba estática no sustituye la inspección de la interfaz renderizada en móvil, tablet y escritorio.

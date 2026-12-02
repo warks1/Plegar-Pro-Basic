@@ -339,3 +339,9 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 
 
 - Se endurece la validación del cribado: si los límites Z declarados no coinciden con el mínimo y máximo Z reales de los vértices, se rechaza la malla en lugar de calcular una holgura potencialmente falsa. También se rechazan vértices con Z no numérico.
+
+
+### Continuidad tangencial del perfil activo — 02/12/2026
+
+- Se añade una prueba geométrica para verificar que las alas rectas enlazan con pendiente tangente al arco en ambos extremos durante un pliegue de 90°.
+- La prueba comprueba continuidad de dirección de la línea central nominal, no radios de herramienta reales, deformación del material ni contacto físico.

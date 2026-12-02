@@ -90,12 +90,13 @@ test('El informe de barrido conserva las transferencias físicas no evaluadas en
 
 test('el barrido comprueba explícitamente los límites exactos de cada fase',()=>{
  const scan=S.sample(part,1,120,{intervals:20});
- assert.deepEqual(scan.phaseBoundaryRows.map(row=>row.t),[0,.12,.22,.78,1]);
+ assert.deepEqual(scan.phaseBoundaryRows.map(row=>row.t),[0,.12,.22,.28,.78,1]);
  assert.equal(scan.phaseBoundaryRows[0].phase,'aproximación');
  assert.equal(scan.phaseBoundaryRows[1].phase,'aproximación');
- assert.equal(scan.phaseBoundaryRows[2].phase,'plegado');
- assert.equal(scan.phaseBoundaryRows[3].phase,'retirada');
+ assert.equal(scan.phaseBoundaryRows[2].phase,'sujeción');
+ assert.equal(scan.phaseBoundaryRows[3].phase,'plegado');
  assert.equal(scan.phaseBoundaryRows[4].phase,'retirada');
+ assert.equal(scan.phaseBoundaryRows[5].phase,'retirada');
  assert.ok(Number.isInteger(scan.boundaryCheckedPairs));
  assert.ok(scan.boundaryCheckedPairs>=0);
  assert.equal(scan.phaseBoundaryTransferEvaluated,false);

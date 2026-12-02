@@ -314,7 +314,7 @@ test('Posiciones X y Z del tope ligadas al identificador B, no al orden de ejecu
  assert.equal(stepForB4.stop.z,18);
  assert.equal(stepForB4.stop.zReference,setup.backgaugeZReference);
  assert.equal(stepForB4.machineSetup.backgaugeZReference,setup.backgaugeZReference);
- assert.equal(stepForB4.interferences.physicallyValidated,false);
+ assert.equal(stepForB4.stop.zSource,'por-pliegue');
 });
 test('Las coordenadas Z por pliegue exigen referencia y cotas válidas',()=>{
  assert.throws(()=>B.validateSetup({...omega.setup,backgaugeZByBend:[10],backgaugeZReference:''}),/referencia de las coordenadas Z/);

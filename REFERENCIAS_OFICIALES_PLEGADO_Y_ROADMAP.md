@@ -351,3 +351,12 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 
 
 - Se rechazan ahora también vértices con X, Y o Z no finitos. Antes una coordenada X/Y no válida podía hacer que un tramo degenerado se omitiera silenciosamente del cribado; ahora el informe falla explícitamente en vez de aparentar una evaluación completa.
+
+
+### Validación defensiva de la pose acumulada — 02/12/2026
+
+- `sequence-pose.js` valida ahora el perfil antes de ensamblar: N ángulos, N+1 longitudes positivas, secuencia completa sin B duplicados y paso/progreso dentro de rango.
+- Comprueba que centro, alas y puntos de la línea central contienen coordenadas finitas. Una escena incompleta se rechaza explícitamente, en lugar de producir una pose parcial o un error indirecto.
+- Se amplía `tests/sequence-pose-integrity.test.cjs` con casos de paso fuera de rango, progreso inválido, secuencia duplicada, tramos incompletos/degenerados y coordenadas no finitas.
+- La modificación no cambia el modelo de plegado ni la colocación nominal; evita aceptar entradas corruptas en el ensamblador global. La conservación de longitudes sigue siendo geométrica y no valida agarre, apoyo, orientación ni recolocación física.
+- La caché offline pasa a `plegar-pro-visual-v151-pose-input-validation`.

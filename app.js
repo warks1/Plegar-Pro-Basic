@@ -458,6 +458,20 @@ document.addEventListener('click',event=>{
   $('#dialog').close();renderModule('Proyectos');toast('Proyecto eliminado.');return;
  }
 });
+document.addEventListener('change',async event=>{
+ const input=event.target;
+ if(!input?.matches?.('#project-import-file'))return;
+ const file=input.files?.[0];if(!file)return;
+ try{
+  if(file.size>ProjectCore.MAX_BACKUP_CHARS)throw Error('La copia supera el límite de 2 MB.');
+  const imported=ProjectCore.importJSON(await file.text());
+  const next=validateProjectList(imported),raw=JSON.stringify(next);
+  localStorage.setItem('plegarpro-demo-projects',raw);
+  projects=next;projectRawBackup=raw;projectWriteBlocked=false;projectLoadWarning=false;
+  renderProjects();renderModule('Proyectos');toast('Copia de proyectos importada y validada.');
+ }catch(error){toast('No se pudo importar la copia: '+error.message);}
+ finally{input.value='';}
+});
 $('#brand-home').addEventListener('click',()=>switchScreen('Inicio'));
  $('#avatar')?.addEventListener('click',()=>switchScreen('Ajustes'));
 $('#open-menu').addEventListener('click',toggleMenu);

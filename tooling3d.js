@@ -114,13 +114,13 @@
   if(cfg.dieHeight!==null&&Number.isFinite(cfg.dieHeight)){
    const h=cfg.dieHeight;
    if(Number.isFinite(cfg.tableLeft)&&cfg.tableLeft>outer)
-    bodies.push({group:'table',outline:rectangle(-cfg.tableLeft,h,-outer,h+25),z0:-margin,z1:sheet.width+margin});
+    bodies.push({group:'table',outline:rectangle(-cfg.tableLeft,h,-outer,h+25),z0:toolZ0,z1:toolZ1});
    if(Number.isFinite(cfg.tableRight)&&cfg.tableRight>outer)
-    bodies.push({group:'table',outline:rectangle(outer,h,cfg.tableRight,h+25),z0:-margin,z1:sheet.width+margin});
+    bodies.push({group:'table',outline:rectangle(outer,h,cfg.tableRight,h+25),z0:toolZ0,z1:toolZ1});
   }
   if(Number.isFinite(cfg.ramWidth)&&Number.isFinite(cfg.ramBottomOffset)){
    const bottom=scene.punchTipY-cfg.ramBottomOffset,half=cfg.ramWidth/2;
-   bodies.push({group:'ram',outline:rectangle(-half,bottom-35,half,bottom),z0:-margin,z1:sheet.width+margin});
+   bodies.push({group:'ram',outline:rectangle(-half,bottom-35,half,bottom),z0:toolZ0,z1:toolZ1});
   }
   return bodies;
  }

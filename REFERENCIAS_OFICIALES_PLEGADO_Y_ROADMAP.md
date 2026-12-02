@@ -210,3 +210,18 @@ La auditoría desglosa por cada dedo si constan las cotas Z, anchura axial, prof
 - La integración es informativa: no mueve dedos, no ordena retracciones, no modifica la secuencia ni habilita CNC.
 - Se añaden pruebas de motor para el diagnóstico por paso y pruebas estáticas de interfaz para confirmar que la guía se presenta en la auditoría.
 - Alcance pendiente: evaluación de apoyo y contacto mediante geometría axial 3D real, trayectoria de la chapa, obstáculos y cinemática de ejes.
+
+
+## Asignación nominal de dedos por pliegue B — 02/12/2026
+
+Se añade una capa de programación inspirada en el posicionamiento individual de dedos disponible en controles offline como Cybelec VisiTouch MX y en las ayudas de preparación de BySoft CAM:
+
+- Cada pliegue B puede asociar cero, uno o varios identificadores de dedo configurados en la geometría de la TRUMPF V85.
+- La asignación se guarda por identidad B, no por paso; reordenar la secuencia no cambia qué dedos están asociados a cada pliegue.
+- La validación rechaza listas duplicadas, IDs inexistentes, más de 16 dedos por pliegue y asignaciones sin geometría individual previamente configurada.
+- La tabla 2D incorpora un selector múltiple por pliegue. Al añadir o quitar pliegues se mantiene la longitud de la tabla de asignaciones.
+- La escena y el diagnóstico de interferencias transportan los IDs y las cotas nominales de los dedos seleccionados para trazabilidad.
+
+**Límite importante:** seleccionar un dedo no prueba que la chapa apoye sobre él. No se calcula la huella de contacto, la estabilidad, la capacidad de carga, la trayectoria de la chapa, el choque durante el volteo ni la retracción. El diagnóstico conserva `evaluated=false`, `zEvaluated=false`, `physicallyValidated=false` y `cncApproved=false`. Antes de usarlo, deben registrarse medidas reales de cada dedo y verificar apoyo y maniobra en la máquina.
+
+Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cybelec.ch/es/visitouch-mx-sin-conexion/) (posicionamiento manual/automático de dedos y simulación 3D); [Bystronic BySoft CAM](https://bystronic-mediacenter.picturepark.com/v/a7szE377/) (planificación y verificación de topes y ejes). La implementación es propia y no reproduce algoritmos propietarios.

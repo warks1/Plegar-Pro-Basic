@@ -126,7 +126,7 @@
    throw Error('El origen Z de chapa requiere una geometría individual de dedos configurada.');
 
   return {machineId,backgaugeMode,backgaugePositionMode,radius,kFactor,punch:s.punch,die:s.die,backgaugeX,dimensionBasis,dieHeight,tableLeft,tableRight,ramWidth,ramBottomOffset,
-   ...(backgaugeByBend?{backgaugeByBend}:{}),...(backgaugeZByBend?{backgaugeZByBend,backgaugeZReference}:{}),...(backgaugeModeByBend?{backgaugeModeByBend}:{}),...(backgaugeFingers?{backgaugeFingers,fingerLayoutSource,sheetZOriginMm}:{})};
+   ...(backgaugeByBend?{backgaugeByBend}:{}),...(backgaugeZByBend?{backgaugeZByBend}:{}),...(backgaugeZReference?{backgaugeZReference}:{}),...(backgaugeModeByBend?{backgaugeModeByBend}:{}),...(backgaugeFingers?{backgaugeFingers,fingerLayoutSource,sheetZOriginMm}:{})};
  }
 
  // Valores orientativos de K para plegado a 90° en acero: tabla tipo DIN 6935

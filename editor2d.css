@@ -268,3 +268,10 @@
 .ed-production-time-grid input{width:100%;min-width:0;padding:8px;border:1px solid #34516a;border-radius:6px;background:#0b1c2b;color:#e8f4ff;font:inherit}
 .ed-production-time small{display:block;margin-top:9px;color:#91a9bc;line-height:1.45}
 @media(max-width:720px){.ed-production-time-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+.ed-finger-setup{display:grid;gap:8px;margin:12px 0;padding:12px;border:1px solid rgba(115,170,205,.32);border-radius:10px;background:rgba(5,25,40,.45)}
+.ed-finger-setup>strong{color:#bceaff;font-size:.82rem;letter-spacing:.03em}
+.ed-finger-setup textarea{width:100%;min-width:0;max-width:100%;resize:vertical;padding:10px;border:1px solid #34516a;border-radius:7px;background:#071827;color:#e8f4ff;font:12px/1.45 ui-monospace,monospace}
+.ed-finger-setup button{justify-self:start;min-height:42px;padding:8px 14px;border:1px solid #64bde9;border-radius:7px;background:#0b527d;color:#fff;font-weight:700}
+@media(max-width:700px){.ed-finger-setup button{width:100%}}

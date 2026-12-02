@@ -41,7 +41,7 @@ test('un datum interior no se interpreta como borde medido y conserva el ancho d
  assert.equal(mesh.width,145);
  assert.equal(mesh.axialRangeUsed,false);
  assert.equal(mesh.axialRangeStatus,'DATUM_NO_COINCIDE_CON_BORDE');
- assert.match(mesh.widthSource,/banda Z no aplicada/);
+ assert.match(mesh.widthSource,/datum Z no coincide/);
 });
 
 test('sin banda axial se mantiene el ancho de proyecto y se etiqueta como no medido',()=>{
@@ -57,6 +57,7 @@ test('un rango axial superior a 5000 mm no desborda el límite de la malla',()=>
  assert.equal(mesh.width,175);
  assert.equal(mesh.axialRangeUsed,false);
  assert.equal(mesh.axialRangeStatus,'RANGO_Z_EXCEDE_MAXIMO');
+ assert.match(mesh.widthSource,/supera el límite de 5000 mm/);
  assert.ok(mesh.vertices.every(point=>Math.abs(point.z)<=5000));
 });
 

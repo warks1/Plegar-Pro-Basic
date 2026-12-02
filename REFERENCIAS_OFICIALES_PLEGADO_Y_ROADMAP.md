@@ -402,3 +402,11 @@ Se ha añadido en tests/negative-sign-and-tool-viewer.test.cjs una regresión ex
 7. No sustituir el arte de carga aprobado ni los requisitos de aspecto industrial por un rediseño genérico.
 
 Esta auditoría no declara el problema resuelto. Define la diferencia entre lo que se pidió, lo que el código representa y lo que falta para cumplirlo.
+
+
+### Coherencia del utillaje en los ejemplos 3D — 02/12/2026
+
+- Los cuatro ejemplos cargaban el punzón AMADA 11.101 junto con la matriz genérica v16-88. Esa combinación no correspondía a la familia de utillaje WILA–TRUMPF usada como referencia para la V85.
+- Se ha cambiado el preset de los ejemplos a WILA–TRUMPF 15.630 (86°, R0.8, H195 mm, 100 T/m según transcripción) y matriz 25.105 (V16, 86°, H120 mm, R1.6 según transcripción), ambas referencias de catálogo MECOS incluidas en la biblioteca.
+- Se ha añadido una prueba que exige que los cuatro ejemplos resuelvan las dos referencias de la misma familia y que coincidan sus ángulos nominales. Caché offline v152.
+- Este cambio corrige la selección demostrativa de herramientas; no certifica el acoplamiento físico del amarre V85 ni convierte los perfiles reconstruidos en CAD OEM. Las cotas del catálogo se conservan con procedencia y estado no verificado.

@@ -51,3 +51,11 @@ test('sin banda axial se mantiene el ancho de proyecto y se etiqueta como no med
  assert.equal(mesh.axialRangeStatus,'SIN_RANGO_Z');
  assert.match(mesh.source,/ancho de proyecto/);
 });
+
+test('un rango axial superior a 5000 mm no desborda el límite de la malla',()=>{
+ const mesh=M.build(withRange(0,-3000,3001),175);
+ assert.equal(mesh.width,175);
+ assert.equal(mesh.axialRangeUsed,false);
+ assert.equal(mesh.axialRangeStatus,'RANGO_Z_EXCEDE_MAXIMO');
+ assert.ok(mesh.vertices.every(point=>Math.abs(point.z)<=5000));
+});

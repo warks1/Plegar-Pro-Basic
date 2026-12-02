@@ -57,6 +57,22 @@
   if(!['generic','trumpf-v85'].includes(machineId))throw Error('Máquina desconocida.');
   const backgaugeMode=s.backgaugeMode||'stop';
   if(!['stop','support'].includes(backgaugeMode))throw Error('Modo de tope desconocido.');
+  // Coordenada axial Z nominal por identidad de pliegue B; no es movimiento CNC.
+  let backgaugeZByBend;
+  if(s.backgaugeZByBend!=null){
+   if(!Array.isArray(s.backgaugeZByBend)||s.backgaugeZByBend.length>23)
+    throw Error('Tabla de posiciones axiales Z del tope inválida (máximo 23).');
+   backgaugeZByBend=s.backgaugeZByBend.map((z,i)=>{
+    if(z==null||z==='')return null;
+    if(typeof z!=='number'||!Number.isFinite(z)||z< -10000||z>10000)
+     throw Error('Tope Z B'+(i+1)+' entre −10000 y 10000 mm o vacío.');
+    return z;
+   });
+  }
+  const backgaugeZReference=s.backgaugeZReference==null?null:String(s.backgaugeZReference).trim()||null;
+  if(backgaugeZReference&&backgaugeZReference.length>120)throw Error('La referencia de Z no puede superar 120 caracteres.');
+  if(backgaugeZByBend?.some(z=>z!==null)&&!backgaugeZReference)
+   throw Error('Indica el origen o referencia de las coordenadas Z introducidas.');
   // Tipo de dedo por identidad de pliegue B, NO por paso de la secuencia.
   // null significa heredar el tipo general (Stop o Support).
   let backgaugeModeByBend;
@@ -110,7 +126,7 @@
    throw Error('El origen Z de chapa requiere una geometría individual de dedos configurada.');
 
   return {machineId,backgaugeMode,backgaugePositionMode,radius,kFactor,punch:s.punch,die:s.die,backgaugeX,dimensionBasis,dieHeight,tableLeft,tableRight,ramWidth,ramBottomOffset,
-   ...(backgaugeByBend?{backgaugeByBend}:{}),...(backgaugeModeByBend?{backgaugeModeByBend}:{}),...(backgaugeFingers?{backgaugeFingers,fingerLayoutSource,sheetZOriginMm}:{})};
+   ...(backgaugeByBend?{backgaugeByBend}:{}),...(backgaugeZByBend?{backgaugeZByBend,backgaugeZReference}:{}),...(backgaugeModeByBend?{backgaugeModeByBend}:{}),...(backgaugeFingers?{backgaugeFingers,fingerLayoutSource,sheetZOriginMm}:{})};
  }
 
  // Valores orientativos de K para plegado a 90° en acero: tabla tipo DIN 6935

@@ -230,3 +230,15 @@ test('El planificador no recomienda una secuencia si la transferencia física si
  assert.match(result.best.status,/TRANSFERENCIA FÍSICA NO EVALUADA|POSIBLES INTERFERENCIAS|MÁQUINA INCOMPLETA/);
  assert.equal(result.best.cncApproved,false);
 });
+
+test('Una pieza sin alertas geométricas tampoco se recomienda si la pose física no está evaluada',()=>{
+ const simple={...omega,segments:[100,100],angles:[90],sequence:[1],
+  setup:{...omega.setup,dieHeight:60,tableLeft:180,tableRight:180,ramWidth:95,ramBottomOffset:100}};
+ const result=P.suggest(simple);
+ assert.equal(result.best.riskCount,0);
+ assert.equal(result.best.missingDimensions.length,0);
+ assert.equal(result.best.projectedComponents.length,0);
+ assert.equal(result.best.unresolvedPhysicalOperations,1);
+ assert.equal(result.best.status,'TRANSFERENCIA FÍSICA NO EVALUADA · NO APLICABLE');
+ assert.equal(result.recommended,null);
+});

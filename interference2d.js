@@ -45,6 +45,8 @@
   }):[];
   const complete=measurements.filter(f=>f.missing.length===0).length;
   return {evaluated:false,configured,count:configured?fingers.length:null,
+   assignedFingerIds:Array.isArray(model.stop?.fingerIds)?model.stop.fingerIds.slice():null,
+   assignedFingerRecords:configured&&Array.isArray(model.stop?.fingerIds)?model.stop.fingerIds.map(id=>fingers.find(f=>f.id===id)).filter(Boolean).map(f=>({id:f.id,zMm:f.zMm,widthZmm:f.widthZmm,depthXmm:f.depthXmm})):null,
    positionsZmm:configured?fingers.map(f=>f.zMm):null,
    fingers:configured?fingers.map(f=>({...f})):null,
    measurementReadiness:measurements,fullyMeasuredCount:complete,

@@ -48,13 +48,19 @@
    if(f.scene.sheetPresented===false)return {t:time,phase:f.phase,sheetPresented:false,
     evaluated:false,minimum:null,checkedPairs:0,status:'transferencia de chapa no evaluada'};
    const result=P.inspect(M.build(f.scene,width),f.scene,{nearMm});
-   return {t:time,phase:f.phase,sheetPresented:true,evaluated:result.evaluatedSegments>0,
+   const transfer=f.sheetTransferAssessment;
+   const transferEvaluated=transfer?.evaluated===true;
+   const placementVerified=transfer?.placementVerified===true;
+   const nominalStatus=!result.minimum?'sin pares evaluables':result.minimum.mm<=1e-9?
+    'solapamiento nominal en límite de fase':result.minimum.mm<nearMm?
+    'proximidad nominal en límite de fase':'separado en límite de fase';
+   return {t:time,phase:f.phase,sheetPresented:true,sheetPresentedNominally:true,
+    evaluated:result.evaluatedSegments>0,transferEvaluated,placementVerified,
+    sheetTransferAssessment:transfer,
     minimum:result.minimum?{mm:result.minimum.mm,segment:result.minimum.segment,
      tool:result.minimum.tool,fingerId:result.minimum.fingerId||null}:null,
     checkedPairs:result.checkedPairs,evaluatedSegments:result.evaluatedSegments,
-    status:!result.minimum?'sin pares evaluables':result.minimum.mm<=1e-9?
-     'solapamiento nominal en límite de fase':result.minimum.mm<nearMm?
-     'proximidad nominal en límite de fase':'separado en límite de fase'};
+    status:nominalStatus+(transferEvaluated?'':' · recolocación física NO evaluada')};
   });
   const boundaryMinimum=phaseBoundaryRows.filter(r=>r.minimum).reduce((best,row)=>
    !best||row.minimum.mm<best.mm?{...row.minimum,t:row.t,phase:row.phase}:best,null);
@@ -64,7 +70,7 @@
   return {model:'muestreo_prismas_nominales_v0.26',step:step+1,bend:profile.sequence[step],width,
    intervals,frames:rows.length,nearMm,checkedPairs:totalPairs,evaluatedSegments:count,preparationSamples,unresolvedTransferSamples:rows.filter(r=>r.sheetTransferAssessment?.evaluated!==true).length,
    transferEvaluated:rows.length>0&&rows.every(r=>r.sheetTransferAssessment?.evaluated===true),
-   minimum:min,firstNear:earliest,rows,phaseBoundaryRows,boundaryMinimum,boundaryCheckedPairs,
+   minimum:min,firstNear:earliest,rows,phaseBoundaryRows,boundaryMinimum,boundaryCheckedPairs,phaseBoundaryTransferEvaluated:phaseBoundaryRows.every(row=>row.transferEvaluated===true),
    verdict:count===0?'No hay alas previas representables en este paso':min?.mm<=1e-9?'Posible solapamiento en alguna muestra':min&&min.mm<nearMm?'Proximidad en alguna muestra':'Sin proximidad en muestras evaluables (NO garantiza seguridad)',
    safetyApproved:false,cncApproved:false,manufacturerGeometryVerified:false,continuousSweep:false,
    note:NOTE+' Los instantes de traslado X con chapa retirada se excluyen del cribado; la retirada y recolocación físicas NO se simulan. Se comprueban por separado los límites exactos de fase, pero los intervalos intermedios siguen sin barrido continuo.'};

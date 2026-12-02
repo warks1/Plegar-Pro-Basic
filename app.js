@@ -269,8 +269,10 @@ document.addEventListener('click',event=>{
    retractTravelMm:number(row.querySelector('[data-finger-retract]'))
   }));
   const fingerLayoutSource=rows.length?(document.querySelector('[data-finger-source]')?.value.trim()||''):null;
+  const sheetZOriginField=document.querySelector('[data-sheet-z-origin]');
+  const sheetZOriginMm=rows.length?(sheetZOriginField?.value.trim()===''?null:Number(sheetZOriginField?.value)):null;
   try{
-   if(!window.PlegarEditor2D?.setMachineEnvelope({backgaugeFingers:rows.length?fingers:null,fingerLayoutSource}))
+   if(!window.PlegarEditor2D?.setMachineEnvelope({backgaugeFingers:rows.length?fingers:null,fingerLayoutSource,sheetZOriginMm}))
     throw Error('No se pudo guardar la geometría.');
    renderModule('Máquinas');
    toast('Geometría individual guardada en el programa. El contacto y la retracción 3D siguen sin validar.');

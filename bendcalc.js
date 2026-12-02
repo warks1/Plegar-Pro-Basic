@@ -125,6 +125,13 @@
      ...(xCenterMm===null?{}:{xCenterMm})};
    });
   }
+  if(backgaugeFingerIdsByBend){
+   if(!backgaugeFingers)throw Error('Configura primero la geometría individual de los dedos antes de asignarlos a un pliegue.');
+   const known=new Set(backgaugeFingers.map(f=>f.id));
+   backgaugeFingerIdsByBend.forEach((ids,i)=>{
+    for(const id of ids||[])if(!known.has(id))throw Error('B'+(i+1)+': el dedo '+id+' no existe en la geometría configurada.');
+   });
+  }
   if(s.fingerLayoutSource!=null&&typeof s.fingerLayoutSource!=='string')throw Error('El origen de las medidas de los dedos debe ser texto.');
   const fingerLayoutSource=s.fingerLayoutSource==null?null:s.fingerLayoutSource.trim()||null;
   if(fingerLayoutSource&&fingerLayoutSource.length>120)throw Error('El origen de las medidas no puede superar 120 caracteres.');

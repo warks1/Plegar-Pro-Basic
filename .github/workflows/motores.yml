@@ -16,8 +16,8 @@ jobs:
         with:
           node-version: '22'
       - name: Validar sintaxis de pose firmada y contacto Support
-        run: node --check sequence-pose.js && node --check interference2d.js
+        run: node --check sequence-pose.js && node --check interference2d.js && node --check backgauge-reference.js
       - name: Comprobar geometría, planos, cinemática y pruebas existentes
         run: node --test tests/*.test.cjs
       - name: Regresión de vectores ala-tangencia, dirección firmada y asiento Support V85
-        run: node --test tests/sequence-pose-integrity.test.cjs tests/machine-v85.test.cjs tests/backgauge-assessment.test.cjs
+        run: node --test tests/sequence-pose-integrity.test.cjs tests/machine-v85.test.cjs tests/backgauge-assessment.test.cjs tests/backgauge-reference.test.cjs

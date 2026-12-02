@@ -85,8 +85,18 @@ function toast(message){
 }
 function showDialog(title,content){$('#dialog-title').textContent=title;$('#dialog-body').innerHTML=content;$('#dialog').showModal();}
 function showNotice(title,message){showDialog(title,`<p>${escapeHtml(message)}</p><p><strong>Estado:</strong> prototipo visual. No se ha conectado ninguna máquina ni hay cálculos certificados.</p>`);}
-function closeMenu(){ $('#sidebar').classList.remove('open');$('#sidebar-curtain').classList.remove('open');}
-function toggleMenu(){const opened=$('#sidebar').classList.toggle('open');$('#sidebar-curtain').classList.toggle('open',opened);}
+function closeMenu(){
+ $('#sidebar').classList.remove('open');
+ $('#sidebar-curtain').classList.remove('open');
+ $('#open-menu')?.setAttribute('aria-expanded','false');
+ $('#bottom-more')?.setAttribute('aria-expanded','false');
+}
+function toggleMenu(){
+ const opened=$('#sidebar').classList.toggle('open');
+ $('#sidebar-curtain').classList.toggle('open',opened);
+ $('#open-menu')?.setAttribute('aria-expanded',String(opened));
+ $('#bottom-more')?.setAttribute('aria-expanded',String(opened));
+}
 function switchScreen(name){
  if(['Simulación 2D','Simulación 3D','Programación 3D'].includes(name)&&window.PlegarEditor2D?.getPlanReference()&&!window.PlegarEditor2D.isPlanConfigured()){name='Programación 2D';toast('Define primero las medidas del perfil del plano seleccionado para habilitar su simulación.');}
  window.PlegarWorkshop?.destroy();

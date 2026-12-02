@@ -78,8 +78,11 @@
    }
   }
   // Compatibilidad con escenas antiguas que aún no incluyen la pose completa.
-  if(priorSegments.length===0){
-   for(const path of model.previous?.paths||[])priorSegments.push(path);
+  for(const path of model.previous?.paths||[]){
+   const represented=priorSegments.some(item=>item.side===path.side&&
+    item.points.length===path.points.length&&item.points.every((p,i)=>
+     Math.abs(p.x-path.points[i].x)<1e-6&&Math.abs(p.y-path.points[i].y)<1e-6));
+   if(!represented)priorSegments.push(path);
   }
   const toolPolys=[['Punzón',model.toolProfiles.punch.outline],['Matriz',model.toolProfiles.die.outline],
    ['Tope',gaugePolygon]];

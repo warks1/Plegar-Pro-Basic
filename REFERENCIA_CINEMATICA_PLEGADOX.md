@@ -49,12 +49,20 @@ La revisión también confirma límites que Plegar Pro Plus debe conservar:
 - La proyección 3D de retirada/giro es orientativa, no una trayectoria CNC ni una simulación de agarre humano.
 - Los perfiles de útiles y radios no equivalen automáticamente a CAD OEM, validación de material ni aprobación de máquina.
 
-## 6. Diferencias pendientes en Plegar Pro Plus
+## 6. Qué ya tiene Plegar Pro Plus y qué falta respecto a la referencia
 
-- El montaje nominal de signos y la integridad de longitudes están protegidos por pruebas, pero la transferencia negativa sigue sin modelar agarre, trayectoria, volteo y apoyo físicos.
+**Ya está implementado y protegido por pruebas:**
+- `forming2d.js` modela el golpe sobre la V con las dos alas elevándose y apoyo nominal en ambos hombros; el signo negativo exige volteo previo sin cambiar el sentido local del golpe.
+- `machine-v85.js` orienta el cuerpo del dedo hacia atrás (X+) y la repisa baja hacia la chapa (X−), distingue Stop frontal de Support con repisa + contrahuella.
+- `interference2d.js` comprueba en sección que Support asiente medio espesor sobre una longitud mínima de repisa y llegue a la pared frontal. Distingue apoyo de repisa sin contacto con la pared.
+- `sequence-pose.js` conserva el perfil completo, los ángulos firmados, las longitudes rígidas y el orden Omega 1-2-4-3.
+
+**Diferencias y trabajo pendiente:**
+- Plegar Pro Plus configura Stop/Support por pliegue y puede asignar X por B, pero no se ha demostrado una selección automática equivalente de lado/ala de alimentación, extremo libre y segmento de referencia por cada B como la de PlegadoX.
+- El cambio X del tope y la presentación nominal no calculan agarre, trayectoria física, volteo, recolocación ni nuevos apoyos.
 - El visor 3D cambia a una pieza firmada aislada para el plano negativo; no presenta una transferencia continua con punzón, matriz, mesa y dedos.
 - La V85 de Plegar Pro Plus es una sección de trabajo reconstruida a partir de cotas declaradas; faltan geometrías y cotas de montaje para considerarla CAD completo.
-- El análisis de apoyo 2D existe, pero debe mantenerse separado de la validación axial Z y de la colisión volumétrica 3D.
+- El asiento 2D no es huella axial Z, reparto de carga, ni colisión volumétrica 3D. Deben seguir siendo resultados separados.
 
 ## 7. Pruebas de referencia que conviene reproducir
 

@@ -380,11 +380,21 @@ function mount(host,getData,getSelection=()=>1,onSelect=()=>{}){
      'Estado de alternativa: '+(best?best.status:'No disponible'),
      'Orden recomendado: '+(result.recommended?result.recommended.sequence.join(' → '):'NINGUNO · faltan verificaciones físicas o geométricas'),
      'Dimensiones de máquina pendientes: '+(current.missingDimensions.join(', ')||'Ninguna detectada'),
-     'Diagnóstico por pliegue:'
+     'Alternativas estudiadas:'
     ];
-    for(const row of current.rows){
-     lines.push('Paso '+row.position+' · B'+row.bend+' · '+(row.riskCodes.join(', ')||'sin alerta nominal')+' · transferencia física '+(row.physicalTransferEvaluated?'evaluada':'NO EVALUADA'));
+    for(const candidate of (result.alternatives||[])){
+     lines.push('  '+candidate.sequence.join(' → ')+' · '+candidate.status+
+      ' · alertas '+candidate.riskCount+
+      ' · transferencias pendientes '+candidate.unresolvedPhysicalOperations+
+      ' · cotas pendientes '+candidate.missingDimensions.length);
     }
+    lines.push('Diagnóstico por pliegue:');
+    for(const row of current.rows){
+     lines.push('Paso '+row.position+' · B'+row.bend+' · '+(row.riskCodes.join(', ')||'sin alerta nominal')+
+      ' · transferencia física '+(row.physicalTransferEvaluated?'evaluada':'NO EVALUADA')+
+      ' · '+(row.transferAssessment?.reason||'sin diagnóstico de transferencia'));
+    }
+    lines.push('Criterio: '+result.note);
     lines.push('Aviso: el cribado es discreto y parcial. No valida retirada, giro, recolocación, trayectorias continuas ni CAD real. No usar para CNC.');
     panel.textContent=lines.join('\\n');
    }catch(error){panel.textContent='No se pudo auditar la secuencia: '+error.message;}

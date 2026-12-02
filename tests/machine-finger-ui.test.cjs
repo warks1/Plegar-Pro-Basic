@@ -10,6 +10,8 @@ test('La ficha V85 muestra el editor de dedos sin precargar medidas ficticias',(
  assert.match(html,/data-finger-add/);
  assert.match(html,/data-finger-save/);
  assert.match(html,/data-finger-remove/);
+ assert.match(html,/data-finger-x-center/);
+ assert.match(html,/Fondo X se aplica a la envolvente 3D solo cuando existe Centro X medido/);
  assert.match(html,/data-sheet-z-origin/);
  assert.match(html,/placeholder="Sin medir"/);
  assert.match(html,/falta fijar su datum respecto al eje X/);
@@ -19,13 +21,14 @@ test('La ficha V85 muestra el editor de dedos sin precargar medidas ficticias',(
 
 test('La ficha conserva las medidas guardadas al volver a abrir Máquinas',()=>{
  const setup=C.validateSetup({...base,fingerLayoutSource:'Medición manual',sheetZOriginMm:0,backgaugeFingers:[
-  {id:'F1',zMm:120,widthZmm:45,depthXmm:80,retractTravelMm:20},
-  {id:'F2',zMm:620,widthZmm:45,depthXmm:80,retractTravelMm:null}
+  {id:'F1',xCenterMm:350,zMm:120,widthZmm:45,depthXmm:80,retractTravelMm:20},
+  {id:'F2',xCenterMm:950,zMm:620,widthZmm:45,depthXmm:80,retractTravelMm:null}
  ]});
  const html=M.html(setup);
  assert.match(html,/value="F1"/);
  assert.match(html,/value="120"/);
  assert.match(html,/value="F2"/);
+ assert.match(html,/data-finger-x-center value="350"/);
  assert.match(html,/value="Medición manual"/);
 });
 

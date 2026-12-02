@@ -19,8 +19,8 @@ Este documento organiza el cierre funcional por los módulos reales que declara 
 
 | Orden | Módulo | Estado | Alcance pendiente principal |
 |---:|---|---|---|
-| 1 | Agenda | EN REVISIÓN | Corregidos falsos solapes sin operario, comparación de operarios sin distinguir mayúsculas, recuperación explícita desde copia JSON y generación de ID alternativa sin `crypto.randomUUID`. Prueba Chromium de alta, edición, borrado, solapes, copia y restauración. Pendiente completar accesibilidad y límites de persistencia. |
-| 2 | Producción | EN REVISIÓN | Chromium comprueba lectura compartida de Agenda, filtros, cambios de estado y bloqueo ante datos corruptos. Preparación por lotes agrupada por par exacto punzón/matriz, con validación de IDs y cantidades seguras. No certifica compatibilidad física. |
+| 1 | Agenda | CERRADO · ALCANCE LOCAL | Alta, edición, borrado/deshacer, filtros, estados, solapamientos horarios, validación de fechas, importación/exportación y recuperación desde copia JSON. No sobrescribe datos si la lectura o escritura local falla; genera ID alternativo si falta `crypto.randomUUID`. Chromium comprueba el flujo y etiquetas/avisos accesibles. Persistencia sólo en el navegador/dispositivo; sin sincronización multiusuario ni tareas recurrentes. |
+| 2 | Producción | CERRADO · ALCANCE NOMINAL | Seguimiento conectado a Agenda, filtros, búsqueda, cambios de estado, bloqueo ante datos corruptos y aviso ante fallo de guardado. Preparación de lotes probada en Chromium: agrupa pares exactos punzón/matriz, prioriza el conjunto montado, usa sólo tiempos medidos y valida IDs/cantidades. No comprueba longitud, altura, amarre, tonelaje, compatibilidad física ni CNC; los útiles se introducen manualmente. |
 | 3 | Curva perfecta | EN REVISIÓN | Protección CSV frente a fórmulas y recuperación explícita desde JSON validado tras fallo de lectura local. Prueba de navegador añadida para restaurar y guardar. Pendiente revisión de la geometría del proceso y límites industriales. |
 | 4 | Proyectos | EN REVISIÓN | Corregido el vínculo del programa actual para guardar también el ancho real del editor. Si la copia local está dañada, se bloquean escrituras y se permite exportar el JSON original recuperable. Pendiente prueba de navegador específica de recuperación y cierre de todos los flujos. |
 | 5 | Planos | PENDIENTE | Biblioteca local, clientes, importación, PDF/DXF, exportación y trazabilidad; no fingir conversión CAD no soportada. |
@@ -37,6 +37,11 @@ Este documento organiza el cierre funcional por los módulos reales que declara 
 | 16 | Ajustes | PENDIENTE | Preferencias, persistencia, accesibilidad y comportamiento responsive. |
 | 17 | Acerca de | PENDIENTE | Identidad, autoría, versión y estado real del software. |
 | 18 | Inicio / Dashboard | PRESERVAR Y AUDITAR | No rediseñar la composición aprobada sin permiso; revisar controles y coherencia de datos. |
+
+## Módulos cerrados en alcance funcional actual
+
+- **Agenda (módulo 1):** cerrado para gestión local de trabajos. Validación unitaria, pruebas de navegador y Pages superadas en la revisión `2a93418d`; no incluye sincronización entre dispositivos ni recurrencias.
+- **Producción (módulo 2):** cerrado para seguimiento local y preparación nominal de lotes. Validación unitaria, pruebas de navegador y Pages superadas en la revisión `2a93418d`; no incluye compatibilidad física ni comunicación CNC.
 
 ## Cambios realizados en esta tanda
 

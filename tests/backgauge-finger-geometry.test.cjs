@@ -39,6 +39,7 @@ test('Registrar dedos no equivale a validar apoyo ni retracción 3D',()=>{
  assert.equal(a.individualFingerLayout.configured,true);
  assert.equal(a.individualFingerLayout.count,2);
  assert.deepEqual(a.individualFingerLayout.fingers,fingers);
+ assert.equal(a.individualFingerLayout.sheetZOriginMm,0);
  assert.equal(a.individualFingerLayout.zEvaluated,false);
  assert.equal(a.supportFootprint.evaluated,false);
  assert.equal(a.retractionAssessment.evaluated,false);

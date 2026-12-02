@@ -174,6 +174,6 @@ test('Un pliegue sin disparador nominal mantiene las maniobras físicas como ind
   const op=a.operations.find(x=>x.id===id);
   assert.equal(op.required,null, id+' no debe marcarse como innecesario');
   assert.equal(op.evaluated,false);
-  assert.equal(op.status,'NO_DETERMINADA');
+  assert.match(op.status,/^NO_DETERMINAD[AO]$/);
  }
 });

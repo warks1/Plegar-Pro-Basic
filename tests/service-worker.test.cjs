@@ -61,15 +61,19 @@ function harness() {
   return { trigger, state, caches, stores, seen };
 }
 
-test('installs an offline page and cache version v131', async () => {
+test('installs an offline page and cache version v132', async () => {
   const h = harness();
   await h.trigger('install');
-  assert.ok(h.stores.has('plegar-pro-forming2d-v131-force-calculator'));
+  assert.ok(h.stores.has('plegar-pro-visual-v132-approved-splash'));
   assert.ok(await h.caches.match(home));
   assert.ok(await h.caches.match(scope+'machine-references.js'),'Ficha de máquina disponible sin conexión');
   assert.ok(await h.caches.match(scope+'production-view.js'),'Producción local disponible sin conexión');
   assert.ok(await h.caches.match(scope+'settings.js'),'Preferencias disponibles offline');
-  assert.ok(await h.caches.match(scope+'titanium-loading.html'),'Presentación TITANIUM con cinemática offline');
+  assert.ok(await h.caches.match(scope+'splash.css'),'Estilos de la pantalla aprobada disponibles offline');
+  assert.ok(await h.caches.match(scope+'splash.js'),'Control de carga aprobado disponible offline');
+  assert.ok(await h.caches.match(scope+'visual-refinement.css'),'Renovación visual disponible offline');
+  assert.ok(await h.caches.match(scope+'assets/splash-composicion-pc.webp'),'Imagen de carga de escritorio disponible offline');
+  assert.ok(await h.caches.match(scope+'assets/splash-composicion-movil.webp'),'Imagen de carga móvil disponible offline');
   assert.ok(await h.caches.match(scope+'settings.css'),'Estilos accesibles offline');
   assert.ok(await h.caches.match(scope+'cad-tangency.css'),'Tangencias CAD con estilos disponibles offline');
   assert.ok(await h.caches.match(scope+'force-view.js'),'Calculadora de fuerza utilizable offline');
@@ -105,7 +109,7 @@ test('offline navigation falls back to the installed page', async () => {
 test('JS y CSS obtienen versión online y mantienen respaldo offline', async () => {
   const h = harness();
   await h.trigger('install');
-  for (const file of ['forming2d-view.js', 'editor2d.js', 'titanium-splash.css']) {
+  for (const file of ['forming2d-view.js', 'editor2d.js', 'splash.css', 'visual-refinement.css']) {
     const url = scope + file;
     const result = await h.trigger('fetch', { url, method: 'GET', mode: 'same-origin' });
     assert.equal(result.content, 'network:' + url, file + ' debe cargar siempre desde red si es posible');

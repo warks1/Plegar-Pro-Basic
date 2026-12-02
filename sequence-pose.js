@@ -47,9 +47,15 @@
   // el B activo conserva magnitud positiva. No simula el agarre ni el giro
   // físico entre golpes; solo evita invertir las alas previas en la pose.
   const mountSign=scene.turn<0?-1:1;
+  const incomingHeading=Math.atan2(-(scene.center.y-scene.wingLeft.y),
+   scene.center.x-scene.wingLeft.x);
+  const outgoingHeading=Math.atan2(-(scene.wingRight.y-scene.center.y),
+   scene.wingRight.x-scene.center.x);
+  const activeTurnRad=((outgoingHeading-incomingHeading+Math.PI*3)%(Math.PI*2))-Math.PI;
+  const activeTurnDeg=Math.abs(activeTurnRad)*180/Math.PI;
   const turns=profile.angles.map((angle,i)=>{
    const bend=i+1;
-   if(bend===activeBend)return Math.abs(angle)*progress;
+   if(bend===activeBend)return activeTurnDeg;
    return completed.has(bend)?angle*mountSign:0;
   });
   const vertices=[{x:0,y:0}];let direction=0;

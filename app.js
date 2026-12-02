@@ -263,6 +263,7 @@ document.addEventListener('click',event=>{
   const number=input=>input.value.trim()===''?null:Number(input.value);
   const fingers=rows.map(row=>({
    id:row.querySelector('[data-finger-id]')?.value.trim(),
+   xCenterMm:number(row.querySelector('[data-finger-x-center]')),
    zMm:number(row.querySelector('[data-finger-z]')),
    widthZmm:number(row.querySelector('[data-finger-width]')),
    depthXmm:number(row.querySelector('[data-finger-depth]')),

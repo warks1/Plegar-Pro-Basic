@@ -105,6 +105,6 @@
    '<details><summary>Cotas y geometrías pendientes de confirmar</summary><ul>'+data.unresolved.map(x=>'<li>'+x+'</li>').join('')+'</ul></details>'+
    '<label>Tipo de tope <select data-v85-stop><option value="stop">Stop</option><option value="support">Support</option></select></label><br><button type="button" data-machine-v85>Usar TRUMPF V85 en el programa activo</button><p>Interferencias de sección y muestreo del golpe; no incluye bastidor completo, movimientos de retirada/volteo ni validación industrial.</p></section>';
  }
- return {id,data,selected,setup,geometry,html,rect};
+ return {id,data,selected,setup,geometry,gaugeOutline,gaugeContactFeature,html,rect};
 });
 

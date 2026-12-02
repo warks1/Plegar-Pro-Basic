@@ -167,6 +167,9 @@ with sync_playwright() as pw:
   assert saved_curve["model"]=="POLIGONAL_IDEALIZADO"
   assert saved_curve["physicallyValidated"] is False and saved_curve["cncApproved"] is False
   assert len(saved_curve["limitations"])>=3
+  page.locator('[data-curve-form] [name=material]').fill('=CMD()')
+  page.locator('[data-curve-form] [name=punch]').fill('@SUM(A1:A2)')
+  page.locator('[data-curve-form] [name=die]').fill('-1+2')
   with page.expect_download() as csv_download:
    page.locator('[data-csv]').click()
   csv_path=Path(csv_download.value.path())
@@ -174,6 +177,9 @@ with sync_playwright() as pw:
   for field in ['Punzón','Matriz','Longitud de plegado mm','Paso entre golpes mm','Validación física','Autorización CNC','Curva recuperada']:
    assert field in csv_text,field
   assert 'POLIGONAL_IDEALIZADO' in csv_text
+  assert '"\'=CMD()"' in csv_text
+  assert '"\'@SUM(A1:A2)"' in csv_text
+  assert '"\'-1+2"' in csv_text
 
   assert not errors,errors[-5:]
   print(f'Calculadora, Proyectos, Agenda, Producción, lotes de útiles y Curva: OK {w}x{h}',flush=True)

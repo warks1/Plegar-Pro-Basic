@@ -97,3 +97,7 @@
  overflow-wrap:anywhere;max-height:360px;overflow:auto;
 }
 .f2-sequence-analysis[hidden]{display:none}
+
+.f2-preference-control{display:flex;flex-direction:column;gap:4px;justify-content:center;min-width:170px;color:#d5ecfc;font-size:11px}
+.f2-preference-control select{min-height:40px;max-width:100%;padding:7px;background:#091f30;color:#effaff;border:1px solid #6092af;border-radius:5px;font-size:12px}
+@media(max-width:700px){.f2-preference-control{flex:1 1 100%;min-width:0}}

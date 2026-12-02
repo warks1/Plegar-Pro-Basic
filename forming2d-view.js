@@ -172,7 +172,7 @@ function render(){
  const m=motion?motion.scene:Model.scene(data,ctl.currentStep,ctl.progress);
  // Negativo: el giro FIRMADO del plano se dibuja hacia ABAJO; el golpe
  // nominal en la V se conserva opcional, con volteo físico no calculado.
- const signedVisible=!ctl.showFinal&&m.turn<0&&!ctl.negativeMachineView;
+ const signedVisible=!ctl.showFinal&&m.turn<0&&m.sheetPresented!==false&&!ctl.negativeMachineView;
  const signedProgress=motion?motion.formingProgress:ctl.progress;
  ctl.host.querySelector('.f2-camera-content').innerHTML=ctl.showFinal?finalSvg(data,ctl.zoom):
   signedVisible?window.PlegarSignedFoldView.svg(data,ctl.currentStep,signedProgress):svg(m,ctl.zoom,ctl.bounds);

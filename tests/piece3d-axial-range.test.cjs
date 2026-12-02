@@ -59,3 +59,11 @@ test('un rango axial superior a 5000 mm no desborda el límite de la malla',()=>
  assert.equal(mesh.axialRangeStatus,'RANGO_Z_EXCEDE_MAXIMO');
  assert.ok(mesh.vertices.every(point=>Math.abs(point.z)<=5000));
 });
+
+test('la ayuda de programación explica cuándo se aplica la banda axial al 3D',()=>{
+ const fs=require('node:fs');
+ const editor=fs.readFileSync(require.resolve('../editor2d.js'),'utf8');
+ assert.match(editor,/maxMm−minMm como ancho Z/);
+ assert.match(editor,/datum coincide con uno de los dos bordes/);
+ assert.match(editor,/rango no supera 5000 mm/);
+});

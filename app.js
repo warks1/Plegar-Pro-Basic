@@ -36,12 +36,17 @@ const descriptions = {
  'Ajustes':'Preferencias funcionales, accesibilidad, simulación, navegación y copias locales.',
  'Acerca de':'Plegar Pro — nueva base de interfaz para AMS Engineering.'
 };
-let projects, projectLoadWarning=false;
+let projects, projectLoadWarning=false, projectWriteBlocked=false, projectRawBackup=null;
 try {
  const storedProjects=localStorage.getItem('plegarpro-demo-projects');
+ projectRawBackup=storedProjects;
  projects=storedProjects?JSON.parse(storedProjects):initialProjects.slice();
- if(!Array.isArray(projects)){projects=initialProjects.slice();projectLoadWarning=Boolean(storedProjects);}
-}catch(error){projects=initialProjects.slice();projectLoadWarning=true;}
+ if(!Array.isArray(projects)){projects=initialProjects.slice();projectLoadWarning=Boolean(storedProjects);projectWriteBlocked=Boolean(storedProjects);}
+ else if(projects.some(p=>!p||typeof p!=='object'||Array.isArray(p)||typeof p.name!=='string'||!p.name.trim())){
+  projectLoadWarning=true;projectWriteBlocked=true;
+  projects=projects.filter(p=>p&&typeof p==='object'&&!Array.isArray(p)&&typeof p.name==='string'&&p.name.trim());
+ }
+}catch(error){projects=initialProjects.slice();projectLoadWarning=true;projectWriteBlocked=true;}
 // Agregar piezas de muestra nuevas sin reemplazar ni eliminar los proyectos locales del usuario.
 if(!Array.isArray(projects))projects=initialProjects.slice();
 for(const example of initialProjects){if(!projects.some(p=>p.sampleId===example.sampleId||p.name===example.name))projects.push(example);}
@@ -149,7 +154,7 @@ function renderModule(name){
    window.PlegarPiece3DView.mount($('#module-sample'),window.PlegarEditor2D.getData,window.PlegarEditor2D.getSelection,window.PlegarEditor2D.selectBend);
    return;
  }else if(name==='Proyectos'){
- content=projects.map((p,i)=>`<div class="module-tile"><div class="home-project-big-thumb">${window.PlegarHomeDashboard?.projectThumb(p,i)||'Sin plano vinculado'}</div><strong>${escapeHtml(p.name)}</strong><p>${p.profile?'Plano del programa vinculado':p.sampleId||window.PlegarSampleLibrary.byName(p.name)?'Plano 2D + vista 3D de ejemplo, no original de cliente':'Borrador 2D/3D con cotas sin confirmar; sustituir por programa real'}</p><div class="project-work-buttons"><button type="button" data-project-action="plan" data-project-index="${i}">Ver plano y pieza 3D</button><button type="button" data-project-action="program2d" data-project-index="${i}">Programar 2D</button><button type="button" data-project-action="sim3d" data-project-index="${i}">Simular 3D</button><button type="button" data-project-action="save" data-project-index="${i}">Guardar planos</button><button type="button" data-attach-project="${i}">Vincular programa actual</button></div></div>`).join('')+`<div class="module-tile"><strong>Nuevo proyecto</strong><p>Crea un proyecto de muestra almacenado en este navegador.</p><button type="button" id="new-project">Crear proyecto</button></div>`;
+ content=projects.map((p,i)=>`<div class="module-tile"><div class="home-project-big-thumb">${window.PlegarHomeDashboard?.projectThumb(p,i)||'Sin plano vinculado'}</div><strong>${escapeHtml(p.name)}</strong><p>${p.profile?'Plano del programa vinculado':p.sampleId||window.PlegarSampleLibrary.byName(p.name)?'Plano 2D + vista 3D de ejemplo, no original de cliente':'Borrador 2D/3D con cotas sin confirmar; sustituir por programa real'}</p><div class="project-work-buttons"><button type="button" data-project-action="plan" data-project-index="${i}">Ver plano y pieza 3D</button><button type="button" data-project-action="program2d" data-project-index="${i}">Programar 2D</button><button type="button" data-project-action="sim3d" data-project-index="${i}">Simular 3D</button><button type="button" data-project-action="save" data-project-index="${i}">Guardar planos</button><button type="button" data-attach-project="${i}">Vincular programa actual</button></div></div>`).join('')+`<div class="module-tile"><strong>Nuevo proyecto</strong><p>Crea un proyecto de muestra almacenado en este navegador.</p><button type="button" id="new-project">Crear proyecto</button></div>+(projectLoadWarning?'<div class="module-tile project-recovery-warning"><strong>Recuperación de proyectos</strong><p>Se ha detectado una copia local que no se ha podido leer por completo. No se guardarán cambios para proteger el original.</p><button type="button" id="export-project-backup" '+(projectRawBackup===null?'disabled':'')+'>Exportar copia original JSON</button></div>':'')`;
  }else if(name==='Materiales'){
  content=materials.map(([title,thick],i)=>`<div class="module-tile"><img src="assets/chapa-mini.webp" alt="Muestra de chapa"/><strong>${title}</strong><p>Espesor de demostración: ${thick}</p><button type="button" data-material="${i}">Seleccionar material</button></div>`).join('');
  }else if(name==='Máquinas'){
@@ -372,10 +377,18 @@ document.addEventListener('click',event=>{
   switchScreen(calc.dataset.calc==='Curva perfecta'?'Curva perfecta':calc.dataset.calc==='Fuerza'?'Fuerza de plegado':'Calculadora de plegado');
   return;
  }
+ if(event.target.closest('#export-project-backup')){
+  if(projectRawBackup===null){toast('No hay una copia original legible para exportar. No se han modificado los datos.');return;}
+  const blob=new Blob([projectRawBackup],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='Plegar-Pro-Proyectos-original.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Copia original exportada sin modificar. Guárdala fuera del navegador.');return;
+ }
  if(event.target.closest('#new-project')){
+  if(projectWriteBlocked){toast('No se puede crear: exporta primero la copia original de proyectos para proteger los datos anteriores.');return;}
   showDialog('Nuevo proyecto de demostración','<p>Este formulario crea únicamente un registro local, no un proyecto CAD.</p><label>Nombre del proyecto<input type="text" id="new-project-name" maxlength="55" placeholder="Ej. Soporte plegado"/></label><button type="button" class="dialog-btn" id="confirm-project">Crear proyecto</button>');return;
  }
  if(event.target.closest('#confirm-project')){
+  if(projectWriteBlocked){toast('No se puede guardar: primero exporta la copia original de proyectos para proteger los datos anteriores.');return;}
   const value=$('#new-project-name')?.value.trim();if(!value){toast('Introduce un nombre de proyecto.');return;}
   const next=[{name:value,detail:'BORRADOR geométrico · cotas por introducir',time:new Date().toISOString(),profile:null},...projects];
   try{localStorage.setItem('plegarpro-demo-projects',JSON.stringify(next));}
@@ -433,6 +446,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
 }
 
 function linkProjectPlan(i,profile,width){
+ if(projectWriteBlocked){toast('Guardado bloqueado para proteger la copia de proyectos que no se ha podido recuperar. Exporta primero el original.');return false;}
  if(!projects[i]){toast('No se pudo vincular el plano: el proyecto seleccionado ya no existe.');return false;}
  if(!profile){toast('No se pudo vincular el plano: no hay un perfil 2D válido seleccionado.');return false;}
  if(!Number.isFinite(width)||width<1||width>5000){toast('No se pudo vincular el plano: el ancho debe estar entre 1 y 5000 mm.');return false;}

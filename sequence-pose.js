@@ -41,10 +41,16 @@
   validate(profile,step,progress,scene);
   const activeBend=profile.sequence[step];
   const completed=new Set(profile.sequence.slice(0,step));
+  // Sobre la V el golpe local siempre se representa con las alas elevándose.
+  // Si el ángulo firmado es negativo, la chapa debe presentarse volteada:
+  // los pliegues YA realizados se reflejan en la cara de montaje, mientras
+  // el B activo conserva magnitud positiva. No simula el agarre ni el giro
+  // físico entre golpes; solo evita invertir las alas previas en la pose.
+  const mountSign=scene.turn<0?-1:1;
   const turns=profile.angles.map((angle,i)=>{
    const bend=i+1;
    if(bend===activeBend)return Math.abs(angle)*progress;
-   return completed.has(bend)?angle:0;
+   return completed.has(bend)?angle*mountSign:0;
   });
   const vertices=[{x:0,y:0}];let direction=0;
   profile.segments.forEach((length,i)=>{
@@ -93,9 +99,12 @@
   return {left:{items:left,hinges:left.map(x=>({bend:x.throughBend,point:x.from,status:x.status})),end:mapped[0]},
    right:{items:right,hinges:right.map(x=>({bend:x.throughBend,point:x.from,status:x.status})),end:mapped.at(-1)},
    contour,hinges,completed:[...completed],pending:profile.angles.length-completed.size-1,
-   segmentIntegrity,rigidLengthIntegrity,
+   segmentIntegrity,rigidLengthIntegrity,mountSign,
+   sheetFaceMirroredForMachine:mountSign<0,
    mountingAngleDeg:mounting*180/Math.PI,physicallyRepositioned:false,
-   note:'Pieza completa reconstruida con giros nominales y bisagras previas agudas. El montaje del B activo se orienta para el dibujo; no anima ni valida la recolocación física.'};
+   note:mountSign<0?
+    'Pose nominal en cara de montaje volteada: los pliegues previos se reflejan para mantener el sentido local del golpe sobre V. No simula agarre, trayectoria ni recolocación física.':
+    'Pieza completa reconstruida con giros nominales y bisagras previas agudas. No anima ni valida la recolocación física.'};
  }
  return {assemble};
 });

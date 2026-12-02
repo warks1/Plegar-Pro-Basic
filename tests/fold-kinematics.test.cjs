@@ -177,3 +177,32 @@ test('Un pliegue sin disparador nominal mantiene las maniobras físicas como ind
   assert.match(op.status,/^NO_DETERMINAD[AO]$/);
  }
 });
+
+test('la interpolación quintica mantiene extremos suaves y progreso monótono',()=>{
+ assert.equal(K.easing(-1),0);
+ assert.equal(K.easing(0),0);
+ assert.equal(K.easing(1),1);
+ assert.equal(K.easing(2),1);
+ let previous=0;
+ for(let i=1;i<=100;i++){
+  const value=K.easing(i/100);
+  assert.ok(value>=previous,'la interpolación no debe retroceder');
+  previous=value;
+ }
+ const h=.001;
+ const startVelocity=(K.easing(h)-K.easing(0))/h;
+ const endVelocity=(K.easing(1)-K.easing(1-h))/h;
+ assert.ok(startVelocity<1e-4,'velocidad inicial normalizada próxima a cero');
+ assert.ok(endVelocity<1e-4,'velocidad final normalizada próxima a cero');
+ assert.equal(K.motionModel.name,'smootherstep-quintic');
+ assert.equal(K.motionModel.calibratedToMachine,false);
+});
+test('la aproximación y retirada del punzón llegan a sus límites sin saltos',()=>{
+ const h=.0005;
+ const approachLeft=K.frame(part,0,.22-h),approachAt=K.frame(part,0,.22),approachRight=K.frame(part,0,.22+h);
+ const retractLeft=K.frame(part,0,.78-h),retractAt=K.frame(part,0,.78),retractRight=K.frame(part,0,.78+h);
+ assert.ok(Math.abs(approachLeft.punchY-approachAt.punchY)<1e-5);
+ assert.ok(Math.abs(approachRight.punchY-approachAt.punchY)<1e-9);
+ assert.ok(Math.abs(retractLeft.punchY-retractAt.punchY)<1e-9);
+ assert.ok(Math.abs(retractRight.punchY-retractAt.punchY)<1e-5);
+});

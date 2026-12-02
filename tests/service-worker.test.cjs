@@ -61,10 +61,10 @@ function harness() {
   return { trigger, state, caches, stores, seen };
 }
 
-test('installs an offline page and cache version v144', async () => {
+test('installs an offline page and cache version v145', async () => {
   const h = harness();
   await h.trigger('install');
-  assert.ok(h.stores.has('plegar-pro-visual-v144-axial-generic'));
+  assert.ok(h.stores.has('plegar-pro-visual-v145-reverse-z-screening'));
   assert.ok(await h.caches.match(home));
   assert.ok(await h.caches.match(scope+'machine-references.js'),'Ficha de máquina disponible sin conexión');
   assert.ok(await h.caches.match(scope+'production-view.js'),'Producción local disponible sin conexión');
@@ -157,6 +157,6 @@ test('activation removes obsolete Plegar Pro caches but preserves unrelated apps
   await h.trigger('activate');
   assert.deepEqual((await h.caches.keys()).sort(), [
     'another-app-cache',
-    'plegar-pro-visual-v144-axial-generic'
+    'plegar-pro-visual-v145-reverse-z-screening'
   ]);
 });

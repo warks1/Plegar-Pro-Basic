@@ -69,6 +69,12 @@ with sync_playwright() as p:
     download.value.save_as(backup_path)
     backup=json.loads(backup_path.read_text())
     assert backup["format"]=="plegar-agenda" and len(backup["tasks"])==3
+
+    page.evaluate("localStorage.setItem('plegar-agenda-v1','{corrupto')")
+    page.evaluate("window.PlegarWorkshop.agenda(document.querySelector('#agenda'),[])")
+    page.locator("[data-import]").set_input_files(str(backup_path))
+    page.wait_for_function("document.querySelector('#agenda .workshop-status').textContent.includes('Agenda recuperada')")
+    assert page.locator("[data-tasks] .workshop-task").count()==3
     backup_path.unlink()
 
     page.evaluate("window.PlegarProduction.mount(document.querySelector('#production'))")

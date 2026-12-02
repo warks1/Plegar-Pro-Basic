@@ -1,0 +1,20 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const view=fs.readFileSync(require.resolve('../forming2d-view.js'),'utf8');
+test('La auditoría de secuencia está accesible desde la simulación 2D',()=>{
+ assert.match(view,/data-f2-action="analyze-sequence"/);
+ assert.match(view,/PlegarSequencePlanner/);
+ assert.match(view,/unresolvedPhysicalOperations/);
+ assert.match(view,/NINGUNO · faltan verificaciones físicas o geométricas/);
+ assert.match(view,/No usar para CNC/);
+ assert.match(view,/panel\.textContent=lines\.join/);
+});
+test('La auditoría no cambia ni aplica automáticamente el orden del programa',()=>{
+ const start=view.indexOf("if(action==='analyze-sequence')");
+ const end=view.indexOf("if(action==='signed-view')",start);
+ assert.ok(start>=0&&end>start);
+ const handler=view.slice(start,end);
+ assert.doesNotMatch(handler,/setSequence\s*\(/);
+ assert.doesNotMatch(handler,/onSelect\s*\(/);
+});

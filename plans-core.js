@@ -92,7 +92,7 @@ function readStoredZip(input){
  return files;
 }
 function readPlanBundle(input){
- const files=readStoredZip(input),indexes=[...files.keys()].filter(n=>n.endsWith('/indice-planos.json'));
+ const files=input instanceof Map?input:readStoredZip(input),indexes=[...files.keys()].filter(n=>n.endsWith('/indice-planos.json'));
  if(indexes.length!==1)throw Error('El ZIP necesita exactamente un índice de carpeta');
  const indexPath=indexes[0],prefix=indexPath.slice(0,-'indice-planos.json'.length);
  let manifest;try{manifest=JSON.parse(new TextDecoder().decode(files.get(indexPath)));}catch{throw Error('Índice JSON ilegible');}
@@ -110,6 +110,62 @@ function readPlanBundle(input){
  }
  return {folder,documents};
 }
+function readPlanBackup(input){
+ const files=input instanceof Map?input:readStoredZip(input),raw=files.get('PlegarPro-Backup.json');
+ if(!raw)throw Error('El ZIP no contiene una copia de seguridad Plegar Pro.');
+ let manifest;try{manifest=JSON.parse(new TextDecoder().decode(raw));}catch{throw Error('Manifiesto de copia Plegar Pro ilegible.');}
+ if(manifest?.type!=='plegar-pro-planos-backup'||manifest.version!==1||
+  typeof manifest.archiveId!=='string'||!manifest.archiveId.trim()||
+  !Array.isArray(manifest.folders)||manifest.folders.length>80||
+  !Array.isArray(manifest.documents)||manifest.documents.length<1||manifest.documents.length>150)
+  throw Error('Estructura de copia Plegar Pro no válida.');
+ const folderIds=new Set(),folderNames=new Set(),folders=[];
+ for(const folder of manifest.folders){
+  if(!folder||typeof folder.id!=='string'||!folder.id.trim()||typeof folder.name!=='string'||
+   !folder.name.trim()||folder.name.trim()!==folder.name||folder.name.length>60||
+   folderIds.has(folder.id)||folderNames.has(folder.name.toLocaleLowerCase('es')))
+   throw Error('Carpeta duplicada o nombre no válido en la copia.');
+  folderIds.add(folder.id);folderNames.add(folder.name.toLocaleLowerCase('es'));folders.push({id:folder.id,name:folder.name});
+ }
+ const ids=new Set(),documents=[];
+ for(const doc of manifest.documents){
+  if(!doc||typeof doc.id!=='string'||!doc.id.trim()||ids.has(doc.id)||
+   typeof doc.folderId!=='string'||!folderIds.has(doc.folderId)||
+   typeof doc.name!=='string'||!doc.name.trim()||doc.name.length>240||
+   typeof doc.originalName!=='string'||!doc.originalName.trim()||doc.originalName.length>240||
+   typeof doc.pdfFile!=='string'||typeof doc.originalFile!=='string'||
+   !safeArchivePath(doc.pdfFile)||!safeArchivePath(doc.originalFile))
+   throw Error('Documento o referencia de carpeta no válida en la copia.');
+  ids.add(doc.id);
+  const pdf=files.get(doc.pdfFile),original=files.get(doc.originalFile);
+  if(!pdf||pdf.length<5||String.fromCharCode(...pdf.subarray(0,5))!=='%PDF-'||
+   !original||!original.length||original.length>22*1024*1024)
+   throw Error('Falta el PDF o el archivo original, o su tamaño no es válido: '+doc.name);
+  const thumbnail=doc.thumbnail??null;
+  if(thumbnail!==null&&(typeof thumbnail!=='string'||thumbnail.length>2*1024*1024||
+   !/^data:image\/(?:jpeg|svg\+xml);/i.test(thumbnail)))
+   throw Error('Miniatura no válida en la copia: '+doc.name);
+  const svg2d=doc.svg2d??null,svg3d=doc.svg3d??null;
+  if([svg2d,svg3d].some(v=>v!==null&&(typeof v!=='string'||v.length>2*1024*1024)))
+   throw Error('Vista SVG demasiado grande o no válida: '+doc.name);
+  if(doc.profile!==null&&doc.profile!==undefined&&(!doc.profile||typeof doc.profile!=='object'||Array.isArray(doc.profile)))
+   throw Error('Perfil editable no válido: '+doc.name);
+  const width=doc.width??null;
+  if(width!==null&&(!Number.isFinite(width)||width<1||width>5000))
+   throw Error('Ancho 3D no válido: '+doc.name);
+  documents.push({
+   id:doc.id,folderId:doc.folderId,name:safeName(doc.name),originalName:safeName(doc.originalName),
+   created:typeof doc.created==='string'&&Number.isFinite(Date.parse(doc.created))?doc.created:null,
+   pdf,original,thumbnail,svg2d,svg3d,profile:doc.profile??null,width,
+   sourcePlanId:typeof doc.sourcePlanId==='string'?doc.sourcePlanId:null,
+   pdfKind:typeof doc.pdfKind==='string'?doc.pdfKind:'imported',
+   note:String(doc.note||'Plano restaurado desde copia local').slice(0,300),
+   bytes:Number.isSafeInteger(doc.bytes)&&doc.bytes>=0?doc.bytes:original.length,
+   mime:typeof doc.mime==='string'?doc.mime.slice(0,120):'application/octet-stream'
+  });
+ }
+ return {archiveId:manifest.archiveId,folders,documents};
+}
 
-return {pdfWithJpeg,makeZip,safeName,availableFormats,extension,formats,crc32,readPlanBundle};
+return {pdfWithJpeg,makeZip,safeName,availableFormats,extension,formats,crc32,readPlanBundle,readPlanBackup,readStoredZip};
 });

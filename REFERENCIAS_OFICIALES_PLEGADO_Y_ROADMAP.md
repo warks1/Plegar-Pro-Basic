@@ -322,3 +322,6 @@ Referencias funcionales de fabricante: [Cybelec VisiTouch MX Offline](https://cy
 - Se corrige el recorte de presentación para utilizar los límites absolutos `zMinMm` y `zMaxMm` de la malla, con un margen visual limitado. Las coordenadas físicas nominales de mesa y trancha siguen siendo las del modelo de máquina; no se trasladan junto con la chapa.
 - Se añaden pruebas para una chapa en Z=1000..1320 mm y para el mismo intervalo orientado desde el borde Z=1320 mm. Se comprueba que chapa, punzón, matriz y sólidos de máquina comparten el mismo sistema axial.
 - El recorte es una decisión de visualización, no un nuevo límite físico ni una verificación de colisión. La geometría V85 sigue siendo reconstrucción nominal basada en cotas aportadas y conserva `verified:false`.
+
+
+- Se extiende la misma referencia axial absoluta a las envolventes genéricas de mesa y trancha cuando se usan parámetros de prensa distintos de la V85. Las pruebas cubren también ese caso para evitar que vuelva a dibujarse el utillaje en Z=0 mientras la chapa está desplazada.

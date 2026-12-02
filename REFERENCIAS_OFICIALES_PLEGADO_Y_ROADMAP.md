@@ -139,3 +139,14 @@ Documentación oficial consultada:
 - No cambia el orden de plegado de las piezas ni presupone compatibilidad por familia, longitud, altura, amarre, tonelaje o disponibilidad. La propuesta requiere comprobación física y no autoriza CNC.
 - Pruebas: `tests/tooling-optimizer.test.cjs`.
 - El módulo de producción presenta un formulario para introducir trabajos, identificadores exactos de punzón/matriz, cantidades, conjunto actualmente montado y tiempo medido de cambio. La salida muestra grupos y cambios estimados; las órdenes de Agenda no se modifican. Prueba de integración: `tests/tooling-optimizer-ui.test.cjs`.
+
+
+#### Preferencias de estudio de secuencia y modo manual
+
+Inspirado en la edición de secuencia automática/manual de Cybelec VisiTouch, TRUMPF TecZone Bend, LVD CADMAN-B y Bystronic BySoft CAM:
+- El planificador admite `balanced`, `center-first`, `defer-negative` y `manual`.
+- Las preferencias sólo desempatan candidatos después del número de alertas nominales; no pueden rebajar ni ocultar alertas de colisión, cotas desconocidas o transferencia física pendiente.
+- `center-first` prioriza pliegues centrales como criterio geométrico de estudio. `defer-negative` aplaza ángulos negativos como heurística, pero no calcula volteos ni recolocaciones reales.
+- `manual` conserva el orden actual y no genera una propuesta automática.
+- No se ha implementado un supuesto ahorro de maniobras/volteos: requiere trayectorias y operaciones de manipulación evaluadas. Ninguna preferencia autoriza CNC.
+- Selector disponible en la auditoría de Simulación 2D. Pruebas: `tests/sequence-planner.test.cjs`.

@@ -117,7 +117,7 @@ test('JS y CSS obtienen versión online y mantienen respaldo offline', async () 
       file + ' debe sustituir su copia offline anticuada');
   }
   h.state.offline = true;
-  for (const file of ['forming2d-view.js', 'editor2d.js', 'titanium-splash.css']) {
+  for (const file of ['forming2d-view.js', 'editor2d.js', 'splash.js']) {
     const url = scope + file;
     const result = await h.trigger('fetch', { url, method: 'GET', mode: 'same-origin' });
     assert.equal(result.content, 'network:' + url, 'Debe permitir uso offline');
@@ -137,12 +137,11 @@ test('Las imágenes siguen precargadas y los PDF de clientes no se almacenan', a
   assert.equal(h.seen.length, 1);
 });
 
-test('Iframe TITANIUM no puede sobrescribir la copia offline de index.html', async () => {
+test('La antigua pantalla TITANIUM no se precarga ni altera la portada offline', async () => {
   const h = harness();
   await h.trigger('install');
-  const url = scope+'titanium-loading.html';
-  const frame = await h.trigger('fetch',{url,method:'GET',mode:'navigate'});
-  assert.equal(frame.content,'precache:./titanium-loading.html');
+  assert.equal(await h.caches.match(scope+'titanium-loading.html'),undefined);
+  assert.ok(await h.caches.match(scope+'index.html'));
   h.state.offline = true;
   const result = await h.trigger('fetch',{url:home,method:'GET',mode:'navigate'});
   assert.equal(result.content,'precache:./index.html');

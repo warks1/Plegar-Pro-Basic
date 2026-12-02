@@ -32,6 +32,17 @@
   return extent;
  }
  function inspect(model){
+  // Durante la retirada nominal de la chapa no hay pieza en la zona de
+  // trabajo: no evaluar matriz, tope ni alas previas como si siguiera montada.
+  // La propiedad ausente conserva compatibilidad con escenas estáticas antiguas.
+  if(model.sheetPresented===false){
+   return {evaluated:false,sheetPresented:false,status:'no evaluable · chapa retirada',
+    problems:[],flangeClearances:[],priorBendsEvaluated:[],
+    backgaugeState:'no evaluable · chapa retirada',backgaugeGap:null,
+    backgaugeRearX:null,maxDiePenetration:null,dieOverlapSegments:[],
+    backgaugeOverlapSegments:[],contactTolerance:Math.min(EPS,(model.thickness||0)/4),
+    disclosure:'Chapa no presentada durante el traslado X: no se evalúan interferencias de chapa con matriz, tope ni alas previas en esta fase.'};
+  }
   const problems=[];
   const t=model.thickness;
   const stop=model.stop;

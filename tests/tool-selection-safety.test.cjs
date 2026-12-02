@@ -12,3 +12,8 @@ test('seleccionar una herramienta no se presenta como compatibilidad CNC aprobad
  assert.match(app,/No usar como autorización CNC/);
  assert.doesNotMatch(app,/compatibilidad[^;]{0,80}verificada/i);
 });
+
+test('la ruta secundaria de selección de matrices muestra la misma advertencia V85',()=>{
+ assert.match(app,/data-dev-die/);
+ assert.match(app,/Matriz nominal aplicada\. Compatibilidad de amarre y montaje con la TRUMPF V85: SIN EVALUAR\. No usar como autorización CNC/);
+});

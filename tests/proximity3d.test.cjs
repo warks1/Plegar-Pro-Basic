@@ -91,3 +91,18 @@ test('una banda Z invertida degenerada o excesiva se rechaza',()=>{
   ]};
  assert.throws(()=>P.completedPrisms(mesh),/Banda axial Z/);
 });
+
+test('el cribado volumétrico da la misma separación para datums Z en bordes opuestos',()=>{
+ const forwardScene=scene(profile,3,.8),reverseScene=scene(profile,3,.8);
+ forwardScene.machineSetup={...forwardScene.machineSetup,sheetZOriginMm:1000,
+  sheetAxialRangeZmm:{minMm:1000,maxMm:1320,sheetZOriginMm:1000}};
+ reverseScene.machineSetup={...reverseScene.machineSetup,sheetZOriginMm:1320,
+  sheetAxialRangeZmm:{minMm:1000,maxMm:1320,sheetZOriginMm:1320}};
+ const forward=M.build(forwardScene,100),reverse=M.build(reverseScene,100);
+ assert.equal(forward.zDirection,1);
+ assert.equal(reverse.zDirection,-1);
+ const a=P.inspect(forward,forwardScene),b=P.inspect(reverse,reverseScene);
+ assert.equal(a.checkedPairs,b.checkedPairs);
+ assert.deepEqual(b.pairs.map(x=>({segment:x.segment,tool:x.tool,fingerId:x.fingerId,mm:x.mm})),
+  a.pairs.map(x=>({segment:x.segment,tool:x.tool,fingerId:x.fingerId,mm:x.mm})));
+});

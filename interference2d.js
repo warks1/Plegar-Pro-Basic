@@ -163,7 +163,7 @@
    return {evaluated:false,sheetPresented:false,status:'no evaluable · chapa retirada',
     problems:[],flangeClearances:[],priorBendsEvaluated:[],
     backgaugeState:'no evaluable · chapa retirada',backgaugeGap:null,
-    backgaugeRearX:null,backgaugeAssessment:{evaluated:false,state:'sheet-not-present',xMm:null,rearEdgeXmm:null,gapMm:null,contactHeightMm:null,supportSeat2d:{evaluated:false,seated:null,verified:false,scope:'2D_SECTION_ONLY',reason:'La chapa está retirada; no hay asiento que evaluar.'},individualFingerLayout:fingerLayout(model),retractionAssessment:retractionAssessment(model),z:{evaluated:false,reason:'La posición Z y la anchura real de apoyo del dedo no están modeladas.'}},maxDiePenetration:null,dieOverlapSegments:[],
+    backgaugeRearX:null,backgaugeAssessment:{evaluated:false,state:'sheet-not-present',xMm:null,rearEdgeXmm:null,gapMm:null,contactHeightMm:null,supportSeat2d:{evaluated:false,seated:null,verified:false,scope:'2D_SECTION_ONLY',reason:'La chapa está retirada; no hay asiento que evaluar.'},supportReference:model.stop?.supportReference??null,individualFingerLayout:fingerLayout(model),retractionAssessment:retractionAssessment(model),z:{evaluated:false,reason:'La posición Z y la anchura real de apoyo del dedo no están modeladas.'}},maxDiePenetration:null,dieOverlapSegments:[],
     backgaugeOverlapSegments:[],contactTolerance:Math.min(EPS,(model.thickness||0)/4),
     disclosure:'Chapa no presentada durante el traslado X: no se evalúan interferencias de chapa con matriz, tope ni alas previas en esta fase.'};
   }

@@ -206,3 +206,22 @@ test('la aproximación y retirada del punzón llegan a sus límites sin saltos',
  assert.ok(Math.abs(retractLeft.punchY-retractAt.punchY)<1e-9);
  assert.ok(Math.abs(retractRight.punchY-retractAt.punchY)<1e-5);
 });
+
+test('las métricas normalizadas de ejes se anulan en los límites de fase',()=>{
+ const omega={...part,sequence:[1,2,4,3],setup:{...part.setup,backgaugeX:120,backgaugeByBend:[70,95,120,145]}};
+ for(const t of [0,.12,.22,.78,1]){
+  const m=K.frame(omega,1,t).motionMetrics;
+  assert.ok(Number.isFinite(m.xMmPerCycle));
+  assert.ok(Number.isFinite(m.punchLiftMmPerCycle));
+  assert.ok(Number.isFinite(m.formingProgressPerCycle));
+  assert.equal(m.calibratedToMachine,false);
+ }
+ const xStart=K.frame(omega,1,0).motionMetrics;
+ const xEnd=K.frame(omega,1,.12).motionMetrics;
+ assert.ok(Math.abs(xStart.xMmPerCycle)<1e-9);
+ assert.ok(Math.abs(xEnd.xMmPerCycle)<1e-9);
+ const approach=K.frame(omega,0,.22).motionMetrics;
+ const retract=K.frame(omega,0,.78).motionMetrics;
+ assert.ok(Math.abs(approach.punchLiftMmPerCycle)<1e-9);
+ assert.ok(Math.abs(retract.punchLiftMmPerCycle)<1e-9);
+});

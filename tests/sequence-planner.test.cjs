@@ -10,7 +10,7 @@ const omega=S.get('perfil-omega').profile;
 test('Asignación de dedos traseros se conserva por identidad B y valida IDs reales',()=>{
  const setup={...omega.setup,machineId:'trumpf-v85',
   backgaugeFingers:[{id:'F1',zMm:0,widthZmm:30,depthXmm:40},{id:'F2',zMm:120,widthZmm:30,depthXmm:40}],
-  fingerLayoutSource:'Medición manual',sheetZOriginMm:0,
+  fingerLayoutSource:'Medición manual',sheetZOriginMm:0,sheetAxialRangeZmm:{minMm:0,maxMm:80,sheetZOriginMm:0},
   backgaugeFingerIdsByBend:[['F2','F1'],null,['F1'],null]};
  const profile={...omega,setup};
  const validated=B.validateSetup(setup);
@@ -27,6 +27,12 @@ test('Asignación de dedos traseros se conserva por identidad B y valida IDs rea
  assert.equal(scene.interferences.backgaugeAssessment.individualFingerLayout.assignmentIntegrity.complete,true);
  assert.deepEqual(scene.interferences.backgaugeAssessment.individualFingerLayout.assignmentIntegrity.unknownFingerIds,[]);
  assert.equal(scene.interferences.backgaugeAssessment.individualFingerLayout.zEvaluated,false);
+ assert.deepEqual(scene.machineSetup.sheetAxialRangeZmm,{minMm:0,maxMm:80,sheetZOriginMm:0});
+ const axial=scene.interferences.backgaugeAssessment.individualFingerLayout.axialOverlapAssessment;
+ assert.equal(axial.evaluated,true);
+ assert.deepEqual(axial.overlapFingerIds,['F2']);
+ assert.deepEqual(axial.noOverlapFingerIds,['F1']);
+ assert.equal(axial.supportVerified,false);
  const corrupted={...scene,stop:{...scene.stop,fingerIds:['F9']}};
  const integrity=I.inspect(corrupted).backgaugeAssessment.individualFingerLayout.assignmentIntegrity;
  assert.equal(integrity.complete,false);

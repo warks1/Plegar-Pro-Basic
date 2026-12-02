@@ -112,7 +112,7 @@ function renderDimensionTable(){
    '<td data-label="Tope X B'+bend+'">'+(hasBend?'<input data-ed-bend-gauge="'+i+'" type="number" min="1" max="10000" step="0.1" inputmode="decimal" placeholder="Según ala contigua" value="'+(state.setup.backgaugeByBend?.[i]??'')+'" aria-label="Tope X B'+bend+'; vacío usa modo automático o X manual">':'—')+'</td>'+
    '<td data-label="Tope Z B'+bend+'">'+(hasBend?'<input data-ed-bend-gauge-z="'+i+'" type="number" min="-10000" max="10000" step="0.1" inputmode="decimal" placeholder="Sin definir" value="'+(state.setup.backgaugeZByBend?.[i]??'')+'" aria-label="Tope Z B'+bend+' en mm; coordenada axial nominal">':'—')+'</td>'+
     '<td data-label="Dedo de tope B'+bend+'">'+(hasBend?'<select data-ed-bend-stop="'+i+'" aria-label="Tipo de tope del pliegue B'+bend+'"><option value=""'+(state.setup.backgaugeModeByBend?.[i]==null?' selected':'')+'>General</option><option value="stop"'+(state.setup.backgaugeModeByBend?.[i]==='stop'?' selected':'')+'>Tope 1 · Stop</option><option value="support"'+(state.setup.backgaugeModeByBend?.[i]==='support'?' selected':'')+'>Tope 2 · Support</option></select>':'—')+'</td>'+
-    '<td data-label="Dedos asignados B'+bend+'">'+(hasBend?(Array.isArray(state.setup.backgaugeFingers)&&state.setup.backgaugeFingers.length?'<select multiple size="2" data-ed-bend-fingers="'+i+'" aria-label="Dedos asignados al pliegue B'+bend+'">'+state.setup.backgaugeFingers.map(f=>'<option value="'+esc(f.id)+'"'+(state.setup.backgaugeFingerIdsByBend?.[i]?.includes(f.id)?' selected':'')+'>'+esc(f.id)+'</option>').join('')+'</select>':'Configura dedos individuales'):'—')+'</td>'+
+    '<td data-label="Dedos asignados B'+bend+'">'+(hasBend?(Array.isArray(state.setup.backgaugeFingers)&&state.setup.backgaugeFingers.length?'<div class="ed-finger-choices" role="group" aria-label="Dedos asignados al pliegue B'+bend+'">'+state.setup.backgaugeFingers.map(f=>'<label class="ed-finger-choice"><input type="checkbox" data-ed-bend-finger="'+i+'" value="'+esc(f.id)+'"'+(state.setup.backgaugeFingerIdsByBend?.[i]?.includes(f.id)?' checked':'')+'><span>'+esc(f.id)+'</span></label>').join('')+'</div>':'Configura dedos individuales'):'—')+'</td>'+
    '<td data-label="Orden">'+(hasBend?'<select data-ed-program-position="'+bend+'" aria-label="Orden del pliegue '+bend+'">'+state.sequence.map((id,j)=>'<option value="'+(j+1)+'"'+(id===bend?' selected':'')+'>Paso '+(j+1)+'</option>').join('')+'</select>':'—')+'</td>'+
    '<td class="ed-dim-sum" data-label="Posición nominal">'+fmt(accumulated)+' mm</td></tr>';
  }).join('');
@@ -348,10 +348,11 @@ if(el.id==='ed-table-left'){if(el.value.trim()===''){edit(d=>{d.setup.tableLeft=
   return;
  }
  if(el.id==='ed-thickness'){const v=readNumber(el,.1,100);if(v!==null)edit(d=>{d.thickness=v;});return;}
- if(el.matches('[data-ed-bend-fingers]')){
-  const i=Number(el.dataset.edBendFingers);
+ if(el.matches('[data-ed-bend-finger]')){
+  const i=Number(el.dataset.edBendFinger);
   if(!Number.isInteger(i)||i<0||i>=state.angles.length)return;
-  const ids=Array.from(el.selectedOptions).map(option=>option.value);
+  const row=el.closest('tr');
+  const ids=Array.from(row?.querySelectorAll('input[data-ed-bend-finger]:checked')||[]).map(input=>input.value);
   edit(d=>{
    if(!d.setup.backgaugeFingerIdsByBend)d.setup.backgaugeFingerIdsByBend=d.angles.map(()=>null);
    d.setup.backgaugeFingerIdsByBend[i]=ids.length?ids:null;

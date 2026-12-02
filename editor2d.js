@@ -542,7 +542,7 @@ function setSequence(next){orderPick=0;orderUsed.clear();return edit(d=>{d.seque
   return saved;
  }
 function setMachineEnvelope(values){
- const keys=['dieHeight','tableLeft','tableRight','ramWidth','ramBottomOffset','machineId','backgaugeMode','backgaugePositionMode'];
+ const keys=['dieHeight','tableLeft','tableRight','ramWidth','ramBottomOffset','machineId','backgaugeMode','backgaugePositionMode','backgaugeFingers','fingerLayoutSource'];
  if(!values||typeof values!=='object'||Array.isArray(values))throw Error('Medidas de máquina no válidas.');
  if(Object.keys(values).some(key=>!keys.includes(key)))throw Error('Campo de geometría de máquina desconocido.');
  // Validar la configuración completa antes de alterar el programa o el historial.

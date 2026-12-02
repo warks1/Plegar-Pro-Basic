@@ -64,6 +64,7 @@
     '<label>Anchura Z (mm)<input type="number" step="0.1" min="1" data-finger-width value="'+(f.widthZmm??'')+'" placeholder="Sin medir"></label>'+
     '<label>Fondo X (mm)<input type="number" step="0.1" min="1" data-finger-depth value="'+(f.depthXmm??'')+'" placeholder="Sin medir"></label>'+
     '<label>Retracción máx. (mm)<input type="number" step="0.1" min="0" data-finger-retract value="'+(f.retractTravelMm??'')+'" placeholder="Desconocida"></label>'+
+    '<button type="button" data-finger-remove>Quitar dedo</button>'+
    '</div>').join('');
   return '<section class="machine-measurement-editor finger-layout-editor"><h3>Dedos individuales del tope trasero</h3>'+
    '<p>Introduce las cotas medidas de cada dedo. Z es el centro axial; anchura Z y fondo X describen su envolvente nominal. La retracción máxima es un dato de máquina, no la retracción necesaria calculada.</p>'+

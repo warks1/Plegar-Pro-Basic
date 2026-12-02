@@ -113,7 +113,7 @@ with sync_playwright() as pw:
   if w<=1120:page.locator('#open-menu').click()
   page.locator('button.nav-item[data-screen="Máquinas"]').click()
   assert page.locator('.machine-reference').is_visible()
-  assert 'TRUMPF TrumaBend V85' in page.locator('.machine-reference').inner_text()
+  assert 'TRUMPF TruBend V85' in page.locator('.machine-reference').inner_text()
   assert '2040 mm' in page.locator('.machine-reference').inner_text()
   assert '3900 mm' in page.locator('.machine-reference').inner_text()
   assert page.evaluate('PlegarEditor2D.getData().setup.machineId')=='trumpf-v85'

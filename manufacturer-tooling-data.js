@@ -6,7 +6,7 @@
  */
 (function(root,factory){
  const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;
- else root.PlegarManufacturerToolData=api;
+ root.PlegarManufacturerToolData=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
  'use strict';
  const MECOS_CATALOG_URL='https://www.mecos.es/files/productos/utillaje-plegadora/MECOS-Catalogo-General-de-Utillaje-2022.pdf';

@@ -13,16 +13,23 @@
   const origin=Number.isFinite(setup.sheetZOriginMm)?setup.sheetZOriginMm:0;
   if(range&&Number.isFinite(range.minMm)&&Number.isFinite(range.maxMm)&&range.maxMm>range.minMm&&range.maxMm-range.minMm<=5000){
    const minMm=range.minMm,maxMm=range.maxMm,rangeOrigin=range.sheetZOriginMm;
-   const atMin=Math.abs(rangeOrigin-minMm)<=1e-6,atMax=Math.abs(rangeOrigin-maxMm)<=1e-6;
-   if(atMin||atMax){
+   const originMatches=Number.isFinite(rangeOrigin)&&Math.abs(rangeOrigin-origin)<=1e-6;
+   const atMin=Number.isFinite(rangeOrigin)&&Math.abs(rangeOrigin-minMm)<=1e-6;
+   const atMax=Number.isFinite(rangeOrigin)&&Math.abs(rangeOrigin-maxMm)<=1e-6;
+   if(originMatches&&(atMin||atMax)){
     return {width:maxMm-minMm,zStartMm:rangeOrigin,zEndMm:atMin?maxMm:minMm,
      zMinMm:minMm,zMaxMm:maxMm,zOriginMm:rangeOrigin,zDirection:atMin?1:-1,
      widthSource:'medición axial Z introducida',axialRangeUsed:true,axialRangeStatus:'DATUM_EN_BORDE'};
    }
+   const originStatus=!Number.isFinite(rangeOrigin)?'ORIGEN_Z_NO_VALIDO':
+    !originMatches?'ORIGEN_Z_INCONSISTENTE':'DATUM_NO_COINCIDE_CON_BORDE';
+   const originMessage=!Number.isFinite(rangeOrigin)?'origen de banda Z no válido':
+    !originMatches?'origen de banda Z no coincide con el origen de chapa':
+    'datum Z no coincide con un borde';
    return {width:requestedWidth,zStartMm:origin,zEndMm:origin+requestedWidth,
     zMinMm:Math.min(origin,origin+requestedWidth),zMaxMm:Math.max(origin,origin+requestedWidth),
-    zOriginMm:origin,zDirection:1,widthSource:'ancho de proyecto; datum Z no coincide con un borde',
-    axialRangeUsed:false,axialRangeStatus:'DATUM_NO_COINCIDE_CON_BORDE'};
+    zOriginMm:origin,zDirection:1,widthSource:'ancho de proyecto; '+originMessage,
+    axialRangeUsed:false,axialRangeStatus:originStatus};
   }
   return {width:requestedWidth,zStartMm:origin,zEndMm:origin+requestedWidth,
    zMinMm:Math.min(origin,origin+requestedWidth),zMaxMm:Math.max(origin,origin+requestedWidth),

@@ -18,3 +18,9 @@ test('los datos dañados de marcas y proyectos muestran un aviso antes de usar e
   assert.match(editor,/Las marcas guardadas están dañadas o no se pueden leer/);
   assert.match(editor,/No se pudo recuperar el proyecto guardado/);
 });
+
+test('el editor conserva visible el aviso si falla el guardado tras modificar o deshacer',()=>{
+  assert.match(editor,/const saved=persist\(\);render\(\);if\(!saved\)inform\('CAMBIO SOLO EN MEMORIA/);
+  assert.match(editor,/const saved=persist\(\);render\(\);inform\(saved\?/);
+  assert.match(editor,/Perfil importado, pero NO guardado en este dispositivo/);
+});

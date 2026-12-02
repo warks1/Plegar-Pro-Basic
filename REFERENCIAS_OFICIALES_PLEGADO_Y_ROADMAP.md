@@ -42,6 +42,16 @@ Este documento recoge funciones publicadas por los fabricantes como referencia f
 | Base de máquina/utillaje real | Depende de control y configuración | Ecosistema TRUMPF | Tecnología LVD | Configuración Bystronic | Cotas parciales introducidas; varios perfiles genéricos |
 
 
+
+### P1 — Edición de X/Z por pliegue desde la tabla de pieza
+
+- La tabla de programación 2D incorpora un campo de X y otro de Z para cada identificador B. Los campos quedan vinculados a B y sobreviven a los cambios de orden.
+- Se añade un campo común para describir el origen/referencia de las coordenadas Z. El motor rechaza valores Z no vacíos cuando no se ha indicado esa referencia.
+- Al añadir o eliminar pliegues, la tabla Z se amplía o recorta junto con la geometría, sin desplazar asignaciones de otros B.
+- La vista de detalle 2D muestra la Z nominal y su referencia. Los valores vacíos siguen siendo «sin definir», nunca cero implícito.
+- Esta mejora es una interfaz de introducción y trazabilidad de datos. No calcula la coordenada correcta, no calibra el eje Z, no mueve dedos, no comprueba límites ni demuestra apoyo/contacto. La verificación física de topes y manipulación sigue pendiente.
+- Regresión UI: presencia de campos, referencia global y conservación de asignaciones al añadir/eliminar pliegues.
+
 ### P1 — Coordenadas nominales X/Z del tope por pliegue (motor)
 
 - Se conserva X individual mediante `backgaugeByBend` y se añade Z individual mediante `backgaugeZByBend`, ambos indexados por identificador de pliegue B, nunca por posición en la secuencia.

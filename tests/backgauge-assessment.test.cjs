@@ -77,3 +77,16 @@ test('Support 2 comprueba asiento de la chapa sobre repisa y no solo contacto X'
  assert.equal(displaced.seated,false,
   'Una chapa separada de la repisa no debe marcarse como asentada');
 });
+
+test('Support 2 advierte si la chapa está separada de la repisa aunque el dedo siga dibujado',()=>{
+ const I=require('../interference2d');
+ const p={...profile,setup:{...profile.setup,backgaugeMode:'support'}};
+ const scene=F.frame(p,0,0).scene;
+ const shifted={...scene,assembly:{...scene.assembly,
+  contour:scene.assembly.contour.map(point=>({x:point.x,y:point.y-8}))}};
+ const assessment=I.inspect(shifted).backgaugeAssessment;
+ assert.equal(assessment.supportSeat2d.evaluated,true);
+ assert.equal(assessment.supportSeat2d.seated,false);
+ assert.ok(I.inspect(shifted).problems.some(x=>x.code==='SUPPORT_NOT_SEATED'));
+ assert.equal(assessment.supportSeat2d.verified,false);
+});

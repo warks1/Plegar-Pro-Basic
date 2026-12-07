@@ -232,6 +232,31 @@
   ].map(([code,name,dimensionsNote])=>Object.freeze({id:'amada-support-'+code,kind:'accessory',manufacturer:'AMADA / PROMECAM',code,name,dimensionsNote,source:amadaSource}))
   ,Object.freeze({id:'amada-holder-22.010',kind:'accessory',manufacturer:'AMADA / PROMECAM',code:'22.010',name:'Soporte AMADA para matriz de 30° · 22.010',dimensionsNote:'ancho base 60 mm · ancho de sujeción 14 mm · altura total 115.5 mm · cotas verticales marcadas 50 y 51.5 mm',source:amadaSource})
  ]);
+
+ // BYSTRONIC–BEYELER STYLE · catálogo oficial MECOS / TECNOSTAMP ORANGE LINE.
+ // Referencias y cotas numéricas transcritas de las tablas impresas; no se infieren
+ // dimensiones de sección que no estén acotadas. Las longitudes estándar indicadas
+ // en estas páginas son 100/200/300/515 mm y fraccionado 550 mm.
+ const orangeLineSource=Object.freeze({type:'official-catalog',supplier:'MECOS',title:'TECNOSTAMP ORANGE LINE · BYSTRONIC–BEYELER STYLE',url:'https://mecos.es/files/productos/utillaje-plegadora/Mecos-Orange-Line-Utillaje-BYSTRONIC-BEYELER.pdf',website:'https://www.mecos.es/plegado/',version:'Orange Line · catálogo oficial MECOS',verified:false,note:'Marca de fabricante conservada: BYSTRONIC–BEYELER STYLE. Cotas copiadas de tablas impresas; no constituye CAD oficial completo.'});
+ const bystronicPunchRows=[["14.040",86,1,95,75],["14.020",80,1,95,75],["14.010",60,3,95,100],["14.030",28,1,95,70],["14.150",85,1,175,130],["14.151",85,1,175,130],["14.152",85,1.5,175,90],["14.156",85,1,175,100],["14.153",30,1,175,100],["14.154",30,1,175,150],["14.155",30,3,175,160],["14.157",60,4,175,160],["14.158",85,1,250,100],["14.159",85,1,250,140],["14.160",85,1.5,250,60],["14.165",60,4,250,160],["14.161",30,1,250,75],["14.162",30,1,250,140],["14.163",30,3,250,140],["14.164",85,1,250,100]];
+ const bystronicPunches=bystronicPunchRows.map(([code,angle,nose,height,capacity])=>Object.freeze({
+  id:'bystronic-beyeler-p-'+code,kind:'punch',brand:'BYSTRONIC / BEYELER',manufacturer:'BYSTRONIC / BEYELER',
+  name:'BYSTRONIC / BEYELER · punzón '+code,code,angle,nose,height,capacityTonPerM:capacity,
+  length:515,availableLengths:Object.freeze([100,200,300,515]),sectionedLength:550,
+  source:orangeLineSource,catalogPage:code.startsWith('14.0')?10:code==='14.150'||code==='14.151'||code==='14.152'||code==='14.156'?16:code==='14.153'||code==='14.154'||code==='14.155'||code==='14.157'?17:code==='14.158'||code==='14.159'||code==='14.160'||code==='14.165'?18:19,
+  visualReference:'https://mecos.es/files/productos/utillaje-plegadora/Mecos-Orange-Line-Utillaje-BYSTRONIC-BEYELER.pdf#page='+(code.startsWith('14.0')?10:code==='14.150'||code==='14.151'||code==='14.152'||code==='14.156'?16:code==='14.153'||code==='14.154'||code==='14.155'||code==='14.157'?17:code==='14.158'||code==='14.159'||code==='14.160'||code==='14.165'?18:19),
+  geometryCertified:false,dimensionsNote:'Datos impresos: ángulo '+angle+'°, radio '+nose+' mm, H'+height+' mm, capacidad '+capacity+' T/m. Longitudes 100/200/300/515 mm y fraccionado 550 mm. No se asignan cotas de sección no publicadas.'
+ }));
+ const bystronicDieRows=[["24.080",80,80,10,65,100,100,"P15,0",140],["24.180",80,100,12,85,125,125,"P15,0",180],["24.120",80,120,15,105,160,160,"P35,0",200],["24.040",60,40,5,55,55,55,"R5,0",80],["24.050",60,50,5,55,70,70,"P15,0",100],["24.060",60,60,7,65,80,80,"P15,0",60],["24.306",30,6,0.75,55,20,25,"R0,7",40],["24.308",30,8,1,55,20,25,"R1,5",30],["24.310",30,10,1,55,20,25,"R1,5",20],["24.312",30,12,1.5,55,25,25,"R1,5",25],["24.017",30,16,2,55,30,30,"P5,0",45],["24.320",30,20,2.5,55,30,30,"P4,0",15],["24.018",30,24,2,55,40,40,"P8,0",50],["24.332",30,32,4,55,55,55,"P14,0",30]];
+ const bystronicDies=bystronicDieRows.map(([code,angle,opening,radius,height,bodyWidth,baseWidth,bottom,capacity])=>Object.freeze({
+  id:'bystronic-beyeler-d-'+code,kind:'die',brand:'BYSTRONIC / BEYELER',manufacturer:'BYSTRONIC / BEYELER',
+  name:'BYSTRONIC / BEYELER · matriz '+code+' · V'+opening+' · '+angle+'°',code,angle,opening,
+  shoulderRadius:radius,height,bodyWidth,baseWidth,bottomProfile:bottom,capacityTonPerM:capacity,
+  length:515,availableLengths:Object.freeze([100,200,300,515]),sectionedLength:550,
+  source:orangeLineSource,catalogPage:34,visualReference:'https://mecos.es/files/productos/utillaje-plegadora/Mecos-Orange-Line-Utillaje-BYSTRONIC-BEYELER.pdf#page=34',
+  geometryCertified:false,dimensionsNote:'Tabla impresa: α '+angle+'°, V '+opening+' mm, R '+radius+' mm, H '+height+' mm, B '+bodyWidth+' mm, T '+baseWidth+' mm, fondo '+bottom+', '+capacity+' T/m. Longitudes 100/200/300/515 mm y fraccionado 550 mm.'
+ }));
+
  return {source,MECOS_CATALOG_URL,MECOS_CATALOG_2026_URL,PUNCHES:Object.freeze([...punches,...amadaPunches]),DIES:Object.freeze([...dies,...amadaDies,...amadaStandardDies]),ACCESSORIES:accessories};
 });
 

@@ -257,6 +257,6 @@
   geometryCertified:false,dimensionsNote:'Tabla impresa: α '+angle+'°, V '+opening+' mm, R '+radius+' mm, H '+height+' mm, B '+bodyWidth+' mm, T '+baseWidth+' mm, fondo '+bottom+', '+capacity+' T/m. Longitudes 100/200/300/515 mm y fraccionado 550 mm.'
  }));
 
- return {source,MECOS_CATALOG_URL,MECOS_CATALOG_2026_URL,PUNCHES:Object.freeze([...punches,...amadaPunches]),DIES:Object.freeze([...dies,...amadaDies,...amadaStandardDies]),ACCESSORIES:accessories};
+ return {source,MECOS_CATALOG_URL,MECOS_CATALOG_2026_URL,PUNCHES:Object.freeze([...punches,...amadaPunches,...bystronicPunches]),DIES:Object.freeze([...dies,...amadaDies,...amadaStandardDies,...bystronicDies]),ACCESSORIES:accessories};
 });
 
